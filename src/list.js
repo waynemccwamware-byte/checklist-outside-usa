@@ -5,6 +5,7 @@
 //  - Every line: t = 2 to 4 word Title (verb first for things to do, a noun for things to carry); s = one-line description, 40 characters at most,
 //    deadline first (sc = the description when that trip setup key is on). Everything else goes in d, behind the chevron.
 //  - New item: set added (yyyy-mm-dd). It shows "New" to anyone who started before that date.
+//  - Items in the bind section keep their checks when a new trip starts (keep:1). exp:1 = one expiration date; exp:'subs' = one per pilot.
 //  - ver = date the requirement was last checked against src. Leave it out if it hasn't been.
 // Fields: p phase, t title, s description, sc {setup key: description}, d details (HTML), go [label,url], when (trip setup keys, all must be on), subs [[id,label,when?]], opt, rare
 const UPDATED='2026-12-29';
@@ -23,12 +24,12 @@ const DISC=[
  '<b>No warranty of any kind.</b> Use it at your own risk.'];
 const TOGGLES=[['mx','Mexico'],['ca','Canada'],['dom','Flights within Mexico','mx'],['cop','Copilot'],['bmed','BasicMed'],['llc','Aircraft not in my own name'],['exp','Experimental'],['water','Crossing water'],['dog','Dog']];
 const PHASES=[
+ {id:'bind',t:'Start or Refresh Your Binder',pdf:'Binder',two:1,keep:1},
  {id:'prep',t:'Weeks before'},
  {id:'two',t:'Two or more days before',off:['dep',-2]},
  {id:'eve',t:'Day before departure',off:['dep',-1]},
  {id:'day',t:'Departure day',off:['dep',0]},
  {id:'ret',t:'Before you return',off:['ret',-1]},
- {id:'bind',t:'Binder',two:1,hint:'A 3-ring binder with sheet protectors, and a pouch for passports and cash. Also keep each document in a cloud folder, named like <span class="mono">McClelland-medical</span> or <span class="mono">N211WP-airworthiness</span>.'},
  {id:'bring',t:'Bring onboard',two:1,hint:'Wayne’s personal list. Hide what you don’t need and add your own.'}];
 const ITEMS=[
 {id:'gps',p:'prep',t:'Check GPS Coverage',s:'Panel data for countries you’ll visit',d:'Navigation, approach and airport data. For Garmin you’ll want the “Americas” subscription.'},
@@ -65,32 +66,32 @@ const ITEMS=[
 {id:'dogret',p:'ret',t:'Get Dog Certificate',s:'Within 5 days; government vet',when:['dog','mx'],d:'The screwworm certificate for the US. The inspection must be within 5 days before you return, and the certificate must be signed by a salaried <b>government</b> veterinary official. A private vet’s signature alone isn’t enough.',ver:'2026-12-29',src:['USDA','https://www.aphis.usda.gov/pet-travel/another-country-to-us-import/dogs']},
 {id:'dvfr-ret',p:'ret',t:'Activate DVFR',s:'If filed: just before departure',d:'Filing a DVFR plan alone isn’t enough; activate it too. If IFR, don’t cancel until you’re back in the US.'},
 
-{id:'b-aiu',p:'bind',g:'Pilot',t:'AIU Paperwork',s:'Application, or AIU and receipt',when:['mx'],go:['Email AFAC',AFAC],d:'Cover email plus one PDF with e-copies of: pilot license, medical, aircraft registration, airworthiness, ELT registration, insurance binder, notarized owner letter (if needed) and LOPA.'},
+{id:'b-aiu',p:'bind',exp:1,g:'Pilot',t:'AIU Paperwork',s:'Application, or AIU and receipt',when:['mx'],go:['Email AFAC',AFAC],d:'Cover email plus one PDF with e-copies of: pilot license, medical, aircraft registration, airworthiness, ELT registration, insurance binder, notarized owner letter (if needed) and LOPA.'},
 {id:'b-lic',p:'bind',g:'Pilot',t:'Pilot License',s:'Both sides, 3 copies',subs:PC},
-{id:'b-med',p:'bind',g:'Pilot',t:'Pilot Medical',s:'3 copies',subs:PC},
+{id:'b-med',p:'bind',exp:'subs',g:'Pilot',t:'Pilot Medical',s:'3 copies',subs:PC},
 {id:'b-bmed',p:'bind',g:'Pilot',t:'BasicMed Document',s:'E-copy, for Mexico',when:['mx','bmed'],go:['Document','https://drive.google.com/open?id=1G4BEdollAPX7lPp0CX1WnXAz9mzOsZVV']},
 {id:'b-log',p:'bind',g:'Pilot',rare:1,t:'Logbook Summary',subs:PC},
 {id:'b-rop',p:'bind',g:'Pilot',rare:1,t:'Radio Operator Permit',go:['fcc.gov','https://www.fcc.gov']},
 {id:'b-fr',p:'bind',g:'Pilot',rare:1,t:'Flight Review or IPC',s:'Latest logbook entry',subs:PC},
 {id:'b-pass',p:'bind',g:'Pilot',opt:1,t:'Passport Backup',s:'Hardcopy, plus a spare credit card',d:'In case your passport or wallet is stolen.'},
 {id:'b-llc',p:'bind',g:'Aircraft',t:'Owner’s Permission Letter',s:'Notarized',when:['llc'],go:['Example','https://drive.google.com/file/d/16FId7ocHJBjvVL6KMjjHUWIUuVivEZu8/view?usp=sharing']},
-{id:'b-reg',p:'bind',g:'Aircraft',t:'Registration',s:'Not expired'},
+{id:'b-reg',p:'bind',exp:1,g:'Aircraft',t:'Registration',s:'Not expired'},
 {id:'b-aw',p:'bind',g:'Aircraft',t:'Airworthiness Certificate'},
 {id:'b-elt',p:'bind',g:'Aircraft',t:'ELT Registration',s:'406 MHz',go:['NOAA','https://beaconregistration.noaa.gov']},
-{id:'b-ins',p:'bind',g:'Aircraft',t:'Insurance Binder',s:'With summary of coverage',sc:{mx:'Must explicitly state Mexico'},subs:[['en','English'],['es','Spanish (rarely asked for)','mx']],d:`For Mexico, it <b>must explicitly state Mexico</b> in the coverage area (${L('https://drive.google.com/file/d/1rceIaYQKwe2j_hEaA0XL15MDZ8GBZPZE/view?usp=sharing','reference document')}). Optional: a Mexican-issued policy, e.g. through ${L('https://bajabushpilots.com','Baja Bush Pilots')}.`},
+{id:'b-ins',p:'bind',exp:1,g:'Aircraft',t:'Insurance Binder',s:'With summary of coverage',sc:{mx:'Must explicitly state Mexico'},subs:[['en','English'],['es','Spanish (rarely asked for)','mx']],d:`For Mexico, it <b>must explicitly state Mexico</b> in the coverage area (${L('https://drive.google.com/file/d/1rceIaYQKwe2j_hEaA0XL15MDZ8GBZPZE/view?usp=sharing','reference document')}). Optional: a Mexican-issued policy, e.g. through ${L('https://bajabushpilots.com','Baja Bush Pilots')}.`},
 {id:'b-pol',p:'bind',g:'Aircraft',rare:1,t:'Full Insurance Policy',s:'Complete copy',d:'An e-copy stored offline is fine.'},
 {id:'b-lopa',p:'bind',g:'Aircraft',t:'LOPA',s:'Passenger seating layout',when:['mx'],go:['4-seat example','https://docs.google.com/spreadsheets/d/1bb4zYvKnfnl2DUjwpDOzuqqwHh9jUdTpXCBwioPc8W8/edit']},
-{id:'b-cbp',p:'bind',g:'Aircraft',t:'CBP Decal',s:'With receipt; renew yearly',go:['DTOPS','https://dtops.cbp.dhs.gov'],d:'Renew every year.'},
+{id:'b-cbp',p:'bind',exp:1,g:'Aircraft',t:'CBP Decal',s:'With receipt; renew yearly',go:['DTOPS','https://dtops.cbp.dhs.gov'],d:'Renew every year.'},
 {id:'b-lim',p:'bind',g:'Aircraft',rare:1,t:'Operating Limitations',d:'For example, chapter 2 of the AFM/POH.'},
-{id:'b-wb',p:'bind',g:'Aircraft',rare:1,t:'Weight and Balance',s:'For the actual loading',d:'For example, from ForeFlight.'},
+{id:'b-wb',p:'eve',rare:1,t:'Print Weight and Balance',s:'For the actual loading',d:'For example, from ForeFlight.'},
 {id:'b-rsl',p:'bind',g:'Aircraft',rare:1,t:'Radio Station License',go:['fcc.gov','https://www.fcc.gov']},
 {id:'b-mx',p:'bind',g:'Aircraft',rare:1,t:'Maintenance Records',subs:[['ann','Latest annual entries'],['full','Full logbook']],d:'An e-copy of the full logbook stored offline is fine.'},
 {id:'b-afm',p:'bind',g:'Aircraft',rare:1,t:'Flight Manual',s:'AFM/POH, including the MEL',d:'An e-copy stored offline is fine.'},
 {id:'b-noise',p:'bind',g:'Aircraft',rare:1,t:'Noise Certificate',d:'An e-copy stored offline is fine.'},
-{id:'f-out',p:'bind',g:'Hardcopies of filings',t:'eAPIS Outbound Email',s:'US confirmation'},
-{id:'f-ret',p:'bind',g:'Hardcopies of filings',t:'eAPIS Return Email',s:'US confirmation'},
-{id:'f-mx',p:'bind',g:'Hardcopies of filings',t:'Mexican APIS Emails',s:'From FlashPass',when:['mx'],subs:[['out','Outbound'],['ret','Return']]},
-{id:'f-fp',p:'bind',g:'Hardcopies of filings',t:'Paper Flight Plans',s:'Partly pre-filled, 2 per stop',when:['mx','dom'],go:['Form','https://flashpass.net/docs/Flight_Plan.pdf']},
+{id:'f-out',p:'eve',t:'Print eAPIS Outbound',s:'US confirmation email'},
+{id:'f-ret',p:'ret',t:'Print eAPIS Return',s:'US confirmation email'},
+{id:'f-mx',p:'eve',t:'Print Mexican APIS',s:'Emails from FlashPass',when:['mx'],subs:[['out','Outbound'],['ret','Return']]},
+{id:'f-fp',p:'eve',t:'Print Paper Plans',s:'Partly pre-filled, 2 per stop',when:['mx','dom'],go:['Form','https://flashpass.net/docs/Flight_Plan.pdf']},
 
 {id:'o-pp',p:'bring',t:'Passports',s:'For all travelers'},{id:'o-key',p:'bring',t:'Aircraft Keys',s:'And badge'},{id:'o-bind',p:'bring',t:'The Binder'},
 {id:'o-mxn',p:'bring',t:'Mexican Pesos',when:['mx'],go:['Order','https://order.ceifx.com/']},{id:'o-wal',p:'bring',t:'Wallet'},{id:'o-cush',p:'bring',t:'Seat Cushions'},{id:'o-hs',p:'bring',t:'Third Headset'},

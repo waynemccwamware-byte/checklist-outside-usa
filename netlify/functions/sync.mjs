@@ -74,7 +74,7 @@ async function sendEmail(to, subject, text) {
 //MERGE-START
 function merge(a,b){const o={...a};for(const k in b){const x=o[k],y=b[k];if(!y||typeof y.t!=='number')continue;if(!x||(k==='first'?y.v<x.v:y.t>x.t))o[k]=y}return o}
 //MERGE-END
-const KEY_RE = /^(first|trip|[schn]\.[a-z0-9.-]{1,40}|u\.[a-z0-9]{6,20}|[chn]\.u\.[a-z0-9]{6,20}(\.x)?)$/;
+const KEY_RE = /^(first|trip|[schne]\.[a-z0-9.-]{1,40}|u\.[a-z0-9]{6,20}|[chn]\.u\.[a-z0-9]{6,20}(\.x)?)$/;
 function cleanDoc(d) {
   const out = {}, max = Date.now() + 5 * 60e3;
   if (!d || typeof d !== 'object') return out;

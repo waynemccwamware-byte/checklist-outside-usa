@@ -9,5 +9,7 @@ GeezerGeek Pilot app (preview, not yet on the Control Panel). Replaces Wayne's G
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.3 (29-Dec-2026): Binder moved to the top under a reverse-amber bar; its checks survive a new trip; expiration dates (AIU, medical, registration, insurance, CBP decal) flagged when they run out before the trip ends; cloud folder link. Trip papers moved to the trip steps. Slate background for Binder and Bring onboard. Shared colors, shadow and buttons matched to App Conventions §3.
+  Exception to App Conventions §8: this app has a service worker, because a checklist has to open on a ramp with no signal. When it goes on the Control Panel full screen, the worker must not run under the Control Panel's address.
 - v0.2 (29-Dec-2026): every line is a 2 to 4 word title and a one-line description, details behind the chevron (gray when there's only a note box); Canada-to-US call folded into Call US CBP.
 - v0.1 (29-Dec-2026): first preview.

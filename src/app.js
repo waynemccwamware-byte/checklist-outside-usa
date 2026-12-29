@@ -1,8 +1,8 @@
 (()=>{'use strict';
-const VERSION='v0.2',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.3',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
-// trip = when the current trip started (older check marks don't count) · first = first use (oldest wins)
+// trip = when the current trip started (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
 // s.<setup> · c.<item>.<sub> = rev checked, 0 = unchecked · h.<item> = hidden · n.<item> = note · u.<id> = own item {t,p} or null
 //MERGE
 let doc=lsGet('cfo.doc',{}),view=lsGet('cfo.view','mine'),fold=lsGet('cfo.fold',{}),open=new Set();
@@ -10,12 +10,12 @@ const val=(k,d)=>doc[k]?doc[k].v:d;
 function set(k,v){const now=Date.now();if(!doc.first)doc.first={v:now,t:now};doc[k]={v,t:Math.max(now,(doc[k]?.t||0)+1)};lsSet('cfo.doc',doc);sync.soon()}
 const on=k=>!!val('s.'+k,k==='mx')&&(k!=='dom'||!!val('s.mx',true));
 const applies=w=>(w||[]).every(on),trip0=()=>val('trip',0);
-const chk=k=>{const e=doc['c.'+k];return e&&e.t>=trip0()?+e.v||0:0};
+const kept=i=>!!PHASES.find(p=>p.id===i.p)?.keep,chk=(i,s)=>{const e=doc['c.'+i.id+'.'+s];return e&&(kept(i)||e.t>=trip0())?+e.v||0:0};
 const rev=i=>i.rev||1;const subs=i=>(i.subs||[['x','']]).filter(s=>!s[2]||on(s[2]));
 const own=()=>Object.keys(doc).filter(k=>k.startsWith('u.')&&doc[k].v).map(k=>({id:k,own:1,p:doc[k].v.p,t:doc[k].v.t,k:doc[k].t})).sort((a,b)=>a.id<b.id?-1:1);
 const desc=i=>{for(const k in i.sc||{})if(on(k))return i.sc[k];return i.s||''};
 const hidden=i=>!!val('h.'+i.id,0);
-const st=i=>{const v=subs(i).map(s=>chk(i.id+'.'+s[0])),done=v.every(x=>x>=rev(i)),stale=v.some(x=>x&&x<rev(i));return{done,stale,some:v.some(x=>x>=rev(i))}};
+const st=i=>{const v=subs(i).map(s=>chk(i,s[0])),done=v.every(x=>x>=rev(i)),stale=v.some(x=>x&&x<rev(i));return{done,stale,some:v.some(x=>x>=rev(i))}};
 const all=()=>[...ITEMS,...own()];
 // ---- dates: typed dd-mmm-yyyy (looser forms accepted), stored yyyy-mm-dd
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -33,51 +33,70 @@ function parseDay(s){
   const t=new Date(y,mo,d,12);return t.getMonth()===mo&&t.getDate()===d?iso(t):null;
 }
 const due=p=>{const d=p.off&&val('s.'+p.off[0],'');return d?add(d,p.off[1]):''};
+// ---- expiration dates (binder): flagged when they run out before the trip ends
+const exps=i=>!i.exp?[]:(i.exp==='subs'?subs(i):[['x','']]).map(s=>{const v=val('e.'+i.id+'.'+s[0],''),R=val('s.ret',''),D=R||val('s.dep',''),gone=v&&v<today(),bad=!!v&&(gone||(!!D&&v<D));
+  return{k:'e.'+i.id+'.'+s[0],l:s[1]&&subs(i).length>1?s[1]:'',v,bad,m:!v?'':(gone?'Expired '+dmy(v):'Expires '+dmy(v)+(bad?', before you '+(R?'return':'depart'):''))}});
+const lapse=i=>exps(i).some(x=>x.bad);
+const dateF=(k,v,l)=>`<div class="df"><label>${l}<span class="datef"><input type="text" data-date="${k}" value="${v?dmy(v):''}" autocomplete="off" placeholder="dd-mmm-yyyy"><span class="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" data-cal="${k}" tabindex="-1" aria-label="Pick a date: ${l}"></span></span></label><span class="err" role="status"></span></div>`;
+// a redraw waits until the finger or mouse is up, so the tap that ended an edit isn't lost, and until typing ends
+let down=false;document.addEventListener('pointerdown',()=>down=true,true);['pointerup','pointercancel'].forEach(e=>document.addEventListener(e,()=>down=false,true));
+const later=f=>{if(!down)return setTimeout(f,0);let ran=0;const go=()=>{if(!ran++)setTimeout(f,30)};document.addEventListener('pointerup',go,{once:true});document.addEventListener('pointercancel',go,{once:true})};
+function calm(){const a=document.activeElement;if(a&&/^(TEXTAREA|INPUT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.closest('#binder,#phases,#p-trip'))a.addEventListener('blur',()=>later(calm),{once:true});else draw()}
+let folderEdit=false;
 // ---- drawing
 const chev='<span class="chev" aria-hidden="true">▼</span>';
 function row(i,p){
   const s=st(i),na=!applies(i.when),hid=hidden(i),op=open.has(i.id),ss=subs(i),note=val('n.'+i.id,''),fresh=i.added&&Date.parse(i.added)>Math.max(trip0(),val('first',Date.now()));
   const tags=[i.opt&&'<span class="tag">optional</span>',i.rare&&'<span class="tag" title="Should have it, but it’s rarely if ever asked for">rarely asked for</span>',i.own&&'<span class="tag">yours</span>',fresh&&'<span class="tag hot">New</span>',na&&`<span class="tag">only if: ${E((i.when||[]).filter(w=>!on(w)).map(w=>TOGGLES.find(x=>x[0]===w)[1]).join(', '))}</span>`,hid&&'<span class="tag">hidden</span>'].filter(Boolean).join('');
   const go=i.go?`<a class="go1" href="${E(i.go[1])}"${/^tel:/.test(i.go[1])?'':' target="_blank" rel="noopener"'}>${E(i.go[0])}</a>`:'';
-  return `<li class="it${s.done?' done':''}${s.stale?' stale':''}${na||hid?' dim':''}" id="i-${E(i.id)}">
-<div class="ln"><label class="ck"><input type="checkbox" data-c="${E(i.id)}"${s.done?' checked':''}${!s.done&&s.some?' data-half="1"':''}><span class="tx"><span class="ti"><b>${E(i.t)}</b>${desc(i)?'<i>:</i>':''}</span> ${desc(i)?`<span class="ds">${E(desc(i))}</span>`:''}${tags}</span></label>${go}<button type="button" class="more${i.d||i.ver?'':' bare'}" data-o="${E(i.id)}" aria-expanded="${op}" aria-label="${op?'Close':'Open'} ${i.d?'details':'note'}: ${E(i.t)}">${chev}</button></div>
-${i.subs&&ss.length>1?`<div class="subs">${ss.map(x=>`<label class="sb"><input type="checkbox" data-c="${E(i.id)}" data-s="${x[0]}"${chk(i.id+'.'+x[0])>=rev(i)?' checked':''}><span>${E(x[1])}</span></label>`).join('')}</div>`:''}
+  return `<li class="it${s.done?' done':''}${s.stale||lapse(i)?' stale':''}${na||hid?' dim':''}" id="i-${E(i.id)}">
+<div class="ln"><label class="ck"><input type="checkbox" data-c="${E(i.id)}"${s.done?' checked':''}${!s.done&&s.some?' data-half="1"':''}><span class="tx"><span class="ti"><b>${E(i.t)}</b>${desc(i)?'<i>:</i>':''}</span> ${desc(i)?`<span class="ds">${E(desc(i))}</span>`:''}${tags}</span></label>${go}<button type="button" class="more${i.d||i.ver||i.exp?'':' bare'}" data-o="${E(i.id)}" aria-expanded="${op}" aria-label="${op?'Close':'Open'} ${i.d||i.exp?'details':'note'}: ${E(i.t)}">${chev}</button></div>
+${i.subs&&ss.length>1?`<div class="subs">${ss.map(x=>`<label class="sb"><input type="checkbox" data-c="${E(i.id)}" data-s="${x[0]}"${chk(i,x[0])>=rev(i)?' checked':''}><span>${E(x[1])}</span></label>`).join('')}</div>`:''}
 ${s.stale?`<p class="chg">Changed ${dmy(i.revDate)}: ${E(i.revNote||'')} Please recheck.</p>`:''}
+${exps(i).filter(x=>x.v).map(x=>`<p class="${x.bad?'chg':'exd'}">${x.l?x.l+': ':''}${x.m}</p>`).join('')}
 ${!op&&note?`<p class="nt">${E(note)}</p>`:''}
 ${op?`<div class="det">${i.d?`<p>${i.d}</p>`:''}${i.ver?`<p class="fine">Checked against ${L(E(i.src[1]),E(i.src[0]))} on ${dmy(i.ver)}.</p>`:''}
+${i.exp?`<div class="dates">${exps(i).map(x=>dateF(x.k,x.v,'Expires'+(x.l?' ('+x.l+')':''))).join('')}</div>`:''}
 <label class="nl">Your note<textarea data-n="${E(i.id)}" rows="2" maxlength="500">${E(note)}</textarea></label>
 <button type="button" class="btn sm" ${i.own?`data-del="${E(i.id)}">Delete this item`:`data-h="${E(i.id)}">${hid?'Put back on my list':'Hide from my list'}`}</button></div>`:''}</li>`;
 }
 const mine=i=>applies(i.when)&&!hidden(i);
 function draw(){
-  const L0=all(),m=L0.filter(mine),dn=m.filter(i=>st(i).done).length,re=m.filter(i=>st(i).stale).length;
-  $('cnt').innerHTML=`<b>${dn} of ${m.length}</b> done${re?` · <b class="am">${re} to recheck</b>`:''}`;$('barf').style.width=(m.length?100*dn/m.length:0)+'%';
+  const L0=all(),B=L0.filter(i=>mine(i)&&kept(i)),bd=B.filter(i=>st(i).done).length,bx=B.filter(lapse).length,m=L0.filter(i=>mine(i)&&!kept(i)),dn=m.filter(i=>st(i).done).length,re=L0.filter(i=>mine(i)&&st(i).stale).length;
+  $('cnt').innerHTML=`Trip <b>${dn} of ${m.length}</b> · Binder <b>${bd} of ${B.length}</b>${bx?` · <b class="am">${bx} expiring</b>`:''}${re?` · <b class="am">${re} to recheck</b>`:''}`;$('barf').style.width=(m.length?100*dn/m.length:0)+'%';
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
   $('tg').innerHTML=TOGGLES.filter(t=>!t[2]||on(t[2])).map(t=>`<button type="button" class="pill" data-t="${t[0]}" aria-pressed="${on(t[0])}">${t[1]}</button>`).join('');
   const D=['dep','ret'].map(k=>val('s.'+k,'')),setup=[D.filter(Boolean).map(dmy).join(' to ')||'no dates yet',TOGGLES.filter(t=>on(t[0])).map(t=>t[1]).join(', ')].filter(Boolean).join(' · ');
   $('tripsub').textContent=setup;
   ['dep','ret'].forEach((k,n)=>{if(document.activeElement!==$(k))$(k).value=D[n]?dmy(D[n]):''});
   $('dwarn').textContent=D[0]&&D[1]&&D[1]<D[0]?'Your return is before your departure.':'';
-  $('phases').innerHTML=PHASES.map((p,n)=>{
-    const its=L0.filter(i=>i.p===p.id),a=its.filter(mine),d=a.filter(i=>st(i).done).length,shown=view==='all'?its:view==='todo'?a.filter(i=>!st(i).done||open.has(i.id)):a;
-    const dd=due(p),late=dd&&d<a.length&&dd<today(),f=!!fold[p.id];let g='';
-    return `<section class="step${f?' fold':''}" id="p-${p.id}"><button type="button" class="step-head" data-f="${p.id}" aria-expanded="${!f}"><span class="step-num">${n+2}</span>${chev}<h2>${p.t}</h2><span class="step-sub">${dd?`<span class="${late?'am':''}">${p.id==='two'?'by ':''}${dmy(dd)}</span> · `:''}${d===a.length&&a.length?'✓ all done':`${d} of ${a.length}`}</span></button>
-<div class="bd">${p.hint?`<p class="hint">${p.hint}</p>`:''}<ul class="items${p.two?' two':''}">${shown.map(i=>{const h=i.g&&i.g!==g?`<li class="grp"><h3>${g=i.g}</h3></li>`:'';return h+row(i,p)}).join('')||`<li class="nil">${view==='todo'?'Nothing left to do here.':'Nothing here.'}</li>`}</ul>
-<form class="addf" data-p="${p.id}"><input type="text" maxlength="120" placeholder="Add your own item" aria-label="Add your own item to ${p.t}"><button class="btn sm">Add</button></form></div></section>`}).join('');
+  const F=val('s.folder',''),intro=`<p class="hint">Everything flows from these files: the paper copies, your AIU application and both AFAC packages. Your checks here stay when you start a new trip.</p>
+<div class="folder">${F&&!folderEdit?`<a class="btn primary" href="${E(F)}" target="_blank" rel="noopener">Open my cloud folder</a><button type="button" class="btn" id="fedit">Change</button>`:`<label class="nl">Your cloud folder’s link (Google Drive, iCloud, Dropbox…)<input type="text" id="folder" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" maxlength="480" placeholder="https://…" value="${E(F)}"></label><span class="err" id="ferr" role="status"></span>`}</div>
+<p class="hint">Name files like <span class="mono">McClelland-medical</span> or <span class="mono">N211WP-airworthiness</span>. Keep the folder private, not open to anyone with the link.</p>`;
+  const html=PHASES.map((p,n)=>{
+    const its=L0.filter(i=>i.p===p.id),a=its.filter(mine),d=a.filter(i=>st(i).done).length,shown=view==='all'?its:view==='todo'?a.filter(i=>!st(i).done||open.has(i.id)||lapse(i)):a;
+    const dd=due(p),late=dd&&d<a.length&&dd<today(),f=folded(p.id),x=p.keep?a.filter(lapse).length:0;let g='';
+    return `<section class="step${f?' fold':''}" id="p-${p.id}"><button type="button" class="step-head" data-f="${p.id}" aria-expanded="${!f}">${p.keep?'<svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>':`<span class="step-num">${n+1}</span>`}${chev}<h2>${p.t}</h2><span class="step-sub">${dd?`<span class="${late?'am':''}">${p.id==='two'?'by ':''}${dmy(dd)}</span> · `:''}${d===a.length&&a.length?p.keep?'✓ all ready':'✓ all done':`${d} of ${a.length}${p.keep?' ready':''}`}${x?` · ${x} expiring`:''}</span></button>${p.keep?'<p class="lead">It’s all about the documents. Keep them in one cloud folder, and the paper copies flow from there.</p>':''}
+<div class="bd">${p.keep?intro:''}${p.hint?`<p class="hint">${p.hint}</p>`:''}<ul class="items${p.two?' two':''}">${shown.map(i=>{const h=i.g&&i.g!==g?`<li class="grp"><h3>${g=i.g}</h3></li>`:'';return h+row(i,p)}).join('')||`<li class="nil">${view==='todo'?'Nothing left to do here.':'Nothing here.'}</li>`}</ul>
+<form class="addf" data-p="${p.id}"><input type="text" maxlength="120" placeholder="Add your own item" aria-label="Add your own item to ${p.t}"><button class="btn sm">Add</button></form></div></section>`});$('binder').innerHTML=html[0];$('phases').innerHTML=html.slice(1).join('');
   document.querySelectorAll('[data-half]').forEach(x=>x.indeterminate=true);
 }
+const folded=k=>fold[k]??k==='bind';   // the binder starts folded to its bar
 function redraw(sel){draw();if(sel)document.querySelector(sel)?.focus({preventScroll:true})}
 let tm;const say=(t,undo)=>{$('toast').innerHTML=E(t)+(undo?' <button type="button" id="undo">Undo</button>':'');$('toast').hidden=false;if(undo)$('undo').onclick=()=>{undo();$('toast').hidden=true};clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,undo?8000:3000)};
 document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
   if(d.c){const i=all().find(z=>z.id===d.c);(d.s?[[d.s]]:subs(i)).forEach(s=>set('c.'+i.id+'.'+s[0],x.checked?rev(i):0));redraw(`[data-c="${CSS.escape(d.c)}"]${d.s?`[data-s="${d.s}"]`:':not([data-s])'}`)}
   if(d.n)set('n.'+d.n,x.value.trim());
-  if(d.cal){if(x.value){set('s.'+d.cal,x.value);draw()}}
-  if(x.id==='dep'||x.id==='ret'){const v=parseDay(x.value);$('h-'+x.id).textContent=v===null?'Type a date like 09-Jan-2027':'';if(v!==null){set('s.'+x.id,v);x.value=v?dmy(v):'';draw()}}
+  if(d.cal){if(x.value){set(d.cal,x.value);draw()}}
+  if(d.date){const v=parseDay(x.value);x.closest('.df').querySelector('.err').textContent=v===null?'Type a date like 09-Jan-2027':'';if(v!==null){set(d.date,v);x.value=v?dmy(v):'';later(calm)}}
+  if(x.id==='folder'){const v=x.value.trim(),ok=!v||/^https:\/\/[^\s"'<>]+\.[^\s"'<>]+$/i.test(v);$('ferr').textContent=ok?'':'Paste the whole link, starting with https://';if(ok){set('s.folder',v);folderEdit=false;x.blur();later(calm)}}
 });
-document.querySelectorAll('.cal input').forEach(d=>{d.addEventListener('pointerdown',()=>{d.value=val('s.'+d.dataset.cal,'')});d.addEventListener('click',()=>{try{d.showPicker()}catch{}})});
+document.addEventListener('pointerdown',e=>{const d=e.target;if(d.dataset?.cal)d.value=val(d.dataset.cal,'')});
+document.addEventListener('click',e=>{const d=e.target;if(d.dataset?.cal)try{d.showPicker()}catch{}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.o){open.has(d.o)?open.delete(d.o):open.add(d.o);redraw(`[data-o="${CSS.escape(d.o)}"]`)}
-  if(d.f){fold[d.f]=!fold[d.f];lsSet('cfo.fold',fold);if(d.f==='trip'||d.f==='acct')foldFixed();else redraw(`[data-f="${d.f}"]`)}
+  if(d.f){fold[d.f]=!folded(d.f);lsSet('cfo.fold',fold);if(d.f==='trip'||d.f==='acct')foldFixed();else redraw(`[data-f="${d.f}"]`)}
+  if(b.id==='fedit'){folderEdit=true;redraw('#folder')}
   if(d.t){set('s.'+d.t,on(d.t)?0:1);redraw(`[data-t="${d.t}"]`)}
   if(d.view){view=d.view;lsSet('cfo.view',view);redraw(`[data-view="${view}"]`)}
   if(d.h){const h=hidden({id:d.h})?0:1;set('h.'+d.h,h);open.delete(d.h);draw();say(h?'Hidden. “Everything” shows it again.':'Back on your list.',()=>{set('h.'+d.h,h?0:1);draw()})}
@@ -86,7 +105,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 document.addEventListener('submit',e=>{const f=e.target;if(!f.classList.contains('addf'))return;e.preventDefault();const x=f.firstElementChild,t=x.value.trim();if(!t)return;
   set('u.'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{t,p:f.dataset.p});redraw(`.addf[data-p="${f.dataset.p}"] input`)});
 $('newtrip').onclick=()=>{const keep=structuredClone(doc);set('trip',Date.now());set('s.dep','');set('s.ret','');open.clear();draw();
-  say('New trip started. Your setup, notes and own items are kept.',()=>{const n=Date.now()+1;['trip','s.dep','s.ret'].forEach(k=>doc[k]={v:keep[k]?keep[k].v:k==='trip'?0:'',t:n});lsSet('cfo.doc',doc);sync.soon();draw()})};
+  say('New trip started. Your binder, setup, notes and own items are kept.',()=>{const n=Date.now()+1;['trip','s.dep','s.ret'].forEach(k=>doc[k]={v:keep[k]?keep[k].v:k==='trip'?0:'',t:n});lsSet('cfo.doc',doc);sync.soon();draw()})};
 //PDF
 function foldFixed(){['trip','acct'].forEach(k=>{const s=$('p-'+k);s.classList.toggle('fold',!!fold[k]);s.querySelector('[data-f]').setAttribute('aria-expanded',!fold[k])})}
 $('disc').innerHTML=DISC.map(x=>`<li>${x}</li>`).join('');$('upd').textContent=dmy(UPDATED);$('ver').textContent=VERSION+' preview';
@@ -106,8 +125,6 @@ const sync=(()=>{
   const start=()=>{stop();wt=setInterval(check,3000);document.addEventListener('visibilitychange',check)};
   function adopt(){if(cfg.session)return false;const c=lsGet(K,{});if(!c.session)return false;cfg=c;stop();lsSet(PK,null);err='';doc=merge(doc,lsGet('cfo.doc',{}));msg('Signed in as '+cfg.email+'.');show();run();return true}
   window.addEventListener('storage',e=>{if(e.key===K)adopt();if(e.key==='cfo.doc'){doc=merge(doc,lsGet('cfo.doc',{}));calm()}});
-  // don't redraw under someone who is typing
-  function calm(){const a=document.activeElement;if(a&&/^(TEXTAREA|INPUT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.closest('#phases,#p-trip'))a.addEventListener('blur',()=>setTimeout(draw,50),{once:true});else draw()}
   async function run(){
     if(!cfg.session)return true;if(busy){again=true;return true}
     busy=true;err='';show();let ok=true;
@@ -117,7 +134,7 @@ const sync=(()=>{
   function soon(){if(!cfg.session)return;cfg.dirty=1;save();clearTimeout(timer);timer=setTimeout(run,700)}
   const when=t=>{const d=new Date(t),h=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return iso(d)===today()?h:dmy(iso(d))+' '+h};
   function show(){const inn=!!cfg.session,s=inn?(busy?'Syncing…':err?`Not synced (${err}); saved here`:cfg.last?'Synced '+when(cfg.last):'Signed in'):'Saved on this device only';
-    $('dot').className=$('dot2').className='dot'+(inn?err?' err':' on':'');$('sst').textContent=s;$('stop').textContent=inn?s:s+' · Sign in';
+    $('dot').className=$('dot2').className='dot'+(inn?err?' err':' on':'');$('sst').textContent=s;$('stop').textContent=inn?s:s+' · Sign in to access across devices';
     $('who').textContent=inn?cfg.email:'';$('sin').hidden=inn;$('sout').hidden=!inn;if(inn)$('otpr').hidden=true}
   async function signedIn(j){stop();lsSet(PK,null);cfg.session=j.session;cfg.email=j.email;cfg.dirty=1;err='';save();show();const ok=await run();msg('Signed in as '+cfg.email+(ok?'. Your checklist now follows you to every device you sign in on.':', but the server couldn’t be reached yet. It will retry.'))}
   async function send(){const email=$('em').value.trim();if(!email){msg('Enter your email address.');return $('em').focus()}

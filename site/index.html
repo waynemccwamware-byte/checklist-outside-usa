@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg-deep:#10141a;--bg-panel:#1b222c;--bezel:#2a323f;--bezel-hi:#3a4454;--amber:#f5a623;--amber-dim:#7a5a1e;--text-primary:#e7e4dc;--text-muted:#9aa2b0;--teal:#4db8b0;--alert:#f08a7c;--ok:#5fd39a;
+:root{--bg-deep:#10141a;--bg-panel:#1b222c;--bezel:#2a323f;--bezel-hi:#3a4454;--amber:#f5a623;--amber-dim:#7a5a1e;--text-primary:#e7e4dc;--text-muted:#8b93a1;--teal:#3fa7a0;--alert:#e0705f;--slate:#1a2b42;--slate-hi:#38557a;--ok:#5fd39a;
  box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);color-scheme:dark}
 *,*::before,*::after{box-sizing:inherit;min-width:0}
 [hidden]{display:none!important}
@@ -31,22 +31,27 @@ a{color:var(--teal);text-underline-offset:3px}button,input,textarea{font:inherit
 .seg [aria-pressed=true]{background:rgba(245,166,35,.14);color:var(--amber);font-weight:500}
 .lnk{border:0;background:none;padding:6px 0;color:var(--text-muted);font-size:12px;text-decoration:underline dotted;text-underline-offset:3px}
 .dot,.dot2{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--text-muted);margin-right:6px}.dot.on{background:var(--ok)}.dot.err{background:var(--amber)}
-.step{background:var(--bg-panel);border:1px solid var(--bezel-hi);border-radius:10px;padding:0 12px 10px;margin-bottom:8px}
+.step{box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 6px 18px rgba(0,0,0,.25);background:var(--bg-panel);border:1px solid var(--bezel-hi);border-radius:10px;padding:0 12px 10px;margin-bottom:8px}
 .step-head{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%;border:0;background:none;padding:10px 0 6px;text-align:left;min-height:42px}
 .step-num{flex:none;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--amber-dim);border-radius:50%;color:var(--amber);font:500 11px 'IBM Plex Mono',monospace}
 .chev{color:var(--amber);font-size:11px;transition:transform .15s;display:inline-block}[aria-expanded=false] .chev{transform:rotate(-90deg)}
 .step h2{font-size:15px;font-weight:600;margin:0}.step h3{font-size:13.5px;font-weight:600;margin:8px 0 2px}.step-sub{font-size:12px;color:var(--text-muted)}
 .fold{padding-bottom:0}.fold .bd{display:none}.fold .step-head{padding-bottom:10px}
+#p-bind,#p-bring{background:var(--slate);border-color:var(--slate-hi);--bezel:#2d4260;--text-muted:#9fabbd;--teal:#5cc0b9}
+#p-bind{padding-top:0;border-color:var(--amber)}#p-bind .step-head{background:var(--amber);color:#10141a;margin:0 -12px;width:calc(100% + 24px);padding:10px 12px;border-radius:9px 9px 0 0}
+#p-bind .step-head .chev,#p-bind .step-head .step-sub{color:#10141a}#p-bind .step-head .step-sub{font-weight:500}#p-bind .step-head:focus-visible{outline-color:#fff;outline-offset:-4px}
+.fic{width:22px;flex:none}.lead{margin:8px 0 6px;font-size:13px}.fold .lead{margin-bottom:9px}.folder{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}.folder .nl{flex:1 1 280px;max-width:560px;margin:0}.folder .nl input{margin-top:3px}
+.exd{font-size:12.5px;color:var(--text-muted);margin:-3px 0 6px 30px}
 .hint{font-size:12px;color:var(--text-muted);margin:0 0 6px}.fine{font-size:11.5px;color:var(--text-muted)}
-.dates{display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:8px}.dates>div{width:190px}.dates label{font-size:11.5px;color:var(--text-muted)}
-input[type=text],input[type=email],textarea{width:100%;min-height:40px;font-size:16px;background:var(--bg-deep);border:1px solid var(--bezel-hi);border-radius:6px;padding:7px 10px}
+.dates{display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:8px}.dates>div{width:190px}.df label{font-size:11.5px;color:var(--text-muted)}
+input[type=text],input[type=email],textarea{color:var(--text-primary);width:100%;min-height:40px;font-size:16px;background:var(--bg-deep);border:1px solid var(--bezel-hi);border-radius:6px;padding:7px 10px}
 .datef{display:flex;margin-top:3px}.datef>input{border-radius:6px 0 0 6px!important}
 .cal{position:relative;flex:none;width:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--bezel-hi);border-left:0;border-radius:0 6px 6px 0;color:var(--amber);overflow:hidden}.cal svg{width:18px}.cal input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .err{color:var(--alert);font-size:12px}
 .pills{display:flex;flex-wrap:wrap;gap:6px}.pill{border:1px solid var(--bezel-hi);border-radius:18px;background:transparent;color:var(--text-muted);padding:6px 13px;min-height:36px;font-size:13px}
 .pill[aria-pressed=true]{border-color:var(--amber);color:var(--amber);background:rgba(245,166,35,.1)}.pill[aria-pressed=true]::before{content:'✓ '}
-.btn{font-weight:500;font-size:13px;padding:8px 14px;min-height:40px;border-radius:6px;border:1px solid var(--bezel-hi);background:transparent;color:var(--text-muted)}.btn:hover{color:var(--amber);border-color:var(--amber)}
-.btn.primary{color:var(--amber);border-color:var(--amber-dim);background:rgba(245,166,35,.08)}.btn.sm{min-height:36px;padding:5px 12px}.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{font-weight:500;font-size:13px;padding:10px 16px;min-height:40px;border-radius:6px;border:1px solid var(--bezel-hi);background:transparent;color:var(--text-muted)}.btn:hover{color:var(--amber);border-color:var(--amber)}
+.btn.primary{color:var(--amber);border-color:var(--amber-dim);background:rgba(245,166,35,.08)}.btn{text-decoration:none;display:inline-block}.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .items{list-style:none;margin:0;padding:0}.it{border-top:1px solid var(--bezel);padding:1px 0}.items>.it:first-child{border-top:0}
 .ln{display:flex;align-items:center;gap:8px}.ck{flex:1;display:flex;gap:10px;align-items:center;min-height:42px;padding:5px 0;cursor:pointer}
 .ck input,.sb input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--ok)}
@@ -60,8 +65,8 @@ input[type=text],input[type=email],textarea{width:100%;min-height:40px;font-size
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.row input{flex:1 1 200px;width:auto;max-width:320px}
 #toast{position:fixed;z-index:3000;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100vw - 32px);background:#2a323f;border:1px solid var(--amber-dim);border-radius:8px;padding:10px 14px;box-shadow:0 8px 24px #0008}#toast button{border:0;background:none;color:var(--amber);text-decoration:underline;padding:4px 6px}
 @media(min-width:860px){.two{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}.two .grp{grid-column:1/-1}.two>.it:first-child{border-top:1px solid var(--bezel)}}
-@media(max-width:560px){.ds{display:block;order:9;flex-basis:100%;font-size:12.5px;line-height:1.35}.ti i{display:none}.tx{display:flex;flex-wrap:wrap;align-items:center}.tag{margin-left:0}.ti{margin-right:7px}.dates{flex-wrap:nowrap}.dates>div{flex:1;width:auto}.dates input[type=text]{padding:7px 6px 7px 9px;font-size:16px;letter-spacing:-.02em}.cal{width:38px}.title-row h1{flex:1}.ver{flex:none}.barrow{position:static}body{padding-top:20px}.step{padding:0 10px 8px}.det,.subs,.chg,.nt{margin-left:30px}}
-@media print{:root{color-scheme:light}body,html{background:#fff!important;color:#000;padding:0;font-size:11pt}.step{background:none;border:0;padding:0;margin:0 0 8pt}.fold .bd{display:block}.ggp-nav-row,.barrow,.addf,.more,.ver,.purpose-line,.ggp-footer,.ggp-fab,#ggpFab,#toast,#p-acct,#p-trip .bd,.chev,.det .btn,.det .nl,.hint,.go1{display:none!important}
+@media(max-width:560px){#p-bind .step-head{margin:0 -10px;width:calc(100% + 20px)}.ds{display:block;order:9;flex-basis:100%;font-size:12.5px;line-height:1.35}.ti i{display:none}.tx{display:flex;flex-wrap:wrap;align-items:center}.tag{margin-left:0}.ti{margin-right:7px}.dates{flex-wrap:nowrap}.dates>div{flex:1;width:auto}.dates input[type=text]{padding:7px 6px 7px 9px;font-size:16px;letter-spacing:-.02em}.cal{width:38px}.title-row h1{flex:1}.ver{flex:none}.barrow{position:static}body{padding-top:20px}.step{padding:0 10px 8px}.det,.subs,.chg,.nt{margin-left:30px}}
+@media print{:root{color-scheme:light}body,html{background:#fff!important;color:#000;padding:0;font-size:11pt}.step{background:none;border:0;padding:0;margin:0 0 8pt}.fold .bd{display:block}.ggp-nav-row,.barrow,.addf,.more,.ver,.purpose-line,.ggp-footer,.ggp-fab,#ggpFab,#toast,#p-acct,#p-trip .bd,.chev,.folder,.lead,.det .dates,.det .btn,.det .nl,.hint,.go1{display:none!important}
  .it{break-inside:avoid;border-color:#ccc;padding:0}.ck{min-height:0;padding:3pt 0}.done .ck .ti,.ds,.step-sub,.tag,.fine,.nt,.chg{color:#444}.step-num{color:#000;border-color:#000}.sb{min-height:0}.step-head{min-height:0;padding:4pt 0}.dim{opacity:1}a{color:#000}.step h2{break-after:avoid}}
 </style>
 <!-- GGP-FOOTER-CSS START v1.24 · 28-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
@@ -300,15 +305,16 @@ input[type=text],input[type=email],textarea{width:100%;min-height:40px;font-size
 <div class="barrow"><span id="cnt" role="status"></span><span class="bar"><i id="barf"></i></span>
 <span class="seg" role="group" aria-label="Show"><button type="button" data-view="todo">To do</button><button type="button" data-view="mine">My list</button><button type="button" data-view="all">Everything</button></span>
 <span><span id="dot" class="dot"></span><button type="button" class="lnk" id="stop"></button></span></div>
+<div id="binder"></div>
 <section class="step" id="p-trip"><button type="button" class="step-head" data-f="trip" aria-expanded="true"><span class="step-num">1</span><span class="chev" aria-hidden="true">▼</span><h2>Your trip</h2><span class="step-sub" id="tripsub"></span></button>
 <div class="bd"><div class="dates">
-<div><label for="dep">Depart the US</label><span class="datef"><input type="text" id="dep" autocomplete="off" placeholder="dd-mmm-yyyy"><span class="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" data-cal="dep" tabindex="-1" aria-label="Pick departure date"></span></span><span class="err" id="h-dep" role="status"></span></div>
-<div><label for="ret">Return to the US</label><span class="datef"><input type="text" id="ret" autocomplete="off" placeholder="dd-mmm-yyyy"><span class="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" data-cal="ret" tabindex="-1" aria-label="Pick return date"></span></span><span class="err" id="h-ret" role="status"></span></div></div>
+<div class="df"><label for="dep">Depart the US</label><span class="datef"><input type="text" id="dep" data-date="s.dep" autocomplete="off" placeholder="dd-mmm-yyyy"><span class="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" data-cal="s.dep" tabindex="-1" aria-label="Pick departure date"></span></span><span class="err" id="h-dep" role="status"></span></div>
+<div class="df"><label for="ret">Return to the US</label><span class="datef"><input type="text" id="ret" data-date="s.ret" autocomplete="off" placeholder="dd-mmm-yyyy"><span class="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" data-cal="s.ret" tabindex="-1" aria-label="Pick return date"></span></span><span class="err" id="h-ret" role="status"></span></div></div>
 <p class="err" id="dwarn" role="status" style="margin:0"></p>
 <p class="hint">Tap what applies. The list below adjusts.</p><div class="pills" id="tg"></div>
 <div class="btns"><button type="button" class="btn" id="newtrip">Start a new trip</button><button type="button" class="btn primary" id="pdf">PDF for your paper binder</button></div></div></section>
 <div id="phases"></div>
-<section class="step" id="p-acct"><button type="button" class="step-head" data-f="acct" aria-expanded="true"><span class="step-num">9</span><span class="chev" aria-hidden="true">▼</span><h2>Always have it with you</h2><span class="step-sub"><span id="dot2" class="dot"></span><span id="sst"></span></span></button>
+<section class="step" id="p-acct"><button type="button" class="step-head" data-f="acct" aria-expanded="true"><span class="step-num">8</span><span class="chev" aria-hidden="true">▼</span><h2>Always have it with you</h2><span class="step-sub"><span id="dot2" class="dot"></span><span id="sst"></span></span></button>
 <div class="bd"><div id="sin"><p class="hint">Sign in with your email on each device and they all share one checklist. We email you a link and a 6-digit code; use either one.</p>
 <form class="row" id="f-em"><input type="email" id="em" maxlength="200" placeholder="you@example.com" autocomplete="email" autocapitalize="off" spellcheck="false" aria-label="Email address"><button class="btn primary" id="send">Email me a sign-in code</button></form>
 <div id="otpr" hidden><form class="row" id="f-otp"><input type="text" class="mono" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="6-digit code" aria-label="Sign-in code"><button class="btn primary">Sign in</button></form></div></div>
@@ -336,6 +342,7 @@ input[type=text],input[type=email],textarea{width:100%;min-height:40px;font-size
 //  - Every line: t = 2 to 4 word Title (verb first for things to do, a noun for things to carry); s = one-line description, 40 characters at most,
 //    deadline first (sc = the description when that trip setup key is on). Everything else goes in d, behind the chevron.
 //  - New item: set added (yyyy-mm-dd). It shows "New" to anyone who started before that date.
+//  - Items in the bind section keep their checks when a new trip starts (keep:1). exp:1 = one expiration date; exp:'subs' = one per pilot.
 //  - ver = date the requirement was last checked against src. Leave it out if it hasn't been.
 // Fields: p phase, t title, s description, sc {setup key: description}, d details (HTML), go [label,url], when (trip setup keys, all must be on), subs [[id,label,when?]], opt, rare
 const UPDATED='2026-12-29';
@@ -354,12 +361,12 @@ const DISC=[
  '<b>No warranty of any kind.</b> Use it at your own risk.'];
 const TOGGLES=[['mx','Mexico'],['ca','Canada'],['dom','Flights within Mexico','mx'],['cop','Copilot'],['bmed','BasicMed'],['llc','Aircraft not in my own name'],['exp','Experimental'],['water','Crossing water'],['dog','Dog']];
 const PHASES=[
+ {id:'bind',t:'Start or Refresh Your Binder',pdf:'Binder',two:1,keep:1},
  {id:'prep',t:'Weeks before'},
  {id:'two',t:'Two or more days before',off:['dep',-2]},
  {id:'eve',t:'Day before departure',off:['dep',-1]},
  {id:'day',t:'Departure day',off:['dep',0]},
  {id:'ret',t:'Before you return',off:['ret',-1]},
- {id:'bind',t:'Binder',two:1,hint:'A 3-ring binder with sheet protectors, and a pouch for passports and cash. Also keep each document in a cloud folder, named like <span class="mono">McClelland-medical</span> or <span class="mono">N211WP-airworthiness</span>.'},
  {id:'bring',t:'Bring onboard',two:1,hint:'Wayne’s personal list. Hide what you don’t need and add your own.'}];
 const ITEMS=[
 {id:'gps',p:'prep',t:'Check GPS Coverage',s:'Panel data for countries you’ll visit',d:'Navigation, approach and airport data. For Garmin you’ll want the “Americas” subscription.'},
@@ -396,41 +403,41 @@ const ITEMS=[
 {id:'dogret',p:'ret',t:'Get Dog Certificate',s:'Within 5 days; government vet',when:['dog','mx'],d:'The screwworm certificate for the US. The inspection must be within 5 days before you return, and the certificate must be signed by a salaried <b>government</b> veterinary official. A private vet’s signature alone isn’t enough.',ver:'2026-12-29',src:['USDA','https://www.aphis.usda.gov/pet-travel/another-country-to-us-import/dogs']},
 {id:'dvfr-ret',p:'ret',t:'Activate DVFR',s:'If filed: just before departure',d:'Filing a DVFR plan alone isn’t enough; activate it too. If IFR, don’t cancel until you’re back in the US.'},
 
-{id:'b-aiu',p:'bind',g:'Pilot',t:'AIU Paperwork',s:'Application, or AIU and receipt',when:['mx'],go:['Email AFAC',AFAC],d:'Cover email plus one PDF with e-copies of: pilot license, medical, aircraft registration, airworthiness, ELT registration, insurance binder, notarized owner letter (if needed) and LOPA.'},
+{id:'b-aiu',p:'bind',exp:1,g:'Pilot',t:'AIU Paperwork',s:'Application, or AIU and receipt',when:['mx'],go:['Email AFAC',AFAC],d:'Cover email plus one PDF with e-copies of: pilot license, medical, aircraft registration, airworthiness, ELT registration, insurance binder, notarized owner letter (if needed) and LOPA.'},
 {id:'b-lic',p:'bind',g:'Pilot',t:'Pilot License',s:'Both sides, 3 copies',subs:PC},
-{id:'b-med',p:'bind',g:'Pilot',t:'Pilot Medical',s:'3 copies',subs:PC},
+{id:'b-med',p:'bind',exp:'subs',g:'Pilot',t:'Pilot Medical',s:'3 copies',subs:PC},
 {id:'b-bmed',p:'bind',g:'Pilot',t:'BasicMed Document',s:'E-copy, for Mexico',when:['mx','bmed'],go:['Document','https://drive.google.com/open?id=1G4BEdollAPX7lPp0CX1WnXAz9mzOsZVV']},
 {id:'b-log',p:'bind',g:'Pilot',rare:1,t:'Logbook Summary',subs:PC},
 {id:'b-rop',p:'bind',g:'Pilot',rare:1,t:'Radio Operator Permit',go:['fcc.gov','https://www.fcc.gov']},
 {id:'b-fr',p:'bind',g:'Pilot',rare:1,t:'Flight Review or IPC',s:'Latest logbook entry',subs:PC},
 {id:'b-pass',p:'bind',g:'Pilot',opt:1,t:'Passport Backup',s:'Hardcopy, plus a spare credit card',d:'In case your passport or wallet is stolen.'},
 {id:'b-llc',p:'bind',g:'Aircraft',t:'Owner’s Permission Letter',s:'Notarized',when:['llc'],go:['Example','https://drive.google.com/file/d/16FId7ocHJBjvVL6KMjjHUWIUuVivEZu8/view?usp=sharing']},
-{id:'b-reg',p:'bind',g:'Aircraft',t:'Registration',s:'Not expired'},
+{id:'b-reg',p:'bind',exp:1,g:'Aircraft',t:'Registration',s:'Not expired'},
 {id:'b-aw',p:'bind',g:'Aircraft',t:'Airworthiness Certificate'},
 {id:'b-elt',p:'bind',g:'Aircraft',t:'ELT Registration',s:'406 MHz',go:['NOAA','https://beaconregistration.noaa.gov']},
-{id:'b-ins',p:'bind',g:'Aircraft',t:'Insurance Binder',s:'With summary of coverage',sc:{mx:'Must explicitly state Mexico'},subs:[['en','English'],['es','Spanish (rarely asked for)','mx']],d:`For Mexico, it <b>must explicitly state Mexico</b> in the coverage area (${L('https://drive.google.com/file/d/1rceIaYQKwe2j_hEaA0XL15MDZ8GBZPZE/view?usp=sharing','reference document')}). Optional: a Mexican-issued policy, e.g. through ${L('https://bajabushpilots.com','Baja Bush Pilots')}.`},
+{id:'b-ins',p:'bind',exp:1,g:'Aircraft',t:'Insurance Binder',s:'With summary of coverage',sc:{mx:'Must explicitly state Mexico'},subs:[['en','English'],['es','Spanish (rarely asked for)','mx']],d:`For Mexico, it <b>must explicitly state Mexico</b> in the coverage area (${L('https://drive.google.com/file/d/1rceIaYQKwe2j_hEaA0XL15MDZ8GBZPZE/view?usp=sharing','reference document')}). Optional: a Mexican-issued policy, e.g. through ${L('https://bajabushpilots.com','Baja Bush Pilots')}.`},
 {id:'b-pol',p:'bind',g:'Aircraft',rare:1,t:'Full Insurance Policy',s:'Complete copy',d:'An e-copy stored offline is fine.'},
 {id:'b-lopa',p:'bind',g:'Aircraft',t:'LOPA',s:'Passenger seating layout',when:['mx'],go:['4-seat example','https://docs.google.com/spreadsheets/d/1bb4zYvKnfnl2DUjwpDOzuqqwHh9jUdTpXCBwioPc8W8/edit']},
-{id:'b-cbp',p:'bind',g:'Aircraft',t:'CBP Decal',s:'With receipt; renew yearly',go:['DTOPS','https://dtops.cbp.dhs.gov'],d:'Renew every year.'},
+{id:'b-cbp',p:'bind',exp:1,g:'Aircraft',t:'CBP Decal',s:'With receipt; renew yearly',go:['DTOPS','https://dtops.cbp.dhs.gov'],d:'Renew every year.'},
 {id:'b-lim',p:'bind',g:'Aircraft',rare:1,t:'Operating Limitations',d:'For example, chapter 2 of the AFM/POH.'},
-{id:'b-wb',p:'bind',g:'Aircraft',rare:1,t:'Weight and Balance',s:'For the actual loading',d:'For example, from ForeFlight.'},
+{id:'b-wb',p:'eve',rare:1,t:'Print Weight and Balance',s:'For the actual loading',d:'For example, from ForeFlight.'},
 {id:'b-rsl',p:'bind',g:'Aircraft',rare:1,t:'Radio Station License',go:['fcc.gov','https://www.fcc.gov']},
 {id:'b-mx',p:'bind',g:'Aircraft',rare:1,t:'Maintenance Records',subs:[['ann','Latest annual entries'],['full','Full logbook']],d:'An e-copy of the full logbook stored offline is fine.'},
 {id:'b-afm',p:'bind',g:'Aircraft',rare:1,t:'Flight Manual',s:'AFM/POH, including the MEL',d:'An e-copy stored offline is fine.'},
 {id:'b-noise',p:'bind',g:'Aircraft',rare:1,t:'Noise Certificate',d:'An e-copy stored offline is fine.'},
-{id:'f-out',p:'bind',g:'Hardcopies of filings',t:'eAPIS Outbound Email',s:'US confirmation'},
-{id:'f-ret',p:'bind',g:'Hardcopies of filings',t:'eAPIS Return Email',s:'US confirmation'},
-{id:'f-mx',p:'bind',g:'Hardcopies of filings',t:'Mexican APIS Emails',s:'From FlashPass',when:['mx'],subs:[['out','Outbound'],['ret','Return']]},
-{id:'f-fp',p:'bind',g:'Hardcopies of filings',t:'Paper Flight Plans',s:'Partly pre-filled, 2 per stop',when:['mx','dom'],go:['Form','https://flashpass.net/docs/Flight_Plan.pdf']},
+{id:'f-out',p:'eve',t:'Print eAPIS Outbound',s:'US confirmation email'},
+{id:'f-ret',p:'ret',t:'Print eAPIS Return',s:'US confirmation email'},
+{id:'f-mx',p:'eve',t:'Print Mexican APIS',s:'Emails from FlashPass',when:['mx'],subs:[['out','Outbound'],['ret','Return']]},
+{id:'f-fp',p:'eve',t:'Print Paper Plans',s:'Partly pre-filled, 2 per stop',when:['mx','dom'],go:['Form','https://flashpass.net/docs/Flight_Plan.pdf']},
 
 {id:'o-pp',p:'bring',t:'Passports',s:'For all travelers'},{id:'o-key',p:'bring',t:'Aircraft Keys',s:'And badge'},{id:'o-bind',p:'bring',t:'The Binder'},
 {id:'o-mxn',p:'bring',t:'Mexican Pesos',when:['mx'],go:['Order','https://order.ceifx.com/']},{id:'o-wal',p:'bring',t:'Wallet'},{id:'o-cush',p:'bring',t:'Seat Cushions'},{id:'o-hs',p:'bring',t:'Third Headset'},
 {id:'o-life',p:'bring',t:'Life Jackets',when:['water']},{id:'o-tie',p:'bring',t:'Tie-downs',s:'Ropes and chocks'},{id:'o-claw',p:'bring',t:'The Claw Tie-downs',s:'If parking on dirt'},{id:'o-prop',p:'bring',t:'Prop Lock',s:'If the field isn’t secured'},{id:'o-bag',p:'bring',t:'Flight Bag'},{id:'o-lun',p:'bring',t:'Lunch'},{id:'o-cook',p:'bring',t:'Cookies'}];
 (()=>{'use strict';
-const VERSION='v0.2',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.3',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
-// trip = when the current trip started (older check marks don't count) · first = first use (oldest wins)
+// trip = when the current trip started (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
 // s.<setup> · c.<item>.<sub> = rev checked, 0 = unchecked · h.<item> = hidden · n.<item> = note · u.<id> = own item {t,p} or null
 function merge(a,b){const o={...a};for(const k in b){const x=o[k],y=b[k];if(!y||typeof y.t!=='number')continue;if(!x||(k==='first'?y.v<x.v:y.t>x.t))o[k]=y}return o}
 
@@ -439,12 +446,12 @@ const val=(k,d)=>doc[k]?doc[k].v:d;
 function set(k,v){const now=Date.now();if(!doc.first)doc.first={v:now,t:now};doc[k]={v,t:Math.max(now,(doc[k]?.t||0)+1)};lsSet('cfo.doc',doc);sync.soon()}
 const on=k=>!!val('s.'+k,k==='mx')&&(k!=='dom'||!!val('s.mx',true));
 const applies=w=>(w||[]).every(on),trip0=()=>val('trip',0);
-const chk=k=>{const e=doc['c.'+k];return e&&e.t>=trip0()?+e.v||0:0};
+const kept=i=>!!PHASES.find(p=>p.id===i.p)?.keep,chk=(i,s)=>{const e=doc['c.'+i.id+'.'+s];return e&&(kept(i)||e.t>=trip0())?+e.v||0:0};
 const rev=i=>i.rev||1;const subs=i=>(i.subs||[['x','']]).filter(s=>!s[2]||on(s[2]));
 const own=()=>Object.keys(doc).filter(k=>k.startsWith('u.')&&doc[k].v).map(k=>({id:k,own:1,p:doc[k].v.p,t:doc[k].v.t,k:doc[k].t})).sort((a,b)=>a.id<b.id?-1:1);
 const desc=i=>{for(const k in i.sc||{})if(on(k))return i.sc[k];return i.s||''};
 const hidden=i=>!!val('h.'+i.id,0);
-const st=i=>{const v=subs(i).map(s=>chk(i.id+'.'+s[0])),done=v.every(x=>x>=rev(i)),stale=v.some(x=>x&&x<rev(i));return{done,stale,some:v.some(x=>x>=rev(i))}};
+const st=i=>{const v=subs(i).map(s=>chk(i,s[0])),done=v.every(x=>x>=rev(i)),stale=v.some(x=>x&&x<rev(i));return{done,stale,some:v.some(x=>x>=rev(i))}};
 const all=()=>[...ITEMS,...own()];
 // ---- dates: typed dd-mmm-yyyy (looser forms accepted), stored yyyy-mm-dd
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -462,51 +469,70 @@ function parseDay(s){
   const t=new Date(y,mo,d,12);return t.getMonth()===mo&&t.getDate()===d?iso(t):null;
 }
 const due=p=>{const d=p.off&&val('s.'+p.off[0],'');return d?add(d,p.off[1]):''};
+// ---- expiration dates (binder): flagged when they run out before the trip ends
+const exps=i=>!i.exp?[]:(i.exp==='subs'?subs(i):[['x','']]).map(s=>{const v=val('e.'+i.id+'.'+s[0],''),R=val('s.ret',''),D=R||val('s.dep',''),gone=v&&v<today(),bad=!!v&&(gone||(!!D&&v<D));
+  return{k:'e.'+i.id+'.'+s[0],l:s[1]&&subs(i).length>1?s[1]:'',v,bad,m:!v?'':(gone?'Expired '+dmy(v):'Expires '+dmy(v)+(bad?', before you '+(R?'return':'depart'):''))}});
+const lapse=i=>exps(i).some(x=>x.bad);
+const dateF=(k,v,l)=>`<div class="df"><label>${l}<span class="datef"><input type="text" data-date="${k}" value="${v?dmy(v):''}" autocomplete="off" placeholder="dd-mmm-yyyy"><span class="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" data-cal="${k}" tabindex="-1" aria-label="Pick a date: ${l}"></span></span></label><span class="err" role="status"></span></div>`;
+// a redraw waits until the finger or mouse is up, so the tap that ended an edit isn't lost, and until typing ends
+let down=false;document.addEventListener('pointerdown',()=>down=true,true);['pointerup','pointercancel'].forEach(e=>document.addEventListener(e,()=>down=false,true));
+const later=f=>{if(!down)return setTimeout(f,0);let ran=0;const go=()=>{if(!ran++)setTimeout(f,30)};document.addEventListener('pointerup',go,{once:true});document.addEventListener('pointercancel',go,{once:true})};
+function calm(){const a=document.activeElement;if(a&&/^(TEXTAREA|INPUT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.closest('#binder,#phases,#p-trip'))a.addEventListener('blur',()=>later(calm),{once:true});else draw()}
+let folderEdit=false;
 // ---- drawing
 const chev='<span class="chev" aria-hidden="true">▼</span>';
 function row(i,p){
   const s=st(i),na=!applies(i.when),hid=hidden(i),op=open.has(i.id),ss=subs(i),note=val('n.'+i.id,''),fresh=i.added&&Date.parse(i.added)>Math.max(trip0(),val('first',Date.now()));
   const tags=[i.opt&&'<span class="tag">optional</span>',i.rare&&'<span class="tag" title="Should have it, but it’s rarely if ever asked for">rarely asked for</span>',i.own&&'<span class="tag">yours</span>',fresh&&'<span class="tag hot">New</span>',na&&`<span class="tag">only if: ${E((i.when||[]).filter(w=>!on(w)).map(w=>TOGGLES.find(x=>x[0]===w)[1]).join(', '))}</span>`,hid&&'<span class="tag">hidden</span>'].filter(Boolean).join('');
   const go=i.go?`<a class="go1" href="${E(i.go[1])}"${/^tel:/.test(i.go[1])?'':' target="_blank" rel="noopener"'}>${E(i.go[0])}</a>`:'';
-  return `<li class="it${s.done?' done':''}${s.stale?' stale':''}${na||hid?' dim':''}" id="i-${E(i.id)}">
-<div class="ln"><label class="ck"><input type="checkbox" data-c="${E(i.id)}"${s.done?' checked':''}${!s.done&&s.some?' data-half="1"':''}><span class="tx"><span class="ti"><b>${E(i.t)}</b>${desc(i)?'<i>:</i>':''}</span> ${desc(i)?`<span class="ds">${E(desc(i))}</span>`:''}${tags}</span></label>${go}<button type="button" class="more${i.d||i.ver?'':' bare'}" data-o="${E(i.id)}" aria-expanded="${op}" aria-label="${op?'Close':'Open'} ${i.d?'details':'note'}: ${E(i.t)}">${chev}</button></div>
-${i.subs&&ss.length>1?`<div class="subs">${ss.map(x=>`<label class="sb"><input type="checkbox" data-c="${E(i.id)}" data-s="${x[0]}"${chk(i.id+'.'+x[0])>=rev(i)?' checked':''}><span>${E(x[1])}</span></label>`).join('')}</div>`:''}
+  return `<li class="it${s.done?' done':''}${s.stale||lapse(i)?' stale':''}${na||hid?' dim':''}" id="i-${E(i.id)}">
+<div class="ln"><label class="ck"><input type="checkbox" data-c="${E(i.id)}"${s.done?' checked':''}${!s.done&&s.some?' data-half="1"':''}><span class="tx"><span class="ti"><b>${E(i.t)}</b>${desc(i)?'<i>:</i>':''}</span> ${desc(i)?`<span class="ds">${E(desc(i))}</span>`:''}${tags}</span></label>${go}<button type="button" class="more${i.d||i.ver||i.exp?'':' bare'}" data-o="${E(i.id)}" aria-expanded="${op}" aria-label="${op?'Close':'Open'} ${i.d||i.exp?'details':'note'}: ${E(i.t)}">${chev}</button></div>
+${i.subs&&ss.length>1?`<div class="subs">${ss.map(x=>`<label class="sb"><input type="checkbox" data-c="${E(i.id)}" data-s="${x[0]}"${chk(i,x[0])>=rev(i)?' checked':''}><span>${E(x[1])}</span></label>`).join('')}</div>`:''}
 ${s.stale?`<p class="chg">Changed ${dmy(i.revDate)}: ${E(i.revNote||'')} Please recheck.</p>`:''}
+${exps(i).filter(x=>x.v).map(x=>`<p class="${x.bad?'chg':'exd'}">${x.l?x.l+': ':''}${x.m}</p>`).join('')}
 ${!op&&note?`<p class="nt">${E(note)}</p>`:''}
 ${op?`<div class="det">${i.d?`<p>${i.d}</p>`:''}${i.ver?`<p class="fine">Checked against ${L(E(i.src[1]),E(i.src[0]))} on ${dmy(i.ver)}.</p>`:''}
+${i.exp?`<div class="dates">${exps(i).map(x=>dateF(x.k,x.v,'Expires'+(x.l?' ('+x.l+')':''))).join('')}</div>`:''}
 <label class="nl">Your note<textarea data-n="${E(i.id)}" rows="2" maxlength="500">${E(note)}</textarea></label>
 <button type="button" class="btn sm" ${i.own?`data-del="${E(i.id)}">Delete this item`:`data-h="${E(i.id)}">${hid?'Put back on my list':'Hide from my list'}`}</button></div>`:''}</li>`;
 }
 const mine=i=>applies(i.when)&&!hidden(i);
 function draw(){
-  const L0=all(),m=L0.filter(mine),dn=m.filter(i=>st(i).done).length,re=m.filter(i=>st(i).stale).length;
-  $('cnt').innerHTML=`<b>${dn} of ${m.length}</b> done${re?` · <b class="am">${re} to recheck</b>`:''}`;$('barf').style.width=(m.length?100*dn/m.length:0)+'%';
+  const L0=all(),B=L0.filter(i=>mine(i)&&kept(i)),bd=B.filter(i=>st(i).done).length,bx=B.filter(lapse).length,m=L0.filter(i=>mine(i)&&!kept(i)),dn=m.filter(i=>st(i).done).length,re=L0.filter(i=>mine(i)&&st(i).stale).length;
+  $('cnt').innerHTML=`Trip <b>${dn} of ${m.length}</b> · Binder <b>${bd} of ${B.length}</b>${bx?` · <b class="am">${bx} expiring</b>`:''}${re?` · <b class="am">${re} to recheck</b>`:''}`;$('barf').style.width=(m.length?100*dn/m.length:0)+'%';
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
   $('tg').innerHTML=TOGGLES.filter(t=>!t[2]||on(t[2])).map(t=>`<button type="button" class="pill" data-t="${t[0]}" aria-pressed="${on(t[0])}">${t[1]}</button>`).join('');
   const D=['dep','ret'].map(k=>val('s.'+k,'')),setup=[D.filter(Boolean).map(dmy).join(' to ')||'no dates yet',TOGGLES.filter(t=>on(t[0])).map(t=>t[1]).join(', ')].filter(Boolean).join(' · ');
   $('tripsub').textContent=setup;
   ['dep','ret'].forEach((k,n)=>{if(document.activeElement!==$(k))$(k).value=D[n]?dmy(D[n]):''});
   $('dwarn').textContent=D[0]&&D[1]&&D[1]<D[0]?'Your return is before your departure.':'';
-  $('phases').innerHTML=PHASES.map((p,n)=>{
-    const its=L0.filter(i=>i.p===p.id),a=its.filter(mine),d=a.filter(i=>st(i).done).length,shown=view==='all'?its:view==='todo'?a.filter(i=>!st(i).done||open.has(i.id)):a;
-    const dd=due(p),late=dd&&d<a.length&&dd<today(),f=!!fold[p.id];let g='';
-    return `<section class="step${f?' fold':''}" id="p-${p.id}"><button type="button" class="step-head" data-f="${p.id}" aria-expanded="${!f}"><span class="step-num">${n+2}</span>${chev}<h2>${p.t}</h2><span class="step-sub">${dd?`<span class="${late?'am':''}">${p.id==='two'?'by ':''}${dmy(dd)}</span> · `:''}${d===a.length&&a.length?'✓ all done':`${d} of ${a.length}`}</span></button>
-<div class="bd">${p.hint?`<p class="hint">${p.hint}</p>`:''}<ul class="items${p.two?' two':''}">${shown.map(i=>{const h=i.g&&i.g!==g?`<li class="grp"><h3>${g=i.g}</h3></li>`:'';return h+row(i,p)}).join('')||`<li class="nil">${view==='todo'?'Nothing left to do here.':'Nothing here.'}</li>`}</ul>
-<form class="addf" data-p="${p.id}"><input type="text" maxlength="120" placeholder="Add your own item" aria-label="Add your own item to ${p.t}"><button class="btn sm">Add</button></form></div></section>`}).join('');
+  const F=val('s.folder',''),intro=`<p class="hint">Everything flows from these files: the paper copies, your AIU application and both AFAC packages. Your checks here stay when you start a new trip.</p>
+<div class="folder">${F&&!folderEdit?`<a class="btn primary" href="${E(F)}" target="_blank" rel="noopener">Open my cloud folder</a><button type="button" class="btn" id="fedit">Change</button>`:`<label class="nl">Your cloud folder’s link (Google Drive, iCloud, Dropbox…)<input type="text" id="folder" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" maxlength="480" placeholder="https://…" value="${E(F)}"></label><span class="err" id="ferr" role="status"></span>`}</div>
+<p class="hint">Name files like <span class="mono">McClelland-medical</span> or <span class="mono">N211WP-airworthiness</span>. Keep the folder private, not open to anyone with the link.</p>`;
+  const html=PHASES.map((p,n)=>{
+    const its=L0.filter(i=>i.p===p.id),a=its.filter(mine),d=a.filter(i=>st(i).done).length,shown=view==='all'?its:view==='todo'?a.filter(i=>!st(i).done||open.has(i.id)||lapse(i)):a;
+    const dd=due(p),late=dd&&d<a.length&&dd<today(),f=folded(p.id),x=p.keep?a.filter(lapse).length:0;let g='';
+    return `<section class="step${f?' fold':''}" id="p-${p.id}"><button type="button" class="step-head" data-f="${p.id}" aria-expanded="${!f}">${p.keep?'<svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>':`<span class="step-num">${n+1}</span>`}${chev}<h2>${p.t}</h2><span class="step-sub">${dd?`<span class="${late?'am':''}">${p.id==='two'?'by ':''}${dmy(dd)}</span> · `:''}${d===a.length&&a.length?p.keep?'✓ all ready':'✓ all done':`${d} of ${a.length}${p.keep?' ready':''}`}${x?` · ${x} expiring`:''}</span></button>${p.keep?'<p class="lead">It’s all about the documents. Keep them in one cloud folder, and the paper copies flow from there.</p>':''}
+<div class="bd">${p.keep?intro:''}${p.hint?`<p class="hint">${p.hint}</p>`:''}<ul class="items${p.two?' two':''}">${shown.map(i=>{const h=i.g&&i.g!==g?`<li class="grp"><h3>${g=i.g}</h3></li>`:'';return h+row(i,p)}).join('')||`<li class="nil">${view==='todo'?'Nothing left to do here.':'Nothing here.'}</li>`}</ul>
+<form class="addf" data-p="${p.id}"><input type="text" maxlength="120" placeholder="Add your own item" aria-label="Add your own item to ${p.t}"><button class="btn sm">Add</button></form></div></section>`});$('binder').innerHTML=html[0];$('phases').innerHTML=html.slice(1).join('');
   document.querySelectorAll('[data-half]').forEach(x=>x.indeterminate=true);
 }
+const folded=k=>fold[k]??k==='bind';   // the binder starts folded to its bar
 function redraw(sel){draw();if(sel)document.querySelector(sel)?.focus({preventScroll:true})}
 let tm;const say=(t,undo)=>{$('toast').innerHTML=E(t)+(undo?' <button type="button" id="undo">Undo</button>':'');$('toast').hidden=false;if(undo)$('undo').onclick=()=>{undo();$('toast').hidden=true};clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,undo?8000:3000)};
 document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
   if(d.c){const i=all().find(z=>z.id===d.c);(d.s?[[d.s]]:subs(i)).forEach(s=>set('c.'+i.id+'.'+s[0],x.checked?rev(i):0));redraw(`[data-c="${CSS.escape(d.c)}"]${d.s?`[data-s="${d.s}"]`:':not([data-s])'}`)}
   if(d.n)set('n.'+d.n,x.value.trim());
-  if(d.cal){if(x.value){set('s.'+d.cal,x.value);draw()}}
-  if(x.id==='dep'||x.id==='ret'){const v=parseDay(x.value);$('h-'+x.id).textContent=v===null?'Type a date like 09-Jan-2027':'';if(v!==null){set('s.'+x.id,v);x.value=v?dmy(v):'';draw()}}
+  if(d.cal){if(x.value){set(d.cal,x.value);draw()}}
+  if(d.date){const v=parseDay(x.value);x.closest('.df').querySelector('.err').textContent=v===null?'Type a date like 09-Jan-2027':'';if(v!==null){set(d.date,v);x.value=v?dmy(v):'';later(calm)}}
+  if(x.id==='folder'){const v=x.value.trim(),ok=!v||/^https:\/\/[^\s"'<>]+\.[^\s"'<>]+$/i.test(v);$('ferr').textContent=ok?'':'Paste the whole link, starting with https://';if(ok){set('s.folder',v);folderEdit=false;x.blur();later(calm)}}
 });
-document.querySelectorAll('.cal input').forEach(d=>{d.addEventListener('pointerdown',()=>{d.value=val('s.'+d.dataset.cal,'')});d.addEventListener('click',()=>{try{d.showPicker()}catch{}})});
+document.addEventListener('pointerdown',e=>{const d=e.target;if(d.dataset?.cal)d.value=val(d.dataset.cal,'')});
+document.addEventListener('click',e=>{const d=e.target;if(d.dataset?.cal)try{d.showPicker()}catch{}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.o){open.has(d.o)?open.delete(d.o):open.add(d.o);redraw(`[data-o="${CSS.escape(d.o)}"]`)}
-  if(d.f){fold[d.f]=!fold[d.f];lsSet('cfo.fold',fold);if(d.f==='trip'||d.f==='acct')foldFixed();else redraw(`[data-f="${d.f}"]`)}
+  if(d.f){fold[d.f]=!folded(d.f);lsSet('cfo.fold',fold);if(d.f==='trip'||d.f==='acct')foldFixed();else redraw(`[data-f="${d.f}"]`)}
+  if(b.id==='fedit'){folderEdit=true;redraw('#folder')}
   if(d.t){set('s.'+d.t,on(d.t)?0:1);redraw(`[data-t="${d.t}"]`)}
   if(d.view){view=d.view;lsSet('cfo.view',view);redraw(`[data-view="${view}"]`)}
   if(d.h){const h=hidden({id:d.h})?0:1;set('h.'+d.h,h);open.delete(d.h);draw();say(h?'Hidden. “Everything” shows it again.':'Back on your list.',()=>{set('h.'+d.h,h?0:1);draw()})}
@@ -515,7 +541,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 document.addEventListener('submit',e=>{const f=e.target;if(!f.classList.contains('addf'))return;e.preventDefault();const x=f.firstElementChild,t=x.value.trim();if(!t)return;
   set('u.'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{t,p:f.dataset.p});redraw(`.addf[data-p="${f.dataset.p}"] input`)});
 $('newtrip').onclick=()=>{const keep=structuredClone(doc);set('trip',Date.now());set('s.dep','');set('s.ret','');open.clear();draw();
-  say('New trip started. Your setup, notes and own items are kept.',()=>{const n=Date.now()+1;['trip','s.dep','s.ret'].forEach(k=>doc[k]={v:keep[k]?keep[k].v:k==='trip'?0:'',t:n});lsSet('cfo.doc',doc);sync.soon();draw()})};
+  say('New trip started. Your binder, setup, notes and own items are kept.',()=>{const n=Date.now()+1;['trip','s.dep','s.ret'].forEach(k=>doc[k]={v:keep[k]?keep[k].v:k==='trip'?0:'',t:n});lsSet('cfo.doc',doc);sync.soon();draw()})};
 // ---- PDF of the checklist as it stands, for the paper binder. Letter, wide left margin for the punch holes.
 const txt=h=>{const d=document.createElement('div');d.innerHTML=h||'';return d.textContent},safe=s=>String(s).replace(/[^\x20-\x7e\xa0-\xff–—‘’“”•…€]/g,'?');
 const pdfName=()=>'Checklist_Outside_USA'+(val('s.dep','')?'_'+dmy(val('s.dep')):'')+'.pdf';
@@ -529,17 +555,17 @@ function buildPdf(){
   const D=['dep','ret'].map(k=>val('s.'+k,'')),its=all().filter(mine);
   F(9.5,'',60);J.text(safe((D[0]?'Depart '+dmy(D[0]):'Depart ____________')+'     '+(D[1]?'Return '+dmy(D[1]):'Return ____________')+'     '+TOGGLES.filter(t=>on(t[0])).map(t=>t[1]).join(', ')),X0,y);y+=8;
   // a row is measured first, so it never splits across pages
-  const cell=(i,ww)=>{const s=st(i),ss=subs(i),D1=[desc(i),i.opt?'(optional)':i.rare?'(rarely asked for)':''].filter(Boolean).join(' '),tl=lines(i.t+(desc(i)?':':''),10.5,'bold',ww-17),tw=J.getTextWidth(tl[0])+4,D2=D1?lines(D1,10,'normal',ww-17):[],one=tl.length===1&&D2.length===1&&(F(10),tw+J.getTextWidth(D2[0])<=ww-17),dt=[txt(i.d)].filter(Boolean).join(' '),dl=dt?lines(dt,8.5,'normal',ww-17):[],nt=val('n.'+i.id,''),nl=nt?lines('Note: '+nt,9,'italic',ww-17):[],cg=s.stale?lines('Changed '+dmy(i.revDate)+': '+(i.revNote||'')+' Please recheck.',9,'bold',ww-17):[],sub=i.subs&&ss.length>1;
-    return{h:(tl.length+(one?0:D2.length))*12.5+(sub?14:0)+cg.length*11+dl.length*10.2+nl.length*11+5,draw(px,py){tick(px,py+1.5,9,s.done);let q=py+10;F(10.5,'bold');tl.forEach(l=>{J.text(l,px+17,q);q+=12.5});F(10);if(one)J.text(D2[0],px+17+tw,q-12.5);else D2.forEach(l=>{J.text(l,px+17,q);q+=12.5});
-      if(sub){let sx=px+17;F(9);ss.forEach(z=>{tick(sx,q-7,7,chk(i.id+'.'+z[0])>=rev(i));J.text(safe(z[1]),sx+11,q);sx+=J.getTextWidth(safe(z[1]))+26});q+=14}
-      F(9,'bold');cg.forEach(l=>{J.text(l,px+17,q);q+=11});F(8.5,'',80);dl.forEach(l=>{J.text(l,px+17,q);q+=10.2});F(9,'italic');nl.forEach(l=>{J.text(l,px+17,q);q+=11})}}};
+  const cell=(i,ww)=>{const s=st(i),ss=subs(i),D1=[desc(i),i.opt?'(optional)':i.rare?'(rarely asked for)':''].filter(Boolean).join(' '),tl=lines(i.t+(desc(i)?':':''),10.5,'bold',ww-17),tw=J.getTextWidth(tl[0])+4,D2=D1?lines(D1,10,'normal',ww-17):[],one=tl.length===1&&D2.length===1&&(F(10),tw+J.getTextWidth(D2[0])<=ww-17),dt=[txt(i.d)].filter(Boolean).join(' '),dl=dt?lines(dt,8.5,'normal',ww-17):[],nt=val('n.'+i.id,''),nl=nt?lines('Note: '+nt,9,'italic',ww-17):[],cg=s.stale?lines('Changed '+dmy(i.revDate)+': '+(i.revNote||'')+' Please recheck.',9,'bold',ww-17):[],ex=exps(i).filter(q=>q.v).flatMap(q=>lines((q.l?q.l+': ':'')+q.m,9,q.bad?'bold':'normal',ww-17).map(l=>[l,q.bad])),sub=i.subs&&ss.length>1;
+    return{h:(tl.length+(one?0:D2.length))*12.5+(sub?14:0)+(cg.length+ex.length)*11+dl.length*10.2+nl.length*11+5,draw(px,py){tick(px,py+1.5,9,s.done);let q=py+10;F(10.5,'bold');tl.forEach(l=>{J.text(l,px+17,q);q+=12.5});F(10);if(one)J.text(D2[0],px+17+tw,q-12.5);else D2.forEach(l=>{J.text(l,px+17,q);q+=12.5});
+      if(sub){let sx=px+17;F(9);ss.forEach(z=>{tick(sx,q-7,7,chk(i,z[0])>=rev(i));J.text(safe(z[1]),sx+11,q);sx+=J.getTextWidth(safe(z[1]))+26});q+=14}
+      F(9,'bold');cg.forEach(l=>{J.text(l,px+17,q);q+=11});ex.forEach(([l,b])=>{F(9,b?'bold':'normal');J.text(l,px+17,q);q+=11});F(8.5,'',80);dl.forEach(l=>{J.text(l,px+17,q);q+=10.2});F(9,'italic');nl.forEach(l=>{J.text(l,px+17,q);q+=11})}}};
   const room=h=>{if(y+h>BOT){J.addPage();y=TOP;return true}};
   PHASES.forEach(p=>{const a=its.filter(i=>i.p===p.id);if(!a.length)return;const dd=due(p),n=p.two?2:1,gap=18,ww=(w-gap*(n-1))/n;
     const groups=[];a.forEach(i=>{const g=i.g||(i.own&&groups.length?'Your own items':'');let G=groups.find(z=>z.g===g);if(!G)groups.push(G={g,l:[]});G.l.push(cell(i,ww))});
     if(!p.two){const flat=groups.flatMap(g=>g.l);groups.length=0;groups.push({g:'',l:flat})}
     const head=G=>G.g?15:0,rows=l=>{const r=[];for(let k=0;k<l.length;k+=n)r.push(l.slice(k,k+n));return r};
     y+=10;room(24+head(groups[0])+Math.max(...rows(groups[0].l)[0].map(c=>c.h)));
-    J.setFillColor(232);J.rect(X0,y,w,16,'F');F(11,'bold');J.text(safe(p.t),X0+5,y+11.5);if(dd){F(9.5);J.text((p.id==='two'?'by ':'')+dmy(dd),X1-5,y+11.5,{align:'right'})}y+=22;
+    J.setFillColor(232);J.rect(X0,y,w,16,'F');F(11,'bold');J.text(safe(p.pdf||p.t),X0+5,y+11.5);if(dd){F(9.5);J.text((p.id==='two'?'by ':'')+dmy(dd),X1-5,y+11.5,{align:'right'})}y+=22;
     groups.forEach(G=>{const R=rows(G.l);if(G.g){room(15+Math.max(...R[0].map(c=>c.h)));F(10,'bold');J.text(G.g,X0,y+9);y+=15}
       R.forEach(r=>{const h=Math.max(...r.map(c=>c.h));room(h);r.forEach((c,k)=>c.draw(X0+k*(ww+gap),y));y+=h})})});
   // disclaimers, kept together on one page
@@ -575,8 +601,6 @@ const sync=(()=>{
   const start=()=>{stop();wt=setInterval(check,3000);document.addEventListener('visibilitychange',check)};
   function adopt(){if(cfg.session)return false;const c=lsGet(K,{});if(!c.session)return false;cfg=c;stop();lsSet(PK,null);err='';doc=merge(doc,lsGet('cfo.doc',{}));msg('Signed in as '+cfg.email+'.');show();run();return true}
   window.addEventListener('storage',e=>{if(e.key===K)adopt();if(e.key==='cfo.doc'){doc=merge(doc,lsGet('cfo.doc',{}));calm()}});
-  // don't redraw under someone who is typing
-  function calm(){const a=document.activeElement;if(a&&/^(TEXTAREA|INPUT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.closest('#phases,#p-trip'))a.addEventListener('blur',()=>setTimeout(draw,50),{once:true});else draw()}
   async function run(){
     if(!cfg.session)return true;if(busy){again=true;return true}
     busy=true;err='';show();let ok=true;
@@ -586,7 +610,7 @@ const sync=(()=>{
   function soon(){if(!cfg.session)return;cfg.dirty=1;save();clearTimeout(timer);timer=setTimeout(run,700)}
   const when=t=>{const d=new Date(t),h=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return iso(d)===today()?h:dmy(iso(d))+' '+h};
   function show(){const inn=!!cfg.session,s=inn?(busy?'Syncing…':err?`Not synced (${err}); saved here`:cfg.last?'Synced '+when(cfg.last):'Signed in'):'Saved on this device only';
-    $('dot').className=$('dot2').className='dot'+(inn?err?' err':' on':'');$('sst').textContent=s;$('stop').textContent=inn?s:s+' · Sign in';
+    $('dot').className=$('dot2').className='dot'+(inn?err?' err':' on':'');$('sst').textContent=s;$('stop').textContent=inn?s:s+' · Sign in to access across devices';
     $('who').textContent=inn?cfg.email:'';$('sin').hidden=inn;$('sout').hidden=!inn;if(inn)$('otpr').hidden=true}
   async function signedIn(j){stop();lsSet(PK,null);cfg.session=j.session;cfg.email=j.email;cfg.dirty=1;err='';save();show();const ok=await run();msg('Signed in as '+cfg.email+(ok?'. Your checklist now follows you to every device you sign in on.':', but the server couldn’t be reached yet. It will retry.'))}
   async function send(){const email=$('em').value.trim();if(!email){msg('Enter your email address.');return $('em').focus()}

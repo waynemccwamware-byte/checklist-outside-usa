@@ -23,7 +23,8 @@ try:
     b=pw.chromium.launch();errs=[]
     def page(ctx=None,w=390,h=844):
         c=ctx or b.new_context(viewport={'width':w,'height':h});c.route(re.compile(r'^https://'),lambda r:r.abort())
-        p=c.new_page();p.on('pageerror',lambda e:errs.append(str(e)));p.goto(H);return p
+        p=c.new_page();p.on('pageerror',lambda e:errs.append(str(e)));p.goto(H);p.click('[data-f="bind"]');return p
+    f=b.new_page();f.goto(H);ok('binder starts folded, trip in view',not f.locator('#i-b-lic').is_visible() and f.locator('#dep').is_visible())
     a=page()
     ok('Mexico on, Canada hidden',a.locator('#i-aiu').count()==1 and a.locator('#i-ca-call').count()==0)
     a.fill('#dep','9 jan 2027');a.press('#dep','Tab');a.fill('#ret','16-Jan-2027');a.press('#ret','Tab')
@@ -36,12 +37,16 @@ try:
     a.fill('.addf[data-p="bring"] input','Dramamine');a.press('.addf[data-p="bring"] input','Enter');ok('own item','Dramamine' in a.inner_text('#p-bring'))
     a.click('[data-o="o-cook"]');a.click('[data-h="o-cook"]');ok('hide',a.locator('#i-o-cook').count()==0)
     a.reload();ok('kept after reload',box(a,'gps').is_checked() and 'Dramamine' in a.inner_text('#p-bring') and a.locator('#i-o-cook').count()==0)
+    a.click('[data-o="b-reg"]');a.fill('[data-date="e.b-reg.x"]','12 jan 2027');a.press('[data-date="e.b-reg.x"]','Tab');a.click('#p-bind .hint >> nth=0')
+    ok('expires before return',wait(lambda:'Expires 12-Jan-2027, before you return' in a.inner_text('#i-b-reg') and '1 expiring' in a.inner_text('#cnt')))
+    a.fill('#folder','javascript:alert(1)');a.press('#folder','Enter');ok('bad folder link refused','https://' in a.inner_text('#ferr') and a.locator('.folder a').count()==0)
+    a.fill('#folder','https://drive.google.com/drive/folders/abc');a.click('#i-roam input');ok('folder link, and the tap that ended typing counts',wait(lambda:a.get_attribute('.folder a','href')=='https://drive.google.com/drive/folders/abc') and box(a,'roam').is_checked())
     # sign-in: ask, reload while away, two failed checks, link in another browser
     a.fill('#em','w@x.com');a.click('#send');a.wait_for_selector('#otpr:not([hidden])');a.reload();a.wait_for_timeout(300)
     ok('waiting survives reload','Waiting for you' in a.inner_text('#smsg'));t('fail=2')
     c=page();c.goto(link());c.reload() if not c.url.startswith(H) else None
     ok('link browser signed in',wait(lambda:signed(c)));ok('asking page signed in',wait(lambda:signed(a)))
-    c.wait_for_timeout(500);c.click('#snow');ok('second device has the list',wait(lambda:c.locator('#i-gps input').first.is_checked() and 'Dramamine' in c.inner_text('#p-bring')))
+    c.wait_for_timeout(500);c.click('#snow');ok('second device has the list',wait(lambda:c.locator('#i-gps input').first.is_checked() and 'Dramamine' in c.inner_text('#p-bring') and 'Expires 12-Jan-2027' in c.inner_text('#i-b-reg') and c.locator('.folder a').count()==1))
     box(c,'cards').check();box(a,'maps').check();c.wait_for_timeout(1500);a.click('#snow');c.click('#snow');c.wait_for_timeout(800);a.click('#snow')
     ok('different edits both kept',wait(lambda:all(box(p,i).is_checked() for p in(a,c) for i in('cards','maps'))))
     # same browser, second tab
@@ -58,7 +63,7 @@ try:
     a.context.route(H,lambda r:r.fulfill(body=h2,content_type='text/html'));a.reload()
     ok('changed item asks for recheck',not box(a,'gps').is_checked() and 'Changed 02-Jan-2027: Test change. Please recheck.' in a.inner_text('#i-gps'))
     ok('moved and reworded item stays checked',box(a,'cards').is_checked());ok('new item tagged','New' in a.inner_text('#i-newone'))
-    a.click('#newtrip');ok('new trip clears checks, keeps own items',not box(a,'cards').is_checked() and 'Dramamine' in a.inner_text('#p-bring') and a.input_value('#dep')=='')
+    a.click('#newtrip');ok('new trip clears checks, keeps binder and own items',not box(a,'cards').is_checked() and box(a,'b-lic').is_checked() and 'Dramamine' in a.inner_text('#p-bring') and a.input_value('#dep')=='')
     a.click('#undo');ok('undo new trip',box(a,'cards').is_checked() and a.input_value('#dep')=='09-Jan-2027')
     ok('no sideways scroll',a.evaluate('document.documentElement.scrollWidth<=innerWidth'))
     q=page();q.click('[data-view="all"]');[q.click(f'[data-t="{k}"]') for k in('ca','cop','bmed','llc','exp','water','dog','dom')]
@@ -66,9 +71,10 @@ try:
     ok('Canada changes the CBP line','2 to 23 hours' in q.inner_text('#i-cbp'));ok('gray chevron only without details',q.locator('#i-o-cook .bare').count()==1 and q.locator('#i-aiu .bare').count()==0)
     q.locator('#p-two').screenshot(path='/tmp/q1.png');q.locator('#p-bind').screenshot(path='/tmp/q2.png')
     ok('disclaimers',a.locator('#disc li').count()==7)
+    ok('sign-in line fits on iPhone',q.evaluate("document.querySelector('#stop').getBoundingClientRect().height<34"))
     s=page();s.click('[data-o="eapis-ret"]');s.screenshot(path='/tmp/phone.png');s.locator('#p-two').scroll_into_view_if_needed();s.evaluate("document.querySelector('#p-two').scrollIntoView()");s.screenshot(path='/tmp/phone2.png')
     s.locator('#p-ret').screenshot(path='/tmp/phone3.png')
-    z=page(w=1280,h=900);z.fill('#dep','09-Jan-2027');z.press('#dep','Tab');z.screenshot(path='/tmp/wide.png');z.locator('#p-bind').screenshot(path='/tmp/wide2.png');box(z,'gps').check();box(z,'aiu','sent').check();z.click('[data-t="water"]')
+    z=page(w=1280,h=900);z.fill('#dep','09-Jan-2027');z.press('#dep','Tab');z.fill('#ret','16-Jan-2027');z.press('#ret','Tab');z.click('[data-o="b-reg"]');z.fill('[data-date="e.b-reg.x"]','12-Jan-2027');z.press('[data-date="e.b-reg.x"]','Enter');z.click('h1');z.wait_for_timeout(200);z.screenshot(path='/tmp/wide.png');z.locator('#p-bind').screenshot(path='/tmp/wide2.png');box(z,'gps').check();box(z,'aiu','sent').check();z.click('[data-t="water"]')
     z.click('[data-o="dbs"]');z.fill('[data-n="dbs"]','G1000 expires 21-Jan-2027');z.press('[data-n="dbs"]','Tab')
     with z.expect_download() as dl:z.click('#pdf')
     dl.value.save_as('/tmp/print.pdf');ok('PDF name',dl.value.suggested_filename=='Checklist_Outside_USA_09-Jan-2027.pdf')
