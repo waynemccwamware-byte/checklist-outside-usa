@@ -9,4 +9,5 @@ GeezerGeek Pilot app (preview, not yet on the Control Panel). Replaces Wayne's G
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.2 (29-Dec-2026): every line is a 2 to 4 word title and a one-line description, details behind the chevron (gray when there's only a note box); Canada-to-US call folded into Call US CBP.
 - v0.1 (29-Dec-2026): first preview.

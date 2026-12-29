@@ -54,13 +54,17 @@ try:
     t('nolimit');e=page();e.fill('#em','v@x.com');e.click('#send');e.wait_for_selector('#otpr:not([hidden])');t('dropreq');ok('410 stops',wait(lambda:e.evaluate("localStorage.getItem('cfo.signin.pending')")is None))
     e.evaluate("localStorage.setItem('cfo.signin.pending',JSON.stringify({rid:'x'.repeat(32),email:'w@x.com',exp:1}))");e.reload();ok('expired cleared',e.evaluate("localStorage.getItem('cfo.signin.pending')")is None)
     # list update: a raised rev asks for a recheck, a rewording doesn't
-    html=(R/'site/index.html').read_text();h2=html.replace("{id:'gps',p:'prep',t:'Panel","{id:'gps',rev:2,revDate:'2027-01-02',revNote:'Test change.',p:'prep',t:'Panel").replace("{id:'cards',p:'prep',opt:1,t:'Tell","{id:'cards',p:'bring',opt:1,t:'Do tell").replace("{id:'plates',","{id:'newone',p:'prep',added:'2099-01-01',t:'Brand new'},{id:'plates',")
+    html=(R/'site/index.html').read_text();h2=html.replace("{id:'gps',p:'prep',t:'Check","{id:'gps',rev:2,revDate:'2027-01-02',revNote:'Test change.',p:'prep',t:'Check").replace("{id:'cards',p:'prep',opt:1,t:'Notify","{id:'cards',p:'bring',opt:1,t:'Do notify").replace("{id:'plates',","{id:'newone',p:'prep',added:'2099-01-01',t:'Brand new'},{id:'plates',")
     a.context.route(H,lambda r:r.fulfill(body=h2,content_type='text/html'));a.reload()
     ok('changed item asks for recheck',not box(a,'gps').is_checked() and 'Changed 02-Jan-2027: Test change. Please recheck.' in a.inner_text('#i-gps'))
     ok('moved and reworded item stays checked',box(a,'cards').is_checked());ok('new item tagged','New' in a.inner_text('#i-newone'))
     a.click('#newtrip');ok('new trip clears checks, keeps own items',not box(a,'cards').is_checked() and 'Dramamine' in a.inner_text('#p-bring') and a.input_value('#dep')=='')
     a.click('#undo');ok('undo new trip',box(a,'cards').is_checked() and a.input_value('#dep')=='09-Jan-2027')
     ok('no sideways scroll',a.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+    q=page();q.click('[data-view="all"]');[q.click(f'[data-t="{k}"]') for k in('ca','cop','bmed','llc','exp','water','dog','dom')]
+    bad=q.evaluate("[...document.querySelectorAll('.ds,.ti')].filter(e=>e.getBoundingClientRect().height>24).map(e=>e.textContent)");ok('titles and descriptions fit one line on iPhone '+str(bad),not bad)
+    ok('Canada changes the CBP line','2 to 23 hours' in q.inner_text('#i-cbp'));ok('gray chevron only without details',q.locator('#i-o-cook .bare').count()==1 and q.locator('#i-aiu .bare').count()==0)
+    q.locator('#p-two').screenshot(path='/tmp/q1.png');q.locator('#p-bind').screenshot(path='/tmp/q2.png')
     ok('disclaimers',a.locator('#disc li').count()==7)
     s=page();s.click('[data-o="eapis-ret"]');s.screenshot(path='/tmp/phone.png');s.locator('#p-two').scroll_into_view_if_needed();s.evaluate("document.querySelector('#p-two').scrollIntoView()");s.screenshot(path='/tmp/phone2.png')
     s.locator('#p-ret').screenshot(path='/tmp/phone3.png')

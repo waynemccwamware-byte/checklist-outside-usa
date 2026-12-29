@@ -50,7 +50,8 @@ input[type=text],input[type=email],textarea{width:100%;min-height:40px;font-size
 .items{list-style:none;margin:0;padding:0}.it{border-top:1px solid var(--bezel);padding:1px 0}.items>.it:first-child{border-top:0}
 .ln{display:flex;align-items:center;gap:8px}.ck{flex:1;display:flex;gap:10px;align-items:center;min-height:42px;padding:5px 0;cursor:pointer}
 .ck input,.sb input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--ok)}
-.done .ck>span{color:var(--text-muted)}.dim{opacity:.6}.tag{display:inline-block;margin-left:7px;font-size:11px;color:var(--text-muted);border:1px solid var(--bezel-hi);border-radius:4px;padding:0 5px;white-space:nowrap}.tag.hot{color:#10141a;background:var(--amber);border-color:var(--amber);font-weight:600}
+.ti b{font-weight:600}.ti i{font-style:normal}.ds{color:#b9bcc0}.bare .chev{color:#5d6675}
+.done .ck .ti,.done .ck .ds{color:var(--text-muted)}.dim{opacity:.6}.tag{display:inline-block;margin-left:7px;font-size:11px;color:var(--text-muted);border:1px solid var(--bezel-hi);border-radius:4px;padding:0 5px;white-space:nowrap}.tag.hot{color:#10141a;background:var(--amber);border-color:var(--amber);font-weight:600}
 .go1{flex:none;font-size:13px;padding:8px 0;max-width:38%}.more{flex:none;width:40px;height:40px;border:0;background:none}
 .subs{display:flex;flex-wrap:wrap;gap:0 18px;margin:-4px 0 4px 30px}.sb{display:flex;gap:8px;align-items:center;min-height:36px;font-size:13px;cursor:pointer}
 .stale{border-left:3px solid var(--amber);padding-left:9px}.chg{color:var(--amber);font-size:13px;margin:0 0 6px 30px}.nt{margin:-2px 0 6px 30px;font-size:13px;color:var(--teal);white-space:pre-wrap;overflow-wrap:anywhere}
@@ -59,9 +60,9 @@ input[type=text],input[type=email],textarea{width:100%;min-height:40px;font-size
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.row input{flex:1 1 200px;width:auto;max-width:320px}
 #toast{position:fixed;z-index:3000;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100vw - 32px);background:#2a323f;border:1px solid var(--amber-dim);border-radius:8px;padding:10px 14px;box-shadow:0 8px 24px #0008}#toast button{border:0;background:none;color:var(--amber);text-decoration:underline;padding:4px 6px}
 @media(min-width:860px){.two{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}.two .grp{grid-column:1/-1}.two>.it:first-child{border-top:1px solid var(--bezel)}}
-@media(max-width:560px){.dates{flex-wrap:nowrap}.dates>div{flex:1;width:auto}.dates input[type=text]{padding:7px 6px 7px 9px;font-size:16px;letter-spacing:-.02em}.cal{width:38px}.title-row h1{flex:1}.ver{flex:none}.barrow{position:static}body{padding-top:20px}.step{padding:0 10px 8px}.det,.subs,.chg,.nt{margin-left:30px}}
+@media(max-width:560px){.ds{display:block;order:9;flex-basis:100%;font-size:12.5px;line-height:1.35}.ti i{display:none}.tx{display:flex;flex-wrap:wrap;align-items:center}.tag{margin-left:0}.ti{margin-right:7px}.dates{flex-wrap:nowrap}.dates>div{flex:1;width:auto}.dates input[type=text]{padding:7px 6px 7px 9px;font-size:16px;letter-spacing:-.02em}.cal{width:38px}.title-row h1{flex:1}.ver{flex:none}.barrow{position:static}body{padding-top:20px}.step{padding:0 10px 8px}.det,.subs,.chg,.nt{margin-left:30px}}
 @media print{:root{color-scheme:light}body,html{background:#fff!important;color:#000;padding:0;font-size:11pt}.step{background:none;border:0;padding:0;margin:0 0 8pt}.fold .bd{display:block}.ggp-nav-row,.barrow,.addf,.more,.ver,.purpose-line,.ggp-footer,.ggp-fab,#ggpFab,#toast,#p-acct,#p-trip .bd,.chev,.det .btn,.det .nl,.hint,.go1{display:none!important}
- .it{break-inside:avoid;border-color:#ccc;padding:0}.ck{min-height:0;padding:3pt 0}.done .ck>span,.step-sub,.tag,.fine,.nt,.chg{color:#444}.step-num{color:#000;border-color:#000}.sb{min-height:0}.step-head{min-height:0;padding:4pt 0}.dim{opacity:1}a{color:#000}.step h2{break-after:avoid}}
+ .it{break-inside:avoid;border-color:#ccc;padding:0}.ck{min-height:0;padding:3pt 0}.done .ck .ti,.ds,.step-sub,.tag,.fine,.nt,.chg{color:#444}.step-num{color:#000;border-color:#000}.sb{min-height:0}.step-head{min-height:0;padding:4pt 0}.dim{opacity:1}a{color:#000}.step h2{break-after:avoid}}
 </style>
 <!-- GGP-FOOTER-CSS START v1.24 · 28-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
 <script>
@@ -332,9 +333,11 @@ input[type=text],input[type=email],textarea{width:100%;min-height:40px;font-size
 //  - id never changes and is never reused: users' check marks hang on it. Reword, reorder or move items freely.
 //  - Requirement changed? raise rev, set revDate and revNote: anyone who had checked it is asked to recheck.
 //    Typo or rewording only: leave rev alone.
+//  - Every line: t = 2 to 4 word Title (verb first for things to do, a noun for things to carry); s = one-line description, 40 characters at most,
+//    deadline first (sc = the description when that trip setup key is on). Everything else goes in d, behind the chevron.
 //  - New item: set added (yyyy-mm-dd). It shows "New" to anyone who started before that date.
 //  - ver = date the requirement was last checked against src. Leave it out if it hasn't been.
-// Fields: p phase, t title, d details (HTML), go [label,url], when (trip setup keys, all must be on), subs [[id,label,when?]], opt, rare
+// Fields: p phase, t title, s description, sc {setup key: description}, d details (HTML), go [label,url], when (trip setup keys, all must be on), subs [[id,label,when?]], opt, rare
 const UPDATED='2026-12-29';
 const L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const AFAC='https://afac-airport-contacts.netlify.app/',FPDOC='https://docs.google.com/document/d/1kSFcgkQgupOKxaXpfuuMgzvEPCf_RJ19T1q_2541drI/edit?usp=sharing';
@@ -359,73 +362,72 @@ const PHASES=[
  {id:'bind',t:'Binder',two:1,hint:'A 3-ring binder with sheet protectors, and a pouch for passports and cash. Also keep each document in a cloud folder, named like <span class="mono">McClelland-medical</span> or <span class="mono">N211WP-airworthiness</span>.'},
  {id:'bring',t:'Bring onboard',two:1,hint:'Wayne’s personal list. Hide what you don’t need and add your own.'}];
 const ITEMS=[
-{id:'gps',p:'prep',t:'Panel GPS covers the countries you’ll visit',d:'Navigation, approach and airport data. For Garmin you’ll want the “Americas” subscription.'},
-{id:'adsb1090',p:'prep',t:'ADS-B Out is 1090',when:['mx'],d:'Mexico needs 1090.'},
-{id:'expauth',p:'prep',t:'Special Authorization for experimental aircraft',when:['mx','exp'],d:`Request it from ${L('mailto:experimentalaircraftpermits@gmail.com','experimentalaircraftpermits@gmail.com')}.`},
-{id:'plates',p:'prep',opt:1,t:'Approach and departure plates for your destinations',d:'For example, Jeppesen.'},
-{id:'maps',p:'prep',opt:1,t:'VFR maps for Mexico',when:['mx'],d:`Download user maps (similar to sectionals) from ${L('http://zeroslope.com/maps/','zeroslope.com/maps')}, or subscribe to LatinAm VFR in ForeFlight.`},
-{id:'roam',p:'prep',opt:1,t:'Data roaming for your phone',d:'For example, AT&amp;T International Day Pass. Check your carrier for the current daily price.'},
-{id:'cards',p:'prep',opt:1,t:'Tell your credit card companies you’ll be abroad'},
+{id:'gps',p:'prep',t:'Check GPS Coverage',s:'Panel data for countries you’ll visit',d:'Navigation, approach and airport data. For Garmin you’ll want the “Americas” subscription.'},
+{id:'adsb1090',p:'prep',t:'Confirm 1090 ADS-B',s:'Mexico needs ADS-B Out on 1090',when:['mx']},
+{id:'expauth',p:'prep',t:'Get Experimental Authorization',s:'Special Authorization for Mexico',when:['mx','exp'],d:`Request it from ${L('mailto:experimentalaircraftpermits@gmail.com','experimentalaircraftpermits@gmail.com')}.`},
+{id:'plates',p:'prep',opt:1,t:'Get Plates',s:'Approach and departure',d:'For example, Jeppesen.'},
+{id:'maps',p:'prep',opt:1,t:'Get VFR Maps',s:'For Mexico',when:['mx'],d:`Download user maps (similar to sectionals) from ${L('http://zeroslope.com/maps/','zeroslope.com/maps')}, or subscribe to LatinAm VFR in ForeFlight.`},
+{id:'roam',p:'prep',opt:1,t:'Arrange Data Roaming',s:'For your phone',d:'For example, AT&amp;T International Day Pass. Check your carrier for the current daily price.'},
+{id:'cards',p:'prep',opt:1,t:'Notify Card Companies'},
 
-{id:'dbs',p:'two',t:'Databases current, including international',subs:[['panel','Panel (e.g. G1000)'],['ff','ForeFlight']]},
-{id:'vigente',p:'two',t:'Destination airfield’s license is current (“vigente”)',when:['mx'],go:['robrc.net','https://airports.robrc.net/'],d:'Worth checking if you haven’t landed there recently.'},
-{id:'aoe',p:'two',t:'Airport of Entry: fuel and hours confirmed',when:['mx'],subs:[['fuel','Fuel'],['hrs','Hours']],go:['AOE details','https://docs.google.com/spreadsheets/d/1Z25nsn4FikfLUuPF8mj9Rrt553BsqPG0hHV7b6x9xCs/edit'],d:`Avgas is <i>Gasavión</i>. See also the Baja Bush Pilots subforum for that airport, and the ${L('https://docs.google.com/presentation/d/1A69W_4S9O5hUZxHBk9QuclIeDa0zbJEw1sFJgOFRUNM/edit?slide=id.g3ec26cbb446_0_109#slide=id.g3ec26cbb446_0_109','layout of a typical AOE')}.`},
-{id:'aiu',p:'two',t:'Entry Permit (AIU) application emailed to the Airport of Entry',when:['mx'],go:['Email AFAC',AFAC],subs:[['sent','Emailed'],['conf','Receipt confirmed']],d:`<b>No later than 2 days before you arrive in Mexico.</b> Include your contact and flight details. Confirm receipt with the AOE by phone or WhatsApp. <b>Don’t depart the US until they confirm your AIU application is good.</b> The binder section lists what goes in the PDF. If you have a current AIU, bring the AIU and its payment receipt instead.`},
-{id:'fpmx-out',p:'two',t:'Enhanced AFAC flight plan package, outbound',when:['mx'],go:['How to file',FPDOC],subs:[['sent','Emailed'],['auth','Authorized']],d:`One merged PDF, sent a few days ahead to Mexico City and the airport AFAC offices, covering the leg into Mexico and any onward legs. Mexico City has to authorize it; airports apply this unevenly, so stay in touch with the local AFAC office. ${L(AFAC,'Email AFAC')} fills in the cover email.`,ver:'2026-12-29',src:['AOPA','https://www.aopa.org/news-and-media/all-news/2026/june/04/updated-entry-procedures-in-effect-in-mexico']},
-{id:'dogform',p:'two',t:'Dog: CDC Dog Import Form, for the return',when:['dog'],go:['CDC form','https://www.cdc.gov/importation/dogs/dog-import-form-instructions.html'],d:'One per dog. Your dog’s rabies vaccination must be current, and it must be microchipped.'},
-{id:'dogout',p:'two',t:'Dog: screwworm exam by a US vet',when:['dog','mx'],d:'Less than 5 days before you cross into Mexico.'},
+{id:'dbs',p:'two',t:'Update Databases',s:'Include international coverage',subs:[['panel','Panel (e.g. G1000)'],['ff','ForeFlight']]},
+{id:'vigente',p:'two',t:'Verify Airfield License',s:'Destination is “vigente”',when:['mx'],go:['robrc.net','https://airports.robrc.net/'],d:'Worth checking if you haven’t landed there recently.'},
+{id:'aoe',p:'two',t:'Call Airport of Entry',s:'Confirm fuel and hours',when:['mx'],subs:[['fuel','Fuel'],['hrs','Hours']],go:['AOE details','https://docs.google.com/spreadsheets/d/1Z25nsn4FikfLUuPF8mj9Rrt553BsqPG0hHV7b6x9xCs/edit'],d:`Avgas is <i>Gasavión</i>. See also the Baja Bush Pilots subforum for that airport, and the ${L('https://docs.google.com/presentation/d/1A69W_4S9O5hUZxHBk9QuclIeDa0zbJEw1sFJgOFRUNM/edit?slide=id.g3ec26cbb446_0_109#slide=id.g3ec26cbb446_0_109','layout of a typical AOE')}.`},
+{id:'aiu',p:'two',t:'Email AIU Application',s:'2+ days before you arrive',when:['mx'],go:['Email AFAC',AFAC],subs:[['sent','Emailed'],['conf','Receipt confirmed']],d:`The AIU is Mexico’s Entry Permit. Email the application to your Airport of Entry <b>no later than 2 days before you arrive in Mexico.</b> Include your contact and flight details. Confirm receipt with the AOE by phone or WhatsApp. <b>Don’t depart the US until they confirm your AIU application is good.</b> The binder section lists what goes in the PDF. If you have a current AIU, bring the AIU and its payment receipt instead.`},
+{id:'fpmx-out',p:'two',t:'File AFAC Outbound',s:'A few days ahead',when:['mx'],go:['How to file',FPDOC],subs:[['sent','Emailed'],['auth','Authorized']],d:`The enhanced AFAC flight plan package: one merged PDF, sent a few days ahead to Mexico City and the airport AFAC offices, covering the leg into Mexico and any onward legs. Mexico City has to authorize it; airports apply this unevenly, so stay in touch with the local AFAC office. ${L(AFAC,'Email AFAC')} fills in the cover email.`,ver:'2026-12-29',src:['AOPA','https://www.aopa.org/news-and-media/all-news/2026/june/04/updated-entry-procedures-in-effect-in-mexico']},
+{id:'dogform',p:'two',t:'File Dog Form',s:'CDC form, for the return',when:['dog'],go:['CDC form','https://www.cdc.gov/importation/dogs/dog-import-form-instructions.html'],d:'One per dog. Your dog’s rabies vaccination must be current, and it must be microchipped.'},
+{id:'dogout',p:'two',t:'Get US Vet Exam',s:'Dog: under 5 days before Mexico',when:['dog','mx'],d:'A screwworm exam by a US vet, less than 5 days before you cross into Mexico.'},
 
-{id:'pax',p:'eve',t:'Note to passengers',d:'For example: pack your passport now; no vaping products or weapons.'},
-{id:'eapis-out',p:'eve',t:'eAPIS outbound',subs:[['us','US'],['mx','Mexico','mx']],d:`<b>At least 60 minutes before you depart the US</b>; about a day ahead is better. ${EAPIS} Wait for CBP’s clearance before you depart.`,ver:'2026-12-29',src:['CBP guide','https://www.faasafety.gov/files/events/GL/GL15/2024/GL15129201/CBP_Private_Air_Guide_3_0_(Jan_2015).pdf']},
-{id:'fpl-out',p:'eve',t:'US flight plan outbound, IFR or DVFR',d:'File from your last US departure airport. ForeFlight takes it up to 27 days ahead; about a day is good.'},
-{id:'ca-call',p:'eve',t:'Call CBSA before crossing into Canada',when:['ca'],go:['888-226-7277','tel:+18882267277'],d:'Telephone Reporting Centre: at least 2 hours and no more than 48 hours before you arrive in Canada.',ver:'2026-12-29',src:['CBSA','https://www.cbsa-asfc.gc.ca/prog/canpass/generalavi-eng.html']},
-{id:'sched',p:'eve',opt:1,t:'Day-of-flight schedule and action list',when:['mx'],go:['Baja example','https://docs.google.com/spreadsheets/d/17gmigDB27SAuPpuTUciicvdqgyZiQeT4kP_6w8UJtRw/edit?usp=sharing']},
-{id:'domfp',p:'eve',opt:1,t:'Pre-filled flight plans for flights within Mexico',when:['mx','dom'],go:['Form','https://drive.google.com/file/d/1xFW1fG0MLqlOZE9TDH_hAFFpl-0Qb_z0/view?usp=sharing'],d:'Bring extra copies.'},
+{id:'pax',p:'eve',t:'Brief Passengers',s:'Passports, and what not to pack',d:'For example: pack your passport now; no vaping products or weapons.'},
+{id:'eapis-out',p:'eve',t:'File eAPIS Outbound',s:'60+ minutes before departure',subs:[['us','US'],['mx','Mexico','mx']],d:`<b>At least 60 minutes before you depart the US</b>; about a day ahead is better. ${EAPIS} Wait for CBP’s clearance before you depart.`,ver:'2026-12-29',src:['CBP guide','https://www.faasafety.gov/files/events/GL/GL15/2024/GL15129201/CBP_Private_Air_Guide_3_0_(Jan_2015).pdf']},
+{id:'fpl-out',p:'eve',t:'File Flight Plan Outbound',s:'IFR or DVFR',d:'File from your last US departure airport. ForeFlight takes it up to 27 days ahead; about a day is good.'},
+{id:'ca-call',p:'eve',t:'Call Canada CBSA',s:'2 to 48 hours before arrival',when:['ca'],go:['888-226-7277','tel:+18882267277'],d:'Telephone Reporting Centre: at least 2 hours and no more than 48 hours before you arrive in Canada.',ver:'2026-12-29',src:['CBSA','https://www.cbsa-asfc.gc.ca/prog/canpass/generalavi-eng.html']},
+{id:'sched',p:'eve',opt:1,t:'Print Day Schedule',s:'Times and action list',when:['mx'],go:['Baja example','https://docs.google.com/spreadsheets/d/17gmigDB27SAuPpuTUciicvdqgyZiQeT4kP_6w8UJtRw/edit?usp=sharing']},
+{id:'domfp',p:'eve',opt:1,t:'Pre-fill Mexican Plans',s:'For flights within Mexico',when:['mx','dom'],go:['Form','https://drive.google.com/file/d/1xFW1fG0MLqlOZE9TDH_hAFFpl-0Qb_z0/view?usp=sharing'],d:'Bring extra copies.'},
 
-{id:'dvfr-out',p:'day',t:'If DVFR: activate just before departure',d:'Filing alone isn’t enough. If IFR, don’t cancel until you’re across the border.'},
-{id:'distant',p:'day',t:'ForeFlight: Hide Distant Traffic off',d:'For areas of limited radio contact: Maps tab, gear icon at the top. You’ll then see traffic well above you, such as airliners. In an emergency, call them on 121.5 by name, e.g. “Volaris 1234”, to get their attention and have them relay messages.'},
-{id:'ca-arr',p:'day',t:'On arrival in Canada, call CBSA again',when:['ca'],go:['888-226-7277','tel:+18882267277'],d:'Get your arrival report number and write it in the note below.'},
+{id:'dvfr-out',p:'day',t:'Activate DVFR',s:'If filed: just before departure',d:'Filing a DVFR plan alone isn’t enough; activate it too. If IFR, don’t cancel until you’re across the border.'},
+{id:'distant',p:'day',t:'Show Distant Traffic',s:'ForeFlight: Hide Distant Traffic off',d:'For areas of limited radio contact: Maps tab, gear icon at the top. You’ll then see traffic well above you, such as airliners. In an emergency, call them on 121.5 by name, e.g. “Volaris 1234”, to get their attention and have them relay messages.'},
+{id:'ca-arr',p:'day',t:'Report Canada Arrival',s:'Get CBSA report number',when:['ca'],go:['888-226-7277','tel:+18882267277'],d:'Get your arrival report number and write it in the note below.'},
 
-{id:'fpmx-ret',p:'ret',t:'Enhanced AFAC flight plan package, return',when:['mx'],go:['How to file',FPDOC],subs:[['sent','Emailed'],['auth','Authorized']],d:'A few days ahead, not the day before. Documents 1 to 9 are usually the same as outbound; the flight plans change. New cover email, to Mexico City and the airport AFAC offices.',ver:'2026-12-29',src:['AOPA','https://www.aopa.org/news-and-media/all-news/2026/june/04/updated-entry-procedures-in-effect-in-mexico']},
-{id:'eapis-ret',p:'ret',t:'eAPIS return',subs:[['us','US'],['mx','Mexico','mx']],d:`<b>At least 60 minutes before you depart for the US</b>, not before you arrive; about a day ahead is better. ${EAPIS} You need DHS’s approval message before you take off.`,ver:'2026-12-29',src:['19 CFR 122.22','https://www.ecfr.gov/current/title-19/chapter-I/part-122/subpart-C/section-122.22']},
-{id:'fpl-ret',p:'ret',t:'Flight plan to your US Airport of Entry, IFR or DVFR',d:'ForeFlight takes it up to 27 days ahead; about a day is good.'},
-{id:'cbp',p:'ret',t:'CBP at your US Airport of Entry: call, and email if required',go:['Find the port','https://www.cbp.gov/contact/ports'],d:`Some stations want a call more than 1 hour before arrival, and possibly an email as much as 24 hours ahead (${L('https://www.cbp.gov/newsroom/publications/general-aviation-airport-fact-sheets','CBP fact sheets')}). KSDM: ${L('tel:+16194912620','619-491-2620')}. KCXL: ${L('tel:+17608029208','760-802-9208')}. ${L('https://docs.google.com/document/d/1F3VqsyHUxU7ynIe80OrTyjQO7F3lEWU-U0TwrMuqQhY/edit','Sample email requesting landing rights')}.`},
-{id:'ca-us',p:'ret',t:'From Canada: call CBP at your US Airport of Entry',when:['ca'],d:'At least 2 hours, but less than 23 hours, before you arrive.'},
-{id:'dogret',p:'ret',t:'Dog: screwworm certificate for the US',when:['dog','mx'],d:'The inspection must be within 5 days before you return, and the certificate must be signed by a salaried <b>government</b> veterinary official. A private vet’s signature alone isn’t enough.',ver:'2026-12-29',src:['USDA','https://www.aphis.usda.gov/pet-travel/another-country-to-us-import/dogs']},
-{id:'dvfr-ret',p:'ret',t:'If DVFR: activate just before departure',d:'If IFR, don’t cancel until you’re back in the US.'},
+{id:'fpmx-ret',p:'ret',t:'File AFAC Return',s:'A few days ahead',when:['mx'],go:['How to file',FPDOC],subs:[['sent','Emailed'],['auth','Authorized']],d:'The enhanced AFAC flight plan package again, for the legs back to the US. Send it a few days ahead, not the day before. Documents 1 to 9 are usually the same as outbound; the flight plans change. New cover email, to Mexico City and the airport AFAC offices.',ver:'2026-12-29',src:['AOPA','https://www.aopa.org/news-and-media/all-news/2026/june/04/updated-entry-procedures-in-effect-in-mexico']},
+{id:'eapis-ret',p:'ret',t:'File eAPIS Return',s:'60+ minutes before departure',subs:[['us','US'],['mx','Mexico','mx']],d:`<b>At least 60 minutes before you depart for the US</b>, not before you arrive; about a day ahead is better. ${EAPIS} You need DHS’s approval message before you take off.`,ver:'2026-12-29',src:['19 CFR 122.22','https://www.ecfr.gov/current/title-19/chapter-I/part-122/subpart-C/section-122.22']},
+{id:'fpl-ret',p:'ret',t:'File Flight Plan Return',s:'IFR or DVFR, to your US AOE',d:'ForeFlight takes it up to 27 days ahead; about a day is good.'},
+{id:'cbp',p:'ret',t:'Call US CBP',s:'Some ports: 1+ hour ahead',sc:{ca:'Canada: 2 to 23 hours ahead'},go:['Find the port','https://www.cbp.gov/contact/ports'],d:`Call the CBP office at your US Airport of Entry. <b>From Canada:</b> at least 2 hours, but less than 23 hours, before you arrive. <b>From Mexico:</b> some stations want a call more than 1 hour before arrival, and possibly an email as much as 24 hours ahead (${L('https://www.cbp.gov/newsroom/publications/general-aviation-airport-fact-sheets','CBP fact sheets')}). KSDM: ${L('tel:+16194912620','619-491-2620')}. KCXL: ${L('tel:+17608029208','760-802-9208')}. ${L('https://docs.google.com/document/d/1F3VqsyHUxU7ynIe80OrTyjQO7F3lEWU-U0TwrMuqQhY/edit','Sample email requesting landing rights')}.`},
+{id:'dogret',p:'ret',t:'Get Dog Certificate',s:'Within 5 days; government vet',when:['dog','mx'],d:'The screwworm certificate for the US. The inspection must be within 5 days before you return, and the certificate must be signed by a salaried <b>government</b> veterinary official. A private vet’s signature alone isn’t enough.',ver:'2026-12-29',src:['USDA','https://www.aphis.usda.gov/pet-travel/another-country-to-us-import/dogs']},
+{id:'dvfr-ret',p:'ret',t:'Activate DVFR',s:'If filed: just before departure',d:'Filing a DVFR plan alone isn’t enough; activate it too. If IFR, don’t cancel until you’re back in the US.'},
 
-{id:'b-aiu',p:'bind',g:'Pilot',t:'Entry Permit (AIU) application, or current AIU and receipt',when:['mx'],go:['Email AFAC',AFAC],d:'Cover email plus one PDF with e-copies of: pilot license, medical, aircraft registration, airworthiness, ELT registration, insurance binder, notarized owner letter (if needed) and LOPA.'},
-{id:'b-lic',p:'bind',g:'Pilot',t:'Pilot license, both sides, 3 copies',subs:PC},
-{id:'b-med',p:'bind',g:'Pilot',t:'Pilot medical, 3 copies',subs:PC},
-{id:'b-bmed',p:'bind',g:'Pilot',t:'BasicMed: e-copy of the BasicMed document for Mexico',when:['mx','bmed'],go:['Document','https://drive.google.com/open?id=1G4BEdollAPX7lPp0CX1WnXAz9mzOsZVV']},
-{id:'b-log',p:'bind',g:'Pilot',rare:1,t:'Pilot logbook summary',subs:PC},
+{id:'b-aiu',p:'bind',g:'Pilot',t:'AIU Paperwork',s:'Application, or AIU and receipt',when:['mx'],go:['Email AFAC',AFAC],d:'Cover email plus one PDF with e-copies of: pilot license, medical, aircraft registration, airworthiness, ELT registration, insurance binder, notarized owner letter (if needed) and LOPA.'},
+{id:'b-lic',p:'bind',g:'Pilot',t:'Pilot License',s:'Both sides, 3 copies',subs:PC},
+{id:'b-med',p:'bind',g:'Pilot',t:'Pilot Medical',s:'3 copies',subs:PC},
+{id:'b-bmed',p:'bind',g:'Pilot',t:'BasicMed Document',s:'E-copy, for Mexico',when:['mx','bmed'],go:['Document','https://drive.google.com/open?id=1G4BEdollAPX7lPp0CX1WnXAz9mzOsZVV']},
+{id:'b-log',p:'bind',g:'Pilot',rare:1,t:'Logbook Summary',subs:PC},
 {id:'b-rop',p:'bind',g:'Pilot',rare:1,t:'Radio Operator Permit',go:['fcc.gov','https://www.fcc.gov']},
-{id:'b-fr',p:'bind',g:'Pilot',rare:1,t:'Logbook entry for latest Flight Review or IPC',subs:PC},
-{id:'b-pass',p:'bind',g:'Pilot',opt:1,t:'Passport hardcopy and backup credit card',d:'In case your passport or wallet is stolen.'},
-{id:'b-llc',p:'bind',g:'Aircraft',t:'Notarized permission letter from the owner',when:['llc'],go:['Example','https://drive.google.com/file/d/16FId7ocHJBjvVL6KMjjHUWIUuVivEZu8/view?usp=sharing']},
-{id:'b-reg',p:'bind',g:'Aircraft',t:'Registration, not expired'},
-{id:'b-aw',p:'bind',g:'Aircraft',t:'Airworthiness certificate'},
-{id:'b-elt',p:'bind',g:'Aircraft',t:'406 ELT registration',go:['NOAA','https://beaconregistration.noaa.gov']},
-{id:'b-ins',p:'bind',g:'Aircraft',t:'Insurance binder with summary of coverage',subs:[['en','English'],['es','Spanish (rarely asked for)','mx']],d:`For Mexico, it <b>must explicitly state Mexico</b> in the coverage area (${L('https://drive.google.com/file/d/1rceIaYQKwe2j_hEaA0XL15MDZ8GBZPZE/view?usp=sharing','reference document')}). Optional: a Mexican-issued policy, e.g. through ${L('https://bajabushpilots.com','Baja Bush Pilots')}.`},
-{id:'b-pol',p:'bind',g:'Aircraft',rare:1,t:'Complete insurance policy',d:'An e-copy stored offline is fine.'},
-{id:'b-lopa',p:'bind',g:'Aircraft',t:'LOPA (passenger seating layout)',when:['mx'],go:['4-seat example','https://docs.google.com/spreadsheets/d/1bb4zYvKnfnl2DUjwpDOzuqqwHh9jUdTpXCBwioPc8W8/edit']},
-{id:'b-cbp',p:'bind',g:'Aircraft',t:'CBP decal and receipt',go:['DTOPS','https://dtops.cbp.dhs.gov'],d:'Renew every year.'},
-{id:'b-lim',p:'bind',g:'Aircraft',rare:1,t:'Operating limitations',d:'For example, chapter 2 of the AFM/POH.'},
-{id:'b-wb',p:'bind',g:'Aircraft',rare:1,t:'Weight and balance for the actual loading',d:'For example, from ForeFlight.'},
+{id:'b-fr',p:'bind',g:'Pilot',rare:1,t:'Flight Review or IPC',s:'Latest logbook entry',subs:PC},
+{id:'b-pass',p:'bind',g:'Pilot',opt:1,t:'Passport Backup',s:'Hardcopy, plus a spare credit card',d:'In case your passport or wallet is stolen.'},
+{id:'b-llc',p:'bind',g:'Aircraft',t:'Owner’s Permission Letter',s:'Notarized',when:['llc'],go:['Example','https://drive.google.com/file/d/16FId7ocHJBjvVL6KMjjHUWIUuVivEZu8/view?usp=sharing']},
+{id:'b-reg',p:'bind',g:'Aircraft',t:'Registration',s:'Not expired'},
+{id:'b-aw',p:'bind',g:'Aircraft',t:'Airworthiness Certificate'},
+{id:'b-elt',p:'bind',g:'Aircraft',t:'ELT Registration',s:'406 MHz',go:['NOAA','https://beaconregistration.noaa.gov']},
+{id:'b-ins',p:'bind',g:'Aircraft',t:'Insurance Binder',s:'With summary of coverage',sc:{mx:'Must explicitly state Mexico'},subs:[['en','English'],['es','Spanish (rarely asked for)','mx']],d:`For Mexico, it <b>must explicitly state Mexico</b> in the coverage area (${L('https://drive.google.com/file/d/1rceIaYQKwe2j_hEaA0XL15MDZ8GBZPZE/view?usp=sharing','reference document')}). Optional: a Mexican-issued policy, e.g. through ${L('https://bajabushpilots.com','Baja Bush Pilots')}.`},
+{id:'b-pol',p:'bind',g:'Aircraft',rare:1,t:'Full Insurance Policy',s:'Complete copy',d:'An e-copy stored offline is fine.'},
+{id:'b-lopa',p:'bind',g:'Aircraft',t:'LOPA',s:'Passenger seating layout',when:['mx'],go:['4-seat example','https://docs.google.com/spreadsheets/d/1bb4zYvKnfnl2DUjwpDOzuqqwHh9jUdTpXCBwioPc8W8/edit']},
+{id:'b-cbp',p:'bind',g:'Aircraft',t:'CBP Decal',s:'With receipt; renew yearly',go:['DTOPS','https://dtops.cbp.dhs.gov'],d:'Renew every year.'},
+{id:'b-lim',p:'bind',g:'Aircraft',rare:1,t:'Operating Limitations',d:'For example, chapter 2 of the AFM/POH.'},
+{id:'b-wb',p:'bind',g:'Aircraft',rare:1,t:'Weight and Balance',s:'For the actual loading',d:'For example, from ForeFlight.'},
 {id:'b-rsl',p:'bind',g:'Aircraft',rare:1,t:'Radio Station License',go:['fcc.gov','https://www.fcc.gov']},
-{id:'b-mx',p:'bind',g:'Aircraft',rare:1,t:'Maintenance records',subs:[['ann','Latest annual entries'],['full','Full logbook']],d:'An e-copy of the full logbook stored offline is fine.'},
-{id:'b-afm',p:'bind',g:'Aircraft',rare:1,t:'Aircraft Flight Manual, including the MEL',d:'An e-copy stored offline is fine.'},
-{id:'b-noise',p:'bind',g:'Aircraft',rare:1,t:'Noise certificate',d:'An e-copy stored offline is fine.'},
-{id:'f-out',p:'bind',g:'Hardcopies of filings',t:'US eAPIS outbound confirmation email'},
-{id:'f-ret',p:'bind',g:'Hardcopies of filings',t:'US eAPIS return confirmation email'},
-{id:'f-mx',p:'bind',g:'Hardcopies of filings',t:'Mexican APIS emails, via FlashPass',when:['mx'],subs:[['out','Outbound'],['ret','Return']]},
-{id:'f-fp',p:'bind',g:'Hardcopies of filings',t:'Partly pre-filled paper flight plans, 2 per stop',when:['mx','dom'],go:['Form','https://flashpass.net/docs/Flight_Plan.pdf']},
+{id:'b-mx',p:'bind',g:'Aircraft',rare:1,t:'Maintenance Records',subs:[['ann','Latest annual entries'],['full','Full logbook']],d:'An e-copy of the full logbook stored offline is fine.'},
+{id:'b-afm',p:'bind',g:'Aircraft',rare:1,t:'Flight Manual',s:'AFM/POH, including the MEL',d:'An e-copy stored offline is fine.'},
+{id:'b-noise',p:'bind',g:'Aircraft',rare:1,t:'Noise Certificate',d:'An e-copy stored offline is fine.'},
+{id:'f-out',p:'bind',g:'Hardcopies of filings',t:'eAPIS Outbound Email',s:'US confirmation'},
+{id:'f-ret',p:'bind',g:'Hardcopies of filings',t:'eAPIS Return Email',s:'US confirmation'},
+{id:'f-mx',p:'bind',g:'Hardcopies of filings',t:'Mexican APIS Emails',s:'From FlashPass',when:['mx'],subs:[['out','Outbound'],['ret','Return']]},
+{id:'f-fp',p:'bind',g:'Hardcopies of filings',t:'Paper Flight Plans',s:'Partly pre-filled, 2 per stop',when:['mx','dom'],go:['Form','https://flashpass.net/docs/Flight_Plan.pdf']},
 
-{id:'o-pp',p:'bring',t:'Passports for all travelers'},{id:'o-key',p:'bring',t:'Aircraft keys and badge'},{id:'o-bind',p:'bring',t:'The binder itself'},
-{id:'o-mxn',p:'bring',t:'Mexican pesos',when:['mx'],go:['Order','https://order.ceifx.com/']},{id:'o-wal',p:'bring',t:'Wallet'},{id:'o-cush',p:'bring',t:'Seat cushions'},{id:'o-hs',p:'bring',t:'Third headset'},
-{id:'o-life',p:'bring',t:'Life jackets',when:['water']},{id:'o-tie',p:'bring',t:'Tie-down ropes and chocks'},{id:'o-claw',p:'bring',t:'The Claw tie-downs, if parking on dirt'},{id:'o-prop',p:'bring',t:'Prop lock, if the field isn’t secured'},{id:'o-bag',p:'bring',t:'Flight bag'},{id:'o-lun',p:'bring',t:'Lunch'},{id:'o-cook',p:'bring',t:'Cookies'}];
+{id:'o-pp',p:'bring',t:'Passports',s:'For all travelers'},{id:'o-key',p:'bring',t:'Aircraft Keys',s:'And badge'},{id:'o-bind',p:'bring',t:'The Binder'},
+{id:'o-mxn',p:'bring',t:'Mexican Pesos',when:['mx'],go:['Order','https://order.ceifx.com/']},{id:'o-wal',p:'bring',t:'Wallet'},{id:'o-cush',p:'bring',t:'Seat Cushions'},{id:'o-hs',p:'bring',t:'Third Headset'},
+{id:'o-life',p:'bring',t:'Life Jackets',when:['water']},{id:'o-tie',p:'bring',t:'Tie-downs',s:'Ropes and chocks'},{id:'o-claw',p:'bring',t:'The Claw Tie-downs',s:'If parking on dirt'},{id:'o-prop',p:'bring',t:'Prop Lock',s:'If the field isn’t secured'},{id:'o-bag',p:'bring',t:'Flight Bag'},{id:'o-lun',p:'bring',t:'Lunch'},{id:'o-cook',p:'bring',t:'Cookies'}];
 (()=>{'use strict';
-const VERSION='v0.1',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.2',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
 // trip = when the current trip started (older check marks don't count) · first = first use (oldest wins)
@@ -440,6 +442,7 @@ const applies=w=>(w||[]).every(on),trip0=()=>val('trip',0);
 const chk=k=>{const e=doc['c.'+k];return e&&e.t>=trip0()?+e.v||0:0};
 const rev=i=>i.rev||1;const subs=i=>(i.subs||[['x','']]).filter(s=>!s[2]||on(s[2]));
 const own=()=>Object.keys(doc).filter(k=>k.startsWith('u.')&&doc[k].v).map(k=>({id:k,own:1,p:doc[k].v.p,t:doc[k].v.t,k:doc[k].t})).sort((a,b)=>a.id<b.id?-1:1);
+const desc=i=>{for(const k in i.sc||{})if(on(k))return i.sc[k];return i.s||''};
 const hidden=i=>!!val('h.'+i.id,0);
 const st=i=>{const v=subs(i).map(s=>chk(i.id+'.'+s[0])),done=v.every(x=>x>=rev(i)),stale=v.some(x=>x&&x<rev(i));return{done,stale,some:v.some(x=>x>=rev(i))}};
 const all=()=>[...ITEMS,...own()];
@@ -466,7 +469,7 @@ function row(i,p){
   const tags=[i.opt&&'<span class="tag">optional</span>',i.rare&&'<span class="tag" title="Should have it, but it’s rarely if ever asked for">rarely asked for</span>',i.own&&'<span class="tag">yours</span>',fresh&&'<span class="tag hot">New</span>',na&&`<span class="tag">only if: ${E((i.when||[]).filter(w=>!on(w)).map(w=>TOGGLES.find(x=>x[0]===w)[1]).join(', '))}</span>`,hid&&'<span class="tag">hidden</span>'].filter(Boolean).join('');
   const go=i.go?`<a class="go1" href="${E(i.go[1])}"${/^tel:/.test(i.go[1])?'':' target="_blank" rel="noopener"'}>${E(i.go[0])}</a>`:'';
   return `<li class="it${s.done?' done':''}${s.stale?' stale':''}${na||hid?' dim':''}" id="i-${E(i.id)}">
-<div class="ln"><label class="ck"><input type="checkbox" data-c="${E(i.id)}"${s.done?' checked':''}${!s.done&&s.some?' data-half="1"':''}><span>${E(i.t)}${tags}</span></label>${go}<button type="button" class="more" data-o="${E(i.id)}" aria-expanded="${op}" aria-label="${op?'Close':'Open'} details: ${E(i.t)}">${chev}</button></div>
+<div class="ln"><label class="ck"><input type="checkbox" data-c="${E(i.id)}"${s.done?' checked':''}${!s.done&&s.some?' data-half="1"':''}><span class="tx"><span class="ti"><b>${E(i.t)}</b>${desc(i)?'<i>:</i>':''}</span> ${desc(i)?`<span class="ds">${E(desc(i))}</span>`:''}${tags}</span></label>${go}<button type="button" class="more${i.d||i.ver?'':' bare'}" data-o="${E(i.id)}" aria-expanded="${op}" aria-label="${op?'Close':'Open'} ${i.d?'details':'note'}: ${E(i.t)}">${chev}</button></div>
 ${i.subs&&ss.length>1?`<div class="subs">${ss.map(x=>`<label class="sb"><input type="checkbox" data-c="${E(i.id)}" data-s="${x[0]}"${chk(i.id+'.'+x[0])>=rev(i)?' checked':''}><span>${E(x[1])}</span></label>`).join('')}</div>`:''}
 ${s.stale?`<p class="chg">Changed ${dmy(i.revDate)}: ${E(i.revNote||'')} Please recheck.</p>`:''}
 ${!op&&note?`<p class="nt">${E(note)}</p>`:''}
@@ -526,8 +529,8 @@ function buildPdf(){
   const D=['dep','ret'].map(k=>val('s.'+k,'')),its=all().filter(mine);
   F(9.5,'',60);J.text(safe((D[0]?'Depart '+dmy(D[0]):'Depart ____________')+'     '+(D[1]?'Return '+dmy(D[1]):'Return ____________')+'     '+TOGGLES.filter(t=>on(t[0])).map(t=>t[1]).join(', ')),X0,y);y+=8;
   // a row is measured first, so it never splits across pages
-  const cell=(i,ww)=>{const s=st(i),ss=subs(i),T=lines(i.t+(i.opt?' (optional)':i.rare?' (rarely asked for)':''),10.5,'normal',ww-17),dt=[txt(i.d)].filter(Boolean).join(' '),dl=dt?lines(dt,8.5,'normal',ww-17):[],nt=val('n.'+i.id,''),nl=nt?lines('Note: '+nt,9,'italic',ww-17):[],cg=s.stale?lines('Changed '+dmy(i.revDate)+': '+(i.revNote||'')+' Please recheck.',9,'bold',ww-17):[],sub=i.subs&&ss.length>1;
-    return{h:T.length*12.5+(sub?14:0)+cg.length*11+dl.length*10.2+nl.length*11+5,draw(px,py){tick(px,py+1.5,9,s.done);let q=py+10;F(10.5);T.forEach(l=>{J.text(l,px+17,q);q+=12.5});
+  const cell=(i,ww)=>{const s=st(i),ss=subs(i),D1=[desc(i),i.opt?'(optional)':i.rare?'(rarely asked for)':''].filter(Boolean).join(' '),tl=lines(i.t+(desc(i)?':':''),10.5,'bold',ww-17),tw=J.getTextWidth(tl[0])+4,D2=D1?lines(D1,10,'normal',ww-17):[],one=tl.length===1&&D2.length===1&&(F(10),tw+J.getTextWidth(D2[0])<=ww-17),dt=[txt(i.d)].filter(Boolean).join(' '),dl=dt?lines(dt,8.5,'normal',ww-17):[],nt=val('n.'+i.id,''),nl=nt?lines('Note: '+nt,9,'italic',ww-17):[],cg=s.stale?lines('Changed '+dmy(i.revDate)+': '+(i.revNote||'')+' Please recheck.',9,'bold',ww-17):[],sub=i.subs&&ss.length>1;
+    return{h:(tl.length+(one?0:D2.length))*12.5+(sub?14:0)+cg.length*11+dl.length*10.2+nl.length*11+5,draw(px,py){tick(px,py+1.5,9,s.done);let q=py+10;F(10.5,'bold');tl.forEach(l=>{J.text(l,px+17,q);q+=12.5});F(10);if(one)J.text(D2[0],px+17+tw,q-12.5);else D2.forEach(l=>{J.text(l,px+17,q);q+=12.5});
       if(sub){let sx=px+17;F(9);ss.forEach(z=>{tick(sx,q-7,7,chk(i.id+'.'+z[0])>=rev(i));J.text(safe(z[1]),sx+11,q);sx+=J.getTextWidth(safe(z[1]))+26});q+=14}
       F(9,'bold');cg.forEach(l=>{J.text(l,px+17,q);q+=11});F(8.5,'',80);dl.forEach(l=>{J.text(l,px+17,q);q+=10.2});F(9,'italic');nl.forEach(l=>{J.text(l,px+17,q);q+=11})}}};
   const room=h=>{if(y+h>BOT){J.addPage();y=TOP;return true}};
