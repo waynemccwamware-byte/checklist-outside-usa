@@ -1,0 +1,73 @@
+# python3 tools/test.py : app behaviour + the §8d sign-in test, against the real function (tools/dev-server.mjs)
+import json,re,subprocess,time,urllib.request
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+R=Path(__file__).resolve().parent.parent;H='http://localhost:8899/';srv=subprocess.Popen(['node',str(R/'tools/dev-server.mjs'),'8899']);time.sleep(1)
+t=lambda q='':json.loads(urllib.request.urlopen(H+'_t?'+q).read())
+n=0
+def ok(name,v):
+    global n;print(('PASS ' if v else 'FAIL ')+name);n+=not v
+signed=lambda p:p.evaluate("!!(JSON.parse(localStorage.getItem('cfo.sync')||'{}').session)")
+def wait(f,s=12):
+    e=time.time()+s
+    while time.time()<e:
+        try:
+            if f():return True
+        except Exception:pass   # page is reloading
+        time.sleep(.2)
+    return False
+link=lambda:re.search(r'http\S+#s=\S+',t()[-1]['text'])[0]
+box=lambda p,i,s='':p.locator(f'[data-c="{i}"]'+(f'[data-s="{s}"]' if s else ':not([data-s])'))
+try:
+  with sync_playwright() as pw:
+    b=pw.chromium.launch();errs=[]
+    def page(ctx=None,w=390,h=844):
+        c=ctx or b.new_context(viewport={'width':w,'height':h});c.route(re.compile(r'^https://'),lambda r:r.abort())
+        p=c.new_page();p.on('pageerror',lambda e:errs.append(str(e)));p.goto(H);return p
+    a=page()
+    ok('Mexico on, Canada hidden',a.locator('#i-aiu').count()==1 and a.locator('#i-ca-call').count()==0)
+    a.fill('#dep','9 jan 2027');a.press('#dep','Tab');a.fill('#ret','16-Jan-2027');a.press('#ret','Tab')
+    ok('dates',a.input_value('#dep')=='09-Jan-2027' and 'by 07-Jan-2027' in a.inner_text('#p-two .step-sub') and '15-Jan-2027' in a.inner_text('#p-ret .step-sub'))
+    a.click('[data-t="ca"]');ok('Canada on',a.locator('#i-ca-call').count()==1)
+    a.click('[data-t="cop"]');ok('copilot subs',box(a,'b-lic','sic').count()==1)
+    box(a,'b-lic','pic').check();ok('half done',not box(a,'b-lic').is_checked() and box(a,'b-lic').evaluate('e=>e.indeterminate'))
+    a.click('[data-t="cop"]');ok('no copilot = done',box(a,'b-lic').is_checked())
+    box(a,'gps').check();a.click('[data-o="gps"]');a.fill('[data-n="gps"]','cycle 2701 <b>');a.click('[data-o="gps"]');ok('note escaped',a.inner_text('#i-gps .nt')=='cycle 2701 <b>')
+    a.fill('.addf[data-p="bring"] input','Dramamine');a.press('.addf[data-p="bring"] input','Enter');ok('own item','Dramamine' in a.inner_text('#p-bring'))
+    a.click('[data-o="o-cook"]');a.click('[data-h="o-cook"]');ok('hide',a.locator('#i-o-cook').count()==0)
+    a.reload();ok('kept after reload',box(a,'gps').is_checked() and 'Dramamine' in a.inner_text('#p-bring') and a.locator('#i-o-cook').count()==0)
+    # sign-in: ask, reload while away, two failed checks, link in another browser
+    a.fill('#em','w@x.com');a.click('#send');a.wait_for_selector('#otpr:not([hidden])');a.reload();a.wait_for_timeout(300)
+    ok('waiting survives reload','Waiting for you' in a.inner_text('#smsg'));t('fail=2')
+    c=page();c.goto(link());c.reload() if not c.url.startswith(H) else None
+    ok('link browser signed in',wait(lambda:signed(c)));ok('asking page signed in',wait(lambda:signed(a)))
+    c.wait_for_timeout(500);c.click('#snow');ok('second device has the list',wait(lambda:c.locator('#i-gps input').first.is_checked() and 'Dramamine' in c.inner_text('#p-bring')))
+    box(c,'cards').check();box(a,'maps').check();c.wait_for_timeout(1500);a.click('#snow');c.click('#snow');c.wait_for_timeout(800);a.click('#snow')
+    ok('different edits both kept',wait(lambda:all(box(p,i).is_checked() for p in(a,c) for i in('cards','maps'))))
+    # same browser, second tab
+    t('nolimit');m=b.new_context();m1=page(m);m1.fill('#em','w@x.com');m1.click('#send');m1.wait_for_selector('#otpr:not([hidden])');m2=page(m);m2.goto('about:blank');m2.goto(link())
+    ok('second tab',wait(lambda:signed(m2)) and wait(lambda:signed(m1)))
+    # code, wrong code, replaced request, expired request
+    t('nolimit');d=page();d.fill('#em','v@x.com');d.click('#send');d.wait_for_selector('#otpr:not([hidden])');code=re.search(r'code (\d{6})',t()[-1]['subject'])[1]
+    d.fill('#otp','000000' if code!='000000' else '111111');d.press('#otp','Enter');ok('wrong code',wait(lambda:'isn’t right' in d.inner_text('#smsg')))
+    d.fill('#otp',code);d.press('#otp','Enter');ok('right code',wait(lambda:signed(d)));ok('accounts separate','Dramamine' not in d.inner_text('#p-bring'))
+    t('nolimit');e=page();e.fill('#em','v@x.com');e.click('#send');e.wait_for_selector('#otpr:not([hidden])');t('dropreq');ok('410 stops',wait(lambda:e.evaluate("localStorage.getItem('cfo.signin.pending')")is None))
+    e.evaluate("localStorage.setItem('cfo.signin.pending',JSON.stringify({rid:'x'.repeat(32),email:'w@x.com',exp:1}))");e.reload();ok('expired cleared',e.evaluate("localStorage.getItem('cfo.signin.pending')")is None)
+    # list update: a raised rev asks for a recheck, a rewording doesn't
+    html=(R/'site/index.html').read_text();h2=html.replace("{id:'gps',p:'prep',t:'Panel","{id:'gps',rev:2,revDate:'2027-01-02',revNote:'Test change.',p:'prep',t:'Panel").replace("{id:'cards',p:'prep',opt:1,t:'Tell","{id:'cards',p:'bring',opt:1,t:'Do tell").replace("{id:'plates',","{id:'newone',p:'prep',added:'2099-01-01',t:'Brand new'},{id:'plates',")
+    a.context.route(H,lambda r:r.fulfill(body=h2,content_type='text/html'));a.reload()
+    ok('changed item asks for recheck',not box(a,'gps').is_checked() and 'Changed 02-Jan-2027: Test change. Please recheck.' in a.inner_text('#i-gps'))
+    ok('moved and reworded item stays checked',box(a,'cards').is_checked());ok('new item tagged','New' in a.inner_text('#i-newone'))
+    a.click('#newtrip');ok('new trip clears checks, keeps own items',not box(a,'cards').is_checked() and 'Dramamine' in a.inner_text('#p-bring') and a.input_value('#dep')=='')
+    a.click('#undo');ok('undo new trip',box(a,'cards').is_checked() and a.input_value('#dep')=='09-Jan-2027')
+    ok('no sideways scroll',a.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+    ok('disclaimers',a.locator('#disc li').count()==7)
+    s=page();s.click('[data-o="eapis-ret"]');s.screenshot(path='/tmp/phone.png');s.locator('#p-two').scroll_into_view_if_needed();s.evaluate("document.querySelector('#p-two').scrollIntoView()");s.screenshot(path='/tmp/phone2.png')
+    s.locator('#p-ret').screenshot(path='/tmp/phone3.png')
+    z=page(w=1280,h=900);z.fill('#dep','09-Jan-2027');z.press('#dep','Tab');z.screenshot(path='/tmp/wide.png');z.locator('#p-bind').screenshot(path='/tmp/wide2.png');box(z,'gps').check();box(z,'aiu','sent').check();z.click('[data-t="water"]')
+    z.click('[data-o="dbs"]');z.fill('[data-n="dbs"]','G1000 expires 21-Jan-2027');z.press('[data-n="dbs"]','Tab')
+    with z.expect_download() as dl:z.click('#pdf')
+    dl.value.save_as('/tmp/print.pdf');ok('PDF name',dl.value.suggested_filename=='Checklist_Outside_USA_09-Jan-2027.pdf')
+    ok('no page errors '+str(errs),not errs);b.close()
+finally: srv.kill()
+print('failures:',n)

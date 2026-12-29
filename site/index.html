@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#10141a"><meta name="robots" content="noindex">
+<title>Checklist for Flying Outside the USA</title>
+<meta name="description" content="A checklist for flying your own airplane to Mexico or Canada and back. It fits your trip, remembers what you've done and follows you to every device.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg-deep:#10141a;--bg-panel:#1b222c;--bezel:#2a323f;--bezel-hi:#3a4454;--amber:#f5a623;--amber-dim:#7a5a1e;--text-primary:#e7e4dc;--text-muted:#9aa2b0;--teal:#4db8b0;--alert:#f08a7c;--ok:#5fd39a;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg-deep);overscroll-behavior:none}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#171d26 0,var(--bg-deep) 60%);color:var(--text-primary);font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif;padding:6px 12px 40px}
+.rig{max-width:1100px;margin:0 auto}.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+a{color:var(--teal);text-underline-offset:3px}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.title-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 4px}
+.title-row h1{font-size:19px;font-weight:600;margin:0}.ver{font-size:11px;color:var(--text-muted);white-space:nowrap}
+.purpose-line{font-size:12.5px;color:var(--teal);margin:4px 4px 8px;line-height:1.5}.purpose-label{color:var(--text-primary)}
+.am{color:var(--amber)}
+.warn{font-size:12.5px;color:var(--amber);margin:0 4px 6px}.warn a{color:inherit}
+.disc{border:1px solid var(--amber-dim);border-radius:10px;padding:10px 14px;margin:10px 0}.disc h2{font-size:13.5px;margin:0 0 4px;color:var(--amber)}.disc ul{margin:0;padding-left:18px;font-size:12.5px;color:var(--text-muted)}.disc li{margin:3px 0}.disc b{color:var(--text-primary);font-weight:600}
+.barrow{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 4px;margin-bottom:4px;background:var(--bg-deep);border-bottom:1px solid var(--bezel)}
+.bar{flex:1 1 120px;height:6px;border-radius:3px;background:var(--bezel);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);transition:width .2s}
+.seg{display:inline-flex;border:1px solid var(--bezel-hi);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-left:1px solid var(--bezel-hi);background:transparent;color:var(--text-muted);padding:6px 11px;min-height:36px;font-size:13px}.seg button:first-child{border-left:0}
+.seg [aria-pressed=true]{background:rgba(245,166,35,.14);color:var(--amber);font-weight:500}
+.lnk{border:0;background:none;padding:6px 0;color:var(--text-muted);font-size:12px;text-decoration:underline dotted;text-underline-offset:3px}
+.dot,.dot2{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--text-muted);margin-right:6px}.dot.on{background:var(--ok)}.dot.err{background:var(--amber)}
+.step{background:var(--bg-panel);border:1px solid var(--bezel-hi);border-radius:10px;padding:0 12px 10px;margin-bottom:8px}
+.step-head{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%;border:0;background:none;padding:10px 0 6px;text-align:left;min-height:42px}
+.step-num{flex:none;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--amber-dim);border-radius:50%;color:var(--amber);font:500 11px 'IBM Plex Mono',monospace}
+.chev{color:var(--amber);font-size:11px;transition:transform .15s;display:inline-block}[aria-expanded=false] .chev{transform:rotate(-90deg)}
+.step h2{font-size:15px;font-weight:600;margin:0}.step h3{font-size:13.5px;font-weight:600;margin:8px 0 2px}.step-sub{font-size:12px;color:var(--text-muted)}
+.fold{padding-bottom:0}.fold .bd{display:none}.fold .step-head{padding-bottom:10px}
+.hint{font-size:12px;color:var(--text-muted);margin:0 0 6px}.fine{font-size:11.5px;color:var(--text-muted)}
+.dates{display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:8px}.dates>div{width:190px}.dates label{font-size:11.5px;color:var(--text-muted)}
+input[type=text],input[type=email],textarea{width:100%;min-height:40px;font-size:16px;background:var(--bg-deep);border:1px solid var(--bezel-hi);border-radius:6px;padding:7px 10px}
+.datef{display:flex;margin-top:3px}.datef>input{border-radius:6px 0 0 6px!important}
+.cal{position:relative;flex:none;width:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--bezel-hi);border-left:0;border-radius:0 6px 6px 0;color:var(--amber);overflow:hidden}.cal svg{width:18px}.cal input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.err{color:var(--alert);font-size:12px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}.pill{border:1px solid var(--bezel-hi);border-radius:18px;background:transparent;color:var(--text-muted);padding:6px 13px;min-height:36px;font-size:13px}
+.pill[aria-pressed=true]{border-color:var(--amber);color:var(--amber);background:rgba(245,166,35,.1)}.pill[aria-pressed=true]::before{content:'✓ '}
+.btn{font-weight:500;font-size:13px;padding:8px 14px;min-height:40px;border-radius:6px;border:1px solid var(--bezel-hi);background:transparent;color:var(--text-muted)}.btn:hover{color:var(--amber);border-color:var(--amber)}
+.btn.primary{color:var(--amber);border-color:var(--amber-dim);background:rgba(245,166,35,.08)}.btn.sm{min-height:36px;padding:5px 12px}.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.items{list-style:none;margin:0;padding:0}.it{border-top:1px solid var(--bezel);padding:1px 0}.items>.it:first-child{border-top:0}
+.ln{display:flex;align-items:center;gap:8px}.ck{flex:1;display:flex;gap:10px;align-items:center;min-height:42px;padding:5px 0;cursor:pointer}
+.ck input,.sb input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--ok)}
+.done .ck>span{color:var(--text-muted)}.dim{opacity:.6}.tag{display:inline-block;margin-left:7px;font-size:11px;color:var(--text-muted);border:1px solid var(--bezel-hi);border-radius:4px;padding:0 5px;white-space:nowrap}.tag.hot{color:#10141a;background:var(--amber);border-color:var(--amber);font-weight:600}
+.go1{flex:none;font-size:13px;padding:8px 0;max-width:38%}.more{flex:none;width:40px;height:40px;border:0;background:none}
+.subs{display:flex;flex-wrap:wrap;gap:0 18px;margin:-4px 0 4px 30px}.sb{display:flex;gap:8px;align-items:center;min-height:36px;font-size:13px;cursor:pointer}
+.stale{border-left:3px solid var(--amber);padding-left:9px}.chg{color:var(--amber);font-size:13px;margin:0 0 6px 30px}.nt{margin:-2px 0 6px 30px;font-size:13px;color:var(--teal);white-space:pre-wrap;overflow-wrap:anywhere}
+.det{margin:0 0 10px 30px;max-width:78ch}.det p{margin:0 0 6px}.nl{display:block;font-size:11.5px;color:var(--text-muted);margin-bottom:8px}.nl textarea{margin-top:3px;resize:vertical}
+.addf{display:flex;gap:8px;margin-top:6px;max-width:460px}.nil{color:var(--text-muted);font-size:13px;padding:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.row input{flex:1 1 200px;width:auto;max-width:320px}
+#toast{position:fixed;z-index:3000;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100vw - 32px);background:#2a323f;border:1px solid var(--amber-dim);border-radius:8px;padding:10px 14px;box-shadow:0 8px 24px #0008}#toast button{border:0;background:none;color:var(--amber);text-decoration:underline;padding:4px 6px}
+@media(min-width:860px){.two{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}.two .grp{grid-column:1/-1}.two>.it:first-child{border-top:1px solid var(--bezel)}}
+@media(max-width:560px){.barrow{position:static}body{padding-top:20px}.step{padding:0 10px 8px}.det,.subs,.chg,.nt{margin-left:30px}}
+@media print{:root{color-scheme:light}body,html{background:#fff!important;color:#000;padding:0;font-size:11pt}.step{background:none;border:0;padding:0;margin:0 0 8pt}.fold .bd{display:block}.ggp-nav-row,.barrow,.addf,.more,.ver,.purpose-line,.ggp-footer,.ggp-fab,#ggpFab,#toast,#p-acct,#p-trip .bd,.chev,.det .btn,.det .nl,.hint,.go1{display:none!important}
+ .it{break-inside:avoid;border-color:#ccc;padding:0}.ck{min-height:0;padding:3pt 0}.done .ck>span,.step-sub,.tag,.fine,.nt,.chg{color:#444}.step-num{color:#000;border-color:#000}.sb{min-height:0}.step-head{min-height:0;padding:4pt 0}.dim{opacity:1}a{color:#000}.step h2{break-after:avoid}}
+</style>
+<!-- GGP-FOOTER-CSS START v1.24 · 28-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
+<script>
+(function () {
+  if (window.ggpCount) return;
+  var h = location.hostname, why = '';
+  try {
+    var me = new URLSearchParams(location.search).get('ggp-me');
+    if (me === '1') localStorage.setItem('ggp-me', '1'); else if (me === '0') localStorage.removeItem('ggp-me');
+    if (me !== null && history.replaceState) {
+      var a = new URL(location.href); a.searchParams.delete('ggp-me');
+      history.replaceState(history.state, '', a.pathname + a.search + a.hash);
+    }
+    if (localStorage.getItem('ggp-me') === '1') why = 'me';
+  } catch (e) {}
+  if (location.protocol !== 'https:' || !/\.netlify\.app$/.test(h)) why = 'local';
+  else if (h.indexOf('--') >= 0) why = 'preview';
+  else if (navigator.webdriver) why = 'automated';
+  var mine = false;
+  try { mine = localStorage.getItem('ggp-me') === '1'; } catch (e) {}
+  window.ggpCount = { ok: !why, why: why, me: mine };
+  if (!why || !window.fetch) return;
+  var f = window.fetch;
+  window.fetch = function (input, init) {
+    try {
+      var u = typeof input === 'string' ? input : (input && input.url) || '';
+      if (u.indexOf('https://tally.yuki.sh/counters/') === 0 && init && String(init.method || '').toUpperCase() === 'POST')
+        return f.call(this, u, { cache: 'no-store' });   // read only: nothing counted
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+})();
+
+(function () {
+  if (window.ggpLang) return;
+  var KEY = 'ggp-lang', I18N = false, SITES = ['geezer-geek-pilot-control-panel','weather-history-probability','digital-autopilots-quiz','tec-route-lookup','atc-chair-fly-trainer','days-flight-schedule','fuel-to-add','clearance-delivery','piston-ga-stats','claude-foreflight-primer','airfield-kml-builder','emergency-airstrips-mexico','tracking-piston-ga-accidents','calibrating-plan-to-actual','fly-the-route','fly-the-approach-at-any-airport'];
+  var q = null, saved = null, lang, explicit = false;
+  try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (q === 'en' || q === 'es') { lang = q; explicit = true; if (saved !== q) { try { localStorage.setItem(KEY, q); } catch (e) {} } }
+  else if (saved === 'en' || saved === 'es') { lang = saved; explicit = true; }
+  else {
+    var ua = navigator.userAgent || '';
+    var mobile = /iPhone|iPad|iPod|Android/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var first = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    lang = mobile && /^es\b/i.test(first) ? 'es' : 'en';
+  }
+  var es = lang === 'es';
+  if (I18N) document.documentElement.lang = es ? 'es-MX' : 'en';
+  var MON = { en: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+              es: ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'] };
+  var ATTRS = ['title', 'placeholder', 'aria-label', 'alt', 'value', 'content'];
+  var ours = function (host) { return SITES.indexOf(host.replace(/\.netlify\.app$/, '').replace(/^[a-z0-9-]+--/, '')) >= 0 && /\.netlify\.app$/.test(host); };
+  var markOnly = false;
+  var withLang = function (href) {
+    try {
+      var u = new URL(href, location.href);
+      if (!/^https?:$/.test(u.protocol) || !ours(u.hostname)) return href;
+      if (explicit || !markOnly) u.searchParams.set('lang', lang);
+      if (window.ggpCount && window.ggpCount.me) u.searchParams.set('ggp-me', '1');   // footer v1.21: the author's mark travels
+      return u.toString();
+    } catch (e) { return href; }
+  };
+  var G = window.ggpLang = {
+    lang: lang, es: es, explicit: explicit, i18n: I18N,
+    // L('English', 'Español'): the string for the current language (Spanish missing → English)
+    L: function (en, sp) { return es && sp != null ? sp : en; },
+    // dd-mmm-yyyy: 25-Nov-2026 / 25-nov-2026. Takes a Date or 'YYYY-MM-DD…'.
+    date: function (d) {
+      var y, m, dd;
+      if (d instanceof Date) { y = d.getFullYear(); m = d.getMonth(); dd = d.getDate(); }
+      else { var x = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); if (!x) return String(d || ''); y = +x[1]; m = +x[2] - 1; dd = +x[3]; }
+      return (dd < 10 ? '0' : '') + dd + '-' + MON[lang][m] + '-' + y;
+    },
+    // any 25-Nov-2026 in a string, in the current language (25-nov-2026)
+    dmy: function (str) {
+      if (!es) return String(str == null ? '' : str);
+      return String(str == null ? '' : str).replace(/\b(\d{1,2})-(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)-(\d{4})\b/g,
+        function (m, d, mo, y) { return d + '-' + MON.es[MON.en.indexOf(mo)] + '-' + y; });
+    },
+    withLang: withLang,
+    // Elements marked data-es="…" (innerHTML) or data-es-title, data-es-placeholder, … get their Spanish once.
+    apply: function (root) {
+      if (!es) return;
+      root = root || document;
+      var els = root.querySelectorAll('[data-es],' + ATTRS.map(function (a) { return '[data-es-' + a + ']'; }).join(','));
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (el.__ggpEs) continue;
+        el.__ggpEs = true;
+        if (el.hasAttribute('data-es') && (I18N || el.closest('.ggp-footer'))) el.innerHTML = el.getAttribute('data-es');
+        for (var j = 0; j < ATTRS.length; j++) {
+          var v = el.getAttribute('data-es-' + ATTRS[j]);
+          if (v != null && (I18N || el.closest('.ggp-footer'))) el.setAttribute(ATTRS[j], v);
+        }
+      }
+    },
+    // Save the choice and reload in it (the page is drawn once per language).
+    set: function (l) {
+      if (l !== 'en' && l !== 'es') return;
+      try { localStorage.setItem(KEY, l); } catch (e) {}
+      if (l === 'es' && !es) { try { fetch('https://tally.yuki.sh/counters/wamware/ggp-es-picked', { method: 'POST', keepalive: true }); } catch (e) {} }
+      if (l === lang && explicit) return;
+      var u = new URL(location.href); u.searchParams.delete('lang');
+      // v1.24: with a #part in the address, replacing it with itself only jumps within the page, so reload for real
+      if (u.hash && u.toString() === location.href) location.reload(); else location.replace(u.toString());
+    }
+  };
+  // English | Español switch: any .ggp-lang-switch holding buttons with data-ggp-lang="en" / "es".
+  var mark = function () {
+    var bs = document.querySelectorAll('.ggp-lang-switch [data-ggp-lang]');
+    for (var i = 0; i < bs.length; i++) {
+      var on = bs[i].getAttribute('data-ggp-lang') === lang;
+      bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      bs[i].classList.toggle('on', on);
+    }
+  };
+  document.addEventListener('click', function (ev) {
+    var t = ev.target instanceof Element ? ev.target : null;
+    var b = t && t.closest('.ggp-lang-switch [data-ggp-lang]');
+    if (b) { ev.preventDefault(); G.set(b.getAttribute('data-ggp-lang')); return; }
+    // carry the choice to the suite's other sites (each keeps its own storage)
+    var carry = explicit || (window.ggpCount && window.ggpCount.me);
+    var a = carry && t && t.closest('a[href]');
+    if (a) { markOnly = true; var h = withLang(a.href); markOnly = false; if (h !== a.href) a.href = h; }
+  }, true);
+  var links = function () {
+    if (!explicit && !(window.ggpCount && window.ggpCount.me)) return;
+    markOnly = true;
+    var as = document.querySelectorAll('a[href]');
+    for (var i = 0; i < as.length; i++) { var h = withLang(as[i].href); if (h !== as[i].href) as[i].href = h; }
+    markOnly = false;
+  };
+  document.addEventListener('DOMContentLoaded', function () { G.apply(); mark(); links(); });
+  G.mark = mark;
+})();
+</script>
+<style>
+.ggp-footer{
+  --ggp-amber:#f5a623; --ggp-muted:#8b93a1; --ggp-bezel:#2a323f; --ggp-bezel-hi:#3a4454;
+  box-sizing:border-box; width:100%; max-width:640px; margin:28px auto 0; padding:16px 0 8px;
+  border-top:1px solid var(--ggp-bezel); text-align:center;
+  font-family:'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size:11px; line-height:1.5; color:var(--ggp-muted);
+}
+.ggp-footer *, .ggp-footer *::before, .ggp-footer *::after{ box-sizing:border-box; }
+.ggp-footer .ggp-back{ margin:0 0 12px; }
+.ggp-footer .ggp-back a{
+  display:inline-block; padding:6px 14px; border:1px solid var(--ggp-bezel-hi); border-radius:5px;
+  background:var(--ggp-bezel); color:var(--ggp-amber); font-size:12px; font-weight:500; text-decoration:none;
+}
+.ggp-footer .ggp-back a:hover{ background:var(--ggp-bezel-hi); color:var(--ggp-amber); text-decoration:none; }
+.ggp-footer .ggp-extra{ margin:0 0 6px; text-wrap:balance; }
+.ggp-footer .ggp-credit{ margin:0; }
+.ggp-footer .ggp-extra a, .ggp-footer .ggp-credit a{
+  color:var(--ggp-muted); text-decoration:none; border-bottom:1px solid var(--ggp-bezel-hi); padding-bottom:1px;
+}
+.ggp-footer .ggp-extra a:hover, .ggp-footer .ggp-credit a:hover{ color:var(--ggp-amber); border-bottom-color:var(--ggp-amber); }
+.ggp-footer .ggp-count{ margin-top:6px; }
+.ggp-footer .ggp-count:empty{ display:none; }
+.ggp-footer .ggp-count a{ color:inherit; text-decoration:none; border-bottom:1px dotted var(--ggp-bezel-hi); padding-bottom:1px; }
+.ggp-footer .ggp-count a:hover{ color:var(--ggp-amber); border-bottom-color:var(--ggp-amber); }
+.ggp-footer .ggp-actions{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:12px; }
+.ggp-footer .ggp-pill{
+  display:inline-flex; align-items:center; gap:7px; margin:0; padding:8px 16px;
+  border:1px solid var(--ggp-bezel-hi); border-radius:20px; background:transparent; color:var(--ggp-muted);
+  font:inherit; font-size:12.5px; line-height:1.2; cursor:pointer; transition:color .15s ease, border-color .15s ease;
+}
+.ggp-footer a.ggp-pill{ text-decoration:none; }
+/* v1.6: shown under a feedback button when no email app opened */
+.ggp-fb-note{ flex-basis:100%; margin:10px auto 0; max-width:460px; padding:10px 12px; border:1px solid #3a4454; border-radius:6px;
+  font:12px/1.5 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; color:#8b93a1; text-align:center; }
+.ggp-fb-note b{ color:#e7e4dc; font-weight:500; user-select:all; }
+.ggp-fb-note button{ margin-left:8px; padding:3px 10px; border:1px solid #3a4454; border-radius:12px; background:transparent;
+  color:#f5a623; font:inherit; cursor:pointer; }
+.ggp-footer .ggp-pill:hover{ color:var(--ggp-amber); border-color:var(--ggp-amber); background:transparent; }
+.ggp-footer .ggp-pill svg{ width:15px; height:15px; flex-shrink:0; }
+.ggp-footer .ggp-pill span{ text-wrap:balance; }
+@media (max-width:400px){ .ggp-footer .ggp-pill{ font-size:12px; padding:8px 12px; gap:6px; } }
+.ggp-footer a:focus-visible, .ggp-footer .ggp-pill:focus-visible{ outline:2px solid var(--ggp-amber); outline-offset:2px; }
+/* v1.18: floating Feedback button, bottom right (Wayne, 04-Dec-2026, after the Mexican Airstrips trial). Built by the
+   footer script. Phones: round icon only; wider: icon + "Feedback". Uses the page's tokens where it has them. */
+.ggp-fab-wrap{ position:fixed; z-index:2500; right:max(14px, env(safe-area-inset-right)); bottom:max(14px, calc(env(safe-area-inset-bottom) + 6px));
+  transition:opacity .2s ease, transform .2s ease; }
+.ggp-fab-wrap.off{ opacity:0; pointer-events:none; }
+.ggp-fab{ display:inline-flex; align-items:center; gap:7px; margin:0; padding:9px 16px 9px 14px; border:1px solid var(--amber-dim, #7a5a1e);
+  border-radius:22px; background:var(--bg-panel, #1b222c); color:var(--text-primary, #e7e4dc); cursor:pointer;
+  font:500 13px/1.2 'IBM Plex Sans', system-ui, -apple-system, sans-serif; box-shadow:0 6px 20px rgba(0,0,0,.45);
+  transition:border-color .15s ease, color .15s ease; -webkit-tap-highlight-color:transparent; }
+.ggp-fab svg{ width:17px; height:17px; flex-shrink:0; color:var(--amber, #f5a623); }
+.ggp-fab:hover{ border-color:var(--amber, #f5a623); color:var(--amber, #f5a623); }
+.ggp-fab:focus-visible, .ggp-fab-x:focus-visible{ outline:2px solid var(--amber, #f5a623); outline-offset:2px; }
+.ggp-fab-x{ position:absolute; top:-9px; left:-9px; width:22px; height:22px; padding:0; border-radius:50%;
+  border:1px solid var(--bezel-hi, #3a4454); background:var(--bg-deep, #10141a); color:var(--text-muted, #8b93a1);
+  font:13px/20px 'IBM Plex Sans', sans-serif; text-align:center; cursor:pointer; opacity:.85; }
+.ggp-fab-x:hover{ color:var(--text-primary, #e7e4dc); opacity:1; }
+.ggp-fab-note{ position:absolute; right:0; bottom:calc(100% + 10px); width:min(300px, calc(100vw - 28px)); padding:10px 12px;
+  border:1px solid var(--bezel-hi, #3a4454); border-radius:8px; background:var(--bg-panel, #1b222c); box-shadow:0 6px 20px rgba(0,0,0,.45);
+  font:12px/1.5 'IBM Plex Sans', system-ui, sans-serif; color:var(--text-muted, #8b93a1); }
+.ggp-fab-note b{ color:var(--text-primary, #e7e4dc); font-weight:500; user-select:all; }
+.ggp-fab-note button{ margin-left:8px; padding:3px 10px; border:1px solid var(--bezel-hi, #3a4454); border-radius:12px; background:transparent;
+  color:var(--amber, #f5a623); font:inherit; cursor:pointer; }
+@media (max-width:600px){
+  .ggp-fab{ width:46px; height:46px; padding:0; justify-content:center; border-radius:50%; }
+  .ggp-fab svg{ width:20px; height:20px; }
+  .ggp-fab .ggp-fab-label{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+}
+@media print{ .ggp-fab-wrap{ display:none !important; } }
+/* v1.17: the row at the top left that holds the ‹ All Apps › nav (ggp-nav.js); here so its height is set before the script runs */
+.ggp-nav-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:0 0 8px; min-height:28px; }
+@media print{ .ggp-nav-row{ display:none !important; } }
+@media print{
+  .ggp-footer .ggp-back, .ggp-footer .ggp-extra, .ggp-footer .ggp-count, .ggp-footer .ggp-actions{ display:none !important; }
+  .ggp-footer{ border-top:0; margin-top:8px; padding-top:0; }
+}
+/* v1.15: English | Español switch (App Conventions "Language"); sits at the right end of the title row */
+.ggp-lang-switch{ display:inline-flex; flex-shrink:0; border:1px solid #f5a623; border-radius:16px; overflow:hidden;
+  font:600 12.5px/1 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.ggp-lang-switch button{ margin:0; padding:7px 12px; border:0; background:transparent; color:#f5a623; font:inherit; cursor:pointer; }
+.ggp-lang-switch button + button{ border-left:1px solid #f5a623; }
+.ggp-lang-switch button.on, .ggp-lang-switch button[aria-pressed="true"]{ background:#f5a623; color:#10141a; }
+.ggp-lang-switch button:not(.on):hover{ background:rgba(245,166,35,.15); }
+.ggp-lang-switch button:focus-visible{ outline:2px solid #e7e4dc; outline-offset:-3px; }
+@media (max-width:400px){ .ggp-lang-switch button{ padding:7px 9px; font-size:12px; } }
+@media print{ .ggp-lang-switch{ display:none !important; } }
+</style>
+<!-- GGP-FOOTER-CSS END -->
+</head>
+<body>
+<div class="rig">
+<div class="ggp-nav-row"><nav id="ggpNav" class="ggp-nav" data-ggp-nav="home" aria-label="GeezerGeek Pilot apps"></nav></div>
+<div class="title-row"><h1>Checklist for Flying Outside the USA</h1><span class="ver mono" id="ver"></span></div>
+<p class="purpose-line"><span class="purpose-label">Purpose:</span> Fly your own airplane to Mexico or Canada and back without missing a step. Set up your trip and see only what applies. See also <a href="https://docs.google.com/presentation/d/1PUEimCH8XLMnHYOlfKbU_GLZUTIuHcLb9-q6arYa_9Y/edit?usp=sharing" target="_blank" rel="noopener">International Flight Logistics</a> (slides) and <a href="https://youtu.be/3pKRJUqka3s" target="_blank" rel="noopener">Your 1st Flight to Mexico</a> (video).</p>
+<p class="warn">Government rules change often, sometimes without notice. Confirm with the authorities before every trip. <a href="#disc-box">Disclaimers</a> · List updated <span id="upd"></span>.</p>
+<div class="barrow"><span id="cnt" role="status"></span><span class="bar"><i id="barf"></i></span>
+<span class="seg" role="group" aria-label="Show"><button type="button" data-view="todo">To do</button><button type="button" data-view="mine">My list</button><button type="button" data-view="all">Everything</button></span>
+<span><span id="dot" class="dot"></span><button type="button" class="lnk" id="stop"></button></span></div>
+<section class="step" id="p-trip"><button type="button" class="step-head" data-f="trip" aria-expanded="true"><span class="step-num">1</span><span class="chev" aria-hidden="true">▼</span><h2>Your trip</h2><span class="step-sub" id="tripsub"></span></button>
+<div class="bd"><div class="dates">
+<div><label for="dep">Depart the US</label><span class="datef"><input type="text" id="dep" autocomplete="off" placeholder="dd-mmm-yyyy"><span class="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" data-cal="dep" tabindex="-1" aria-label="Pick departure date"></span></span><span class="err" id="h-dep" role="status"></span></div>
+<div><label for="ret">Return to the US</label><span class="datef"><input type="text" id="ret" autocomplete="off" placeholder="dd-mmm-yyyy"><span class="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" data-cal="ret" tabindex="-1" aria-label="Pick return date"></span></span><span class="err" id="h-ret" role="status"></span></div></div>
+<p class="err" id="dwarn" role="status" style="margin:0"></p>
+<p class="hint">Tap what applies. The list below adjusts.</p><div class="pills" id="tg"></div>
+<div class="btns"><button type="button" class="btn" id="newtrip">Start a new trip</button><button type="button" class="btn primary" id="pdf">PDF for your paper binder</button></div></div></section>
+<div id="phases"></div>
+<section class="step" id="p-acct"><button type="button" class="step-head" data-f="acct" aria-expanded="true"><span class="step-num">9</span><span class="chev" aria-hidden="true">▼</span><h2>Always have it with you</h2><span class="step-sub"><span id="dot2" class="dot"></span><span id="sst"></span></span></button>
+<div class="bd"><div id="sin"><p class="hint">Sign in with your email on each device and they all share one checklist. We email you a link and a 6-digit code; use either one.</p>
+<form class="row" id="f-em"><input type="email" id="em" maxlength="200" placeholder="you@example.com" autocomplete="email" autocapitalize="off" spellcheck="false" aria-label="Email address"><button class="btn primary" id="send">Email me a sign-in code</button></form>
+<div id="otpr" hidden><form class="row" id="f-otp"><input type="text" class="mono" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="6-digit code" aria-label="Sign-in code"><button class="btn primary">Sign in</button></form></div></div>
+<div id="sout" hidden><p style="margin:0 0 8px">Signed in as <span class="mono" id="who"></span></p><div class="btns" style="margin:0 0 8px"><button type="button" class="btn" id="snow">Sync now</button><button type="button" class="btn" id="sgo">Sign out on this device</button></div></div>
+<p id="smsg" role="status" style="margin:0 0 6px;color:var(--amber)"></p><p class="hint">Please don’t put passport, license or card numbers in your notes.</p></div></section>
+<section class="disc" id="disc-box"><h2>Before you rely on this</h2><ul id="disc"></ul></section>
+<!-- GGP-FOOTER START v1.24 · 28-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
+<footer class="ggp-footer" data-ggp-app="Checklist for Flying Outside the USA">
+  <div class="ggp-back"><a href="https://geezer-geek-pilot-control-panel.netlify.app/" data-es="&larr; Volver a las apps de GeezerGeek Pilot">&larr; Back to GeezerGeek Pilot Apps</a></div>
+  <div class="ggp-credit">Wayne McClelland (<a href="https://geezer-geek-pilot-control-panel.netlify.app/airports/" target="_blank" rel="noopener" data-es="aeropuertos visitados">airports visited</a>), <a href="https://youtube.com/@GeezerGeekPilot" target="_blank" rel="noopener">GeezerGeek Pilot</a>, <a href="https://geezer-geek-pilot-control-panel.netlify.app/reference" target="_blank" rel="noopener" data-es="Material de referencia">Reference Materials</a>, <a href="https://geezer-geek-pilot-control-panel.netlify.app/data-sources/" target="_blank" rel="noopener" data-es="Fuentes de datos">Data sources</a></div>
+  <div class="ggp-actions">
+    <button class="ggp-pill ggp-share" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg><span data-es="Comparte las apps de GeezerGeek Pilot con amigos pilotos">Share GeezerGeek Pilot Apps with pilot friends</span></button>
+    <button class="ggp-pill ggp-feedback" type="button" data-app="Checklist for Flying Outside the USA"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span data-es="Comentarios a GeezerGeek Pilot">Feedback to GeezerGeek Pilot</span></button>
+    <a class="ggp-pill ggp-videos" href="https://www.youtube.com/playlist?list=PLZEU99ONr5bE" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15" fill="currentColor"/></svg><span data-es="Videos de introducción en YouTube (en inglés)">YouTube intros to the apps</span></a>
+  </div>
+</footer>
+<!-- GGP-FOOTER END -->
+</div>
+<div id="toast" role="status" hidden></div>
+<script src="jspdf-2.5.1.min.js"></script>
+<script>// The master checklist. Rules:
+//  - id never changes and is never reused: users' check marks hang on it. Reword, reorder or move items freely.
+//  - Requirement changed? raise rev, set revDate and revNote: anyone who had checked it is asked to recheck.
+//    Typo or rewording only: leave rev alone.
+//  - New item: set added (yyyy-mm-dd). It shows "New" to anyone who started before that date.
+//  - ver = date the requirement was last checked against src. Leave it out if it hasn't been.
+// Fields: p phase, t title, d details (HTML), go [label,url], when (trip setup keys, all must be on), subs [[id,label,when?]], opt, rare
+const UPDATED='2026-12-29';
+const L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+const AFAC='https://afac-airport-contacts.netlify.app/',FPDOC='https://docs.google.com/document/d/1kSFcgkQgupOKxaXpfuuMgzvEPCf_RJ19T1q_2541drI/edit?usp=sharing';
+const EAPIS=`File through ${L('https://flashpass.net','FlashPass')}, ${L('https://bajabushpilots.com','Baja Bush Pilots')} or ${L('https://eapis.cbp.dhs.gov','CBP eAPIS')}. Keep an e-copy of every email submitted on your behalf.`;
+const PC=[['pic','Pilot'],['sic','Copilot','cop']];
+// Disclaimers: the page and the PDF both print these
+const DISC=[
+ '<b>Rules change, often without notice.</b> Government requirements, forms, fees, hours and phone numbers change, and offices apply them differently. This list may be out of date, incomplete or wrong for your trip.',
+ '<b>Confirm before every trip</b> with the authorities themselves: AFAC, INM and customs in Mexico; CBSA in Canada; CBP and the FAA in the US. If they say something different from this list, follow them.',
+ '<b>Unofficial.</b> Not run by, endorsed by or connected with any government agency, or any company or website linked here. Linked sites and documents belong to their owners and can change.',
+ '<b>A planning aid from one pilot’s experience.</b> It is not legal, customs, insurance or veterinary advice, or flight instruction. The pilot in command is responsible for the flight and for meeting every requirement.',
+ '<b>“Checked against … on” means that day only.</b> Items without a date haven’t been checked against an official source for this list.',
+ '<b>Paper and offline copies are snapshots.</b> Open the app with a connection before each trip to get the latest list.',
+ '<b>No warranty of any kind.</b> Use it at your own risk.'];
+const TOGGLES=[['mx','Mexico'],['ca','Canada'],['dom','Flights within Mexico','mx'],['cop','Copilot'],['bmed','BasicMed'],['llc','Aircraft not in my own name'],['exp','Experimental'],['water','Crossing water'],['dog','Dog']];
+const PHASES=[
+ {id:'prep',t:'Weeks before'},
+ {id:'two',t:'Two or more days before',off:['dep',-2]},
+ {id:'eve',t:'Day before departure',off:['dep',-1]},
+ {id:'day',t:'Departure day',off:['dep',0]},
+ {id:'ret',t:'Before you return',off:['ret',-1]},
+ {id:'bind',t:'Binder',two:1,hint:'A 3-ring binder with sheet protectors, and a pouch for passports and cash. Also keep each document in a cloud folder, named like <span class="mono">McClelland-medical</span> or <span class="mono">N211WP-airworthiness</span>.'},
+ {id:'bring',t:'Bring onboard',two:1,hint:'Wayne’s personal list. Hide what you don’t need and add your own.'}];
+const ITEMS=[
+{id:'gps',p:'prep',t:'Panel GPS covers the countries you’ll visit',d:'Navigation, approach and airport data. For Garmin you’ll want the “Americas” subscription.'},
+{id:'adsb1090',p:'prep',t:'ADS-B Out is 1090',when:['mx'],d:'Mexico needs 1090.'},
+{id:'expauth',p:'prep',t:'Special Authorization for experimental aircraft',when:['mx','exp'],d:`Request it from ${L('mailto:experimentalaircraftpermits@gmail.com','experimentalaircraftpermits@gmail.com')}.`},
+{id:'plates',p:'prep',opt:1,t:'Approach and departure plates for your destinations',d:'For example, Jeppesen.'},
+{id:'maps',p:'prep',opt:1,t:'VFR maps for Mexico',when:['mx'],d:`Download user maps (similar to sectionals) from ${L('http://zeroslope.com/maps/','zeroslope.com/maps')}, or subscribe to LatinAm VFR in ForeFlight.`},
+{id:'roam',p:'prep',opt:1,t:'Data roaming for your phone',d:'For example, AT&amp;T International Day Pass. Check your carrier for the current daily price.'},
+{id:'cards',p:'prep',opt:1,t:'Tell your credit card companies you’ll be abroad'},
+
+{id:'dbs',p:'two',t:'Databases current, including international',subs:[['panel','Panel (e.g. G1000)'],['ff','ForeFlight']]},
+{id:'vigente',p:'two',t:'Destination airfield’s license is current (“vigente”)',when:['mx'],go:['robrc.net','https://airports.robrc.net/'],d:'Worth checking if you haven’t landed there recently.'},
+{id:'aoe',p:'two',t:'Airport of Entry: fuel and hours confirmed',when:['mx'],subs:[['fuel','Fuel'],['hrs','Hours']],go:['AOE details','https://docs.google.com/spreadsheets/d/1Z25nsn4FikfLUuPF8mj9Rrt553BsqPG0hHV7b6x9xCs/edit'],d:`Avgas is <i>Gasavión</i>. See also the Baja Bush Pilots subforum for that airport, and the ${L('https://docs.google.com/presentation/d/1A69W_4S9O5hUZxHBk9QuclIeDa0zbJEw1sFJgOFRUNM/edit?slide=id.g3ec26cbb446_0_109#slide=id.g3ec26cbb446_0_109','layout of a typical AOE')}.`},
+{id:'aiu',p:'two',t:'Entry Permit (AIU) application emailed to the Airport of Entry',when:['mx'],go:['Email AFAC',AFAC],subs:[['sent','Emailed'],['conf','Receipt confirmed']],d:`<b>No later than 2 days before you arrive in Mexico.</b> Include your contact and flight details. Confirm receipt with the AOE by phone or WhatsApp. <b>Don’t depart the US until they confirm your AIU application is good.</b> The binder section lists what goes in the PDF. If you have a current AIU, bring the AIU and its payment receipt instead.`},
+{id:'fpmx-out',p:'two',t:'Enhanced AFAC flight plan package, outbound',when:['mx'],go:['How to file',FPDOC],subs:[['sent','Emailed'],['auth','Authorized']],d:`One merged PDF, sent a few days ahead to Mexico City and the airport AFAC offices, covering the leg into Mexico and any onward legs. Mexico City has to authorize it; airports apply this unevenly, so stay in touch with the local AFAC office. ${L(AFAC,'Email AFAC')} fills in the cover email.`,ver:'2026-12-29',src:['AOPA','https://www.aopa.org/news-and-media/all-news/2026/june/04/updated-entry-procedures-in-effect-in-mexico']},
+{id:'dogform',p:'two',t:'Dog: CDC Dog Import Form, for the return',when:['dog'],go:['CDC form','https://www.cdc.gov/importation/dogs/dog-import-form-instructions.html'],d:'One per dog. Your dog’s rabies vaccination must be current, and it must be microchipped.'},
+{id:'dogout',p:'two',t:'Dog: screwworm exam by a US vet',when:['dog','mx'],d:'Less than 5 days before you cross into Mexico.'},
+
+{id:'pax',p:'eve',t:'Note to passengers',d:'For example: pack your passport now; no vaping products or weapons.'},
+{id:'eapis-out',p:'eve',t:'eAPIS outbound',subs:[['us','US'],['mx','Mexico','mx']],d:`<b>At least 60 minutes before you depart the US</b>; about a day ahead is better. ${EAPIS} Wait for CBP’s clearance before you depart.`,ver:'2026-12-29',src:['CBP guide','https://www.faasafety.gov/files/events/GL/GL15/2024/GL15129201/CBP_Private_Air_Guide_3_0_(Jan_2015).pdf']},
+{id:'fpl-out',p:'eve',t:'US flight plan outbound, IFR or DVFR',d:'File from your last US departure airport. ForeFlight takes it up to 27 days ahead; about a day is good.'},
+{id:'ca-call',p:'eve',t:'Call CBSA before crossing into Canada',when:['ca'],go:['888-226-7277','tel:+18882267277'],d:'Telephone Reporting Centre: at least 2 hours and no more than 48 hours before you arrive in Canada.',ver:'2026-12-29',src:['CBSA','https://www.cbsa-asfc.gc.ca/prog/canpass/generalavi-eng.html']},
+{id:'sched',p:'eve',opt:1,t:'Day-of-flight schedule and action list',when:['mx'],go:['Baja example','https://docs.google.com/spreadsheets/d/17gmigDB27SAuPpuTUciicvdqgyZiQeT4kP_6w8UJtRw/edit?usp=sharing']},
+{id:'domfp',p:'eve',opt:1,t:'Pre-filled flight plans for flights within Mexico',when:['mx','dom'],go:['Form','https://drive.google.com/file/d/1xFW1fG0MLqlOZE9TDH_hAFFpl-0Qb_z0/view?usp=sharing'],d:'Bring extra copies.'},
+
+{id:'dvfr-out',p:'day',t:'If DVFR: activate just before departure',d:'Filing alone isn’t enough. If IFR, don’t cancel until you’re across the border.'},
+{id:'distant',p:'day',t:'ForeFlight: Hide Distant Traffic off',d:'For areas of limited radio contact: Maps tab, gear icon at the top. You’ll then see traffic well above you, such as airliners. In an emergency, call them on 121.5 by name, e.g. “Volaris 1234”, to get their attention and have them relay messages.'},
+{id:'ca-arr',p:'day',t:'On arrival in Canada, call CBSA again',when:['ca'],go:['888-226-7277','tel:+18882267277'],d:'Get your arrival report number and write it in the note below.'},
+
+{id:'fpmx-ret',p:'ret',t:'Enhanced AFAC flight plan package, return',when:['mx'],go:['How to file',FPDOC],subs:[['sent','Emailed'],['auth','Authorized']],d:'A few days ahead, not the day before. Documents 1 to 9 are usually the same as outbound; the flight plans change. New cover email, to Mexico City and the airport AFAC offices.',ver:'2026-12-29',src:['AOPA','https://www.aopa.org/news-and-media/all-news/2026/june/04/updated-entry-procedures-in-effect-in-mexico']},
+{id:'eapis-ret',p:'ret',t:'eAPIS return',subs:[['us','US'],['mx','Mexico','mx']],d:`<b>At least 60 minutes before you depart for the US</b>, not before you arrive; about a day ahead is better. ${EAPIS} You need DHS’s approval message before you take off.`,ver:'2026-12-29',src:['19 CFR 122.22','https://www.ecfr.gov/current/title-19/chapter-I/part-122/subpart-C/section-122.22']},
+{id:'fpl-ret',p:'ret',t:'Flight plan to your US Airport of Entry, IFR or DVFR',d:'ForeFlight takes it up to 27 days ahead; about a day is good.'},
+{id:'cbp',p:'ret',t:'CBP at your US Airport of Entry: call, and email if required',go:['Find the port','https://www.cbp.gov/contact/ports'],d:`Some stations want a call more than 1 hour before arrival, and possibly an email as much as 24 hours ahead (${L('https://www.cbp.gov/newsroom/publications/general-aviation-airport-fact-sheets','CBP fact sheets')}). KSDM: ${L('tel:+16194912620','619-491-2620')}. KCXL: ${L('tel:+17608029208','760-802-9208')}. ${L('https://docs.google.com/document/d/1F3VqsyHUxU7ynIe80OrTyjQO7F3lEWU-U0TwrMuqQhY/edit','Sample email requesting landing rights')}.`},
+{id:'ca-us',p:'ret',t:'From Canada: call CBP at your US Airport of Entry',when:['ca'],d:'At least 2 hours, but less than 23 hours, before you arrive.'},
+{id:'dogret',p:'ret',t:'Dog: screwworm certificate for the US',when:['dog','mx'],d:'The inspection must be within 5 days before you return, and the certificate must be signed by a salaried <b>government</b> veterinary official. A private vet’s signature alone isn’t enough.',ver:'2026-12-29',src:['USDA','https://www.aphis.usda.gov/pet-travel/another-country-to-us-import/dogs']},
+{id:'dvfr-ret',p:'ret',t:'If DVFR: activate just before departure',d:'If IFR, don’t cancel until you’re back in the US.'},
+
+{id:'b-aiu',p:'bind',g:'Pilot',t:'Entry Permit (AIU) application, or current AIU and receipt',when:['mx'],go:['Email AFAC',AFAC],d:'Cover email plus one PDF with e-copies of: pilot license, medical, aircraft registration, airworthiness, ELT registration, insurance binder, notarized owner letter (if needed) and LOPA.'},
+{id:'b-lic',p:'bind',g:'Pilot',t:'Pilot license, both sides, 3 copies',subs:PC},
+{id:'b-med',p:'bind',g:'Pilot',t:'Pilot medical, 3 copies',subs:PC},
+{id:'b-bmed',p:'bind',g:'Pilot',t:'BasicMed: e-copy of the BasicMed document for Mexico',when:['mx','bmed'],go:['Document','https://drive.google.com/open?id=1G4BEdollAPX7lPp0CX1WnXAz9mzOsZVV']},
+{id:'b-log',p:'bind',g:'Pilot',rare:1,t:'Pilot logbook summary',subs:PC},
+{id:'b-rop',p:'bind',g:'Pilot',rare:1,t:'Radio Operator Permit',go:['fcc.gov','https://www.fcc.gov']},
+{id:'b-fr',p:'bind',g:'Pilot',rare:1,t:'Logbook entry for latest Flight Review or IPC',subs:PC},
+{id:'b-pass',p:'bind',g:'Pilot',opt:1,t:'Passport hardcopy and backup credit card',d:'In case your passport or wallet is stolen.'},
+{id:'b-llc',p:'bind',g:'Aircraft',t:'Notarized permission letter from the owner',when:['llc'],go:['Example','https://drive.google.com/file/d/16FId7ocHJBjvVL6KMjjHUWIUuVivEZu8/view?usp=sharing']},
+{id:'b-reg',p:'bind',g:'Aircraft',t:'Registration, not expired'},
+{id:'b-aw',p:'bind',g:'Aircraft',t:'Airworthiness certificate'},
+{id:'b-elt',p:'bind',g:'Aircraft',t:'406 ELT registration',go:['NOAA','https://beaconregistration.noaa.gov']},
+{id:'b-ins',p:'bind',g:'Aircraft',t:'Insurance binder with summary of coverage',subs:[['en','English'],['es','Spanish (rarely asked for)','mx']],d:`For Mexico, it <b>must explicitly state Mexico</b> in the coverage area (${L('https://drive.google.com/file/d/1rceIaYQKwe2j_hEaA0XL15MDZ8GBZPZE/view?usp=sharing','reference document')}). Optional: a Mexican-issued policy, e.g. through ${L('https://bajabushpilots.com','Baja Bush Pilots')}.`},
+{id:'b-pol',p:'bind',g:'Aircraft',rare:1,t:'Complete insurance policy',d:'An e-copy stored offline is fine.'},
+{id:'b-lopa',p:'bind',g:'Aircraft',t:'LOPA (passenger seating layout)',when:['mx'],go:['4-seat example','https://docs.google.com/spreadsheets/d/1bb4zYvKnfnl2DUjwpDOzuqqwHh9jUdTpXCBwioPc8W8/edit']},
+{id:'b-cbp',p:'bind',g:'Aircraft',t:'CBP decal and receipt',go:['DTOPS','https://dtops.cbp.dhs.gov'],d:'Renew every year.'},
+{id:'b-lim',p:'bind',g:'Aircraft',rare:1,t:'Operating limitations',d:'For example, chapter 2 of the AFM/POH.'},
+{id:'b-wb',p:'bind',g:'Aircraft',rare:1,t:'Weight and balance for the actual loading',d:'For example, from ForeFlight.'},
+{id:'b-rsl',p:'bind',g:'Aircraft',rare:1,t:'Radio Station License',go:['fcc.gov','https://www.fcc.gov']},
+{id:'b-mx',p:'bind',g:'Aircraft',rare:1,t:'Maintenance records',subs:[['ann','Latest annual entries'],['full','Full logbook']],d:'An e-copy of the full logbook stored offline is fine.'},
+{id:'b-afm',p:'bind',g:'Aircraft',rare:1,t:'Aircraft Flight Manual, including the MEL',d:'An e-copy stored offline is fine.'},
+{id:'b-noise',p:'bind',g:'Aircraft',rare:1,t:'Noise certificate',d:'An e-copy stored offline is fine.'},
+{id:'f-out',p:'bind',g:'Hardcopies of filings',t:'US eAPIS outbound confirmation email'},
+{id:'f-ret',p:'bind',g:'Hardcopies of filings',t:'US eAPIS return confirmation email'},
+{id:'f-mx',p:'bind',g:'Hardcopies of filings',t:'Mexican APIS emails, via FlashPass',when:['mx'],subs:[['out','Outbound'],['ret','Return']]},
+{id:'f-fp',p:'bind',g:'Hardcopies of filings',t:'Partly pre-filled paper flight plans, 2 per stop',when:['mx','dom'],go:['Form','https://flashpass.net/docs/Flight_Plan.pdf']},
+
+{id:'o-pp',p:'bring',t:'Passports for all travelers'},{id:'o-key',p:'bring',t:'Aircraft keys and badge'},{id:'o-bind',p:'bring',t:'The binder itself'},
+{id:'o-mxn',p:'bring',t:'Mexican pesos',when:['mx'],go:['Order','https://order.ceifx.com/']},{id:'o-wal',p:'bring',t:'Wallet'},{id:'o-cush',p:'bring',t:'Seat cushions'},{id:'o-hs',p:'bring',t:'Third headset'},
+{id:'o-life',p:'bring',t:'Life jackets',when:['water']},{id:'o-tie',p:'bring',t:'Tie-down ropes and chocks'},{id:'o-claw',p:'bring',t:'The Claw tie-downs, if parking on dirt'},{id:'o-prop',p:'bring',t:'Prop lock, if the field isn’t secured'},{id:'o-bag',p:'bring',t:'Flight bag'},{id:'o-lun',p:'bring',t:'Lunch'},{id:'o-cook',p:'bring',t:'Cookies'}];
+(()=>{'use strict';
+const VERSION='v0.1',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
+// ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
+// trip = when the current trip started (older check marks don't count) · first = first use (oldest wins)
+// s.<setup> · c.<item>.<sub> = rev checked, 0 = unchecked · h.<item> = hidden · n.<item> = note · u.<id> = own item {t,p} or null
+function merge(a,b){const o={...a};for(const k in b){const x=o[k],y=b[k];if(!y||typeof y.t!=='number')continue;if(!x||(k==='first'?y.v<x.v:y.t>x.t))o[k]=y}return o}
+
+let doc=lsGet('cfo.doc',{}),view=lsGet('cfo.view','mine'),fold=lsGet('cfo.fold',{}),open=new Set();
+const val=(k,d)=>doc[k]?doc[k].v:d;
+function set(k,v){const now=Date.now();if(!doc.first)doc.first={v:now,t:now};doc[k]={v,t:Math.max(now,(doc[k]?.t||0)+1)};lsSet('cfo.doc',doc);sync.soon()}
+const on=k=>!!val('s.'+k,k==='mx')&&(k!=='dom'||!!val('s.mx',true));
+const applies=w=>(w||[]).every(on),trip0=()=>val('trip',0);
+const chk=k=>{const e=doc['c.'+k];return e&&e.t>=trip0()?+e.v||0:0};
+const rev=i=>i.rev||1;const subs=i=>(i.subs||[['x','']]).filter(s=>!s[2]||on(s[2]));
+const own=()=>Object.keys(doc).filter(k=>k.startsWith('u.')&&doc[k].v).map(k=>({id:k,own:1,p:doc[k].v.p,t:doc[k].v.t,k:doc[k].t})).sort((a,b)=>a.id<b.id?-1:1);
+const hidden=i=>!!val('h.'+i.id,0);
+const st=i=>{const v=subs(i).map(s=>chk(i.id+'.'+s[0])),done=v.every(x=>x>=rev(i)),stale=v.some(x=>x&&x<rev(i));return{done,stale,some:v.some(x=>x>=rev(i))}};
+const all=()=>[...ITEMS,...own()];
+// ---- dates: typed dd-mmm-yyyy (looser forms accepted), stored yyyy-mm-dd
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dmy=s=>{const[y,m,d]=s.split('-');return d+'-'+MON[m-1]+'-'+y},iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)},today=()=>iso(new Date());
+function parseDay(s){
+  s=String(s||'').toLowerCase().trim();if(!s)return'';let y,mo,d,m;
+  if(m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/.exec(s)){y=+m[1];mo=m[2]-1;d=+m[3]}
+  else{
+    s=s.replace(/^(sun|mon|tue|wed|thu|fri|sat)[a-z]*[\s,.]*/,'').replace(/(\d)(st|nd|rd|th)\b/g,'$1');
+    if(m=/^(\d{1,2})[^a-z0-9]*([a-z]{3,})[^a-z0-9]*(\d{4}|\d{2})?$/.exec(s))m=[0,m[1],m[2],m[3]];
+    else if(m=/^([a-z]{3,})[^a-z0-9]*(\d{1,2})(?:[^a-z0-9]+(\d{4}|\d{2}))?$/.exec(s))m=[0,m[2],m[1],m[3]];else return null;
+    mo=['january','february','march','april','may','june','july','august','september','october','november','december'].findIndex(x=>x.startsWith(m[2])||(m[2]==='sept'&&x==='september'));if(mo<0)return null;
+    d=+m[1];const n=new Date();n.setHours(0,0,0,0);y=m[3]?+m[3]+(m[3].length===2?2000:0):n.getFullYear()+(new Date(n.getFullYear(),mo,d)<n?1:0)}
+  const t=new Date(y,mo,d,12);return t.getMonth()===mo&&t.getDate()===d?iso(t):null;
+}
+const due=p=>{const d=p.off&&val('s.'+p.off[0],'');return d?add(d,p.off[1]):''};
+// ---- drawing
+const chev='<span class="chev" aria-hidden="true">▼</span>';
+function row(i,p){
+  const s=st(i),na=!applies(i.when),hid=hidden(i),op=open.has(i.id),ss=subs(i),note=val('n.'+i.id,''),fresh=i.added&&Date.parse(i.added)>Math.max(trip0(),val('first',Date.now()));
+  const tags=[i.opt&&'<span class="tag">optional</span>',i.rare&&'<span class="tag" title="Should have it, but it’s rarely if ever asked for">rarely asked for</span>',i.own&&'<span class="tag">yours</span>',fresh&&'<span class="tag hot">New</span>',na&&`<span class="tag">only if: ${E((i.when||[]).filter(w=>!on(w)).map(w=>TOGGLES.find(x=>x[0]===w)[1]).join(', '))}</span>`,hid&&'<span class="tag">hidden</span>'].filter(Boolean).join('');
+  const go=i.go?`<a class="go1" href="${E(i.go[1])}"${/^tel:/.test(i.go[1])?'':' target="_blank" rel="noopener"'}>${E(i.go[0])}</a>`:'';
+  return `<li class="it${s.done?' done':''}${s.stale?' stale':''}${na||hid?' dim':''}" id="i-${E(i.id)}">
+<div class="ln"><label class="ck"><input type="checkbox" data-c="${E(i.id)}"${s.done?' checked':''}${!s.done&&s.some?' data-half="1"':''}><span>${E(i.t)}${tags}</span></label>${go}<button type="button" class="more" data-o="${E(i.id)}" aria-expanded="${op}" aria-label="${op?'Close':'Open'} details: ${E(i.t)}">${chev}</button></div>
+${i.subs&&ss.length>1?`<div class="subs">${ss.map(x=>`<label class="sb"><input type="checkbox" data-c="${E(i.id)}" data-s="${x[0]}"${chk(i.id+'.'+x[0])>=rev(i)?' checked':''}><span>${E(x[1])}</span></label>`).join('')}</div>`:''}
+${s.stale?`<p class="chg">Changed ${dmy(i.revDate)}: ${E(i.revNote||'')} Please recheck.</p>`:''}
+${!op&&note?`<p class="nt">${E(note)}</p>`:''}
+${op?`<div class="det">${i.d?`<p>${i.d}</p>`:''}${i.ver?`<p class="fine">Checked against ${L(E(i.src[1]),E(i.src[0]))} on ${dmy(i.ver)}.</p>`:''}
+<label class="nl">Your note<textarea data-n="${E(i.id)}" rows="2" maxlength="500">${E(note)}</textarea></label>
+<button type="button" class="btn sm" ${i.own?`data-del="${E(i.id)}">Delete this item`:`data-h="${E(i.id)}">${hid?'Put back on my list':'Hide from my list'}`}</button></div>`:''}</li>`;
+}
+const mine=i=>applies(i.when)&&!hidden(i);
+function draw(){
+  const L0=all(),m=L0.filter(mine),dn=m.filter(i=>st(i).done).length,re=m.filter(i=>st(i).stale).length;
+  $('cnt').innerHTML=`<b>${dn} of ${m.length}</b> done${re?` · <b class="am">${re} to recheck</b>`:''}`;$('barf').style.width=(m.length?100*dn/m.length:0)+'%';
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
+  $('tg').innerHTML=TOGGLES.filter(t=>!t[2]||on(t[2])).map(t=>`<button type="button" class="pill" data-t="${t[0]}" aria-pressed="${on(t[0])}">${t[1]}</button>`).join('');
+  const D=['dep','ret'].map(k=>val('s.'+k,'')),setup=[D.filter(Boolean).map(dmy).join(' to ')||'no dates yet',TOGGLES.filter(t=>on(t[0])).map(t=>t[1]).join(', ')].filter(Boolean).join(' · ');
+  $('tripsub').textContent=setup;
+  ['dep','ret'].forEach((k,n)=>{if(document.activeElement!==$(k))$(k).value=D[n]?dmy(D[n]):''});
+  $('dwarn').textContent=D[0]&&D[1]&&D[1]<D[0]?'Your return is before your departure.':'';
+  $('phases').innerHTML=PHASES.map((p,n)=>{
+    const its=L0.filter(i=>i.p===p.id),a=its.filter(mine),d=a.filter(i=>st(i).done).length,shown=view==='all'?its:view==='todo'?a.filter(i=>!st(i).done||open.has(i.id)):a;
+    const dd=due(p),late=dd&&d<a.length&&dd<today(),f=!!fold[p.id];let g='';
+    return `<section class="step${f?' fold':''}" id="p-${p.id}"><button type="button" class="step-head" data-f="${p.id}" aria-expanded="${!f}"><span class="step-num">${n+2}</span>${chev}<h2>${p.t}</h2><span class="step-sub">${dd?`<span class="${late?'am':''}">${p.id==='two'?'by ':''}${dmy(dd)}</span> · `:''}${d===a.length&&a.length?'✓ all done':`${d} of ${a.length}`}</span></button>
+<div class="bd">${p.hint?`<p class="hint">${p.hint}</p>`:''}<ul class="items${p.two?' two':''}">${shown.map(i=>{const h=i.g&&i.g!==g?`<li class="grp"><h3>${g=i.g}</h3></li>`:'';return h+row(i,p)}).join('')||`<li class="nil">${view==='todo'?'Nothing left to do here.':'Nothing here.'}</li>`}</ul>
+<form class="addf" data-p="${p.id}"><input type="text" maxlength="120" placeholder="Add your own item" aria-label="Add your own item to ${p.t}"><button class="btn sm">Add</button></form></div></section>`}).join('');
+  document.querySelectorAll('[data-half]').forEach(x=>x.indeterminate=true);
+}
+function redraw(sel){draw();if(sel)document.querySelector(sel)?.focus({preventScroll:true})}
+let tm;const say=(t,undo)=>{$('toast').innerHTML=E(t)+(undo?' <button type="button" id="undo">Undo</button>':'');$('toast').hidden=false;if(undo)$('undo').onclick=()=>{undo();$('toast').hidden=true};clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,undo?8000:3000)};
+document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
+  if(d.c){const i=all().find(z=>z.id===d.c);(d.s?[[d.s]]:subs(i)).forEach(s=>set('c.'+i.id+'.'+s[0],x.checked?rev(i):0));redraw(`[data-c="${CSS.escape(d.c)}"]${d.s?`[data-s="${d.s}"]`:':not([data-s])'}`)}
+  if(d.n)set('n.'+d.n,x.value.trim());
+  if(d.cal){if(x.value){set('s.'+d.cal,x.value);draw()}}
+  if(x.id==='dep'||x.id==='ret'){const v=parseDay(x.value);$('h-'+x.id).textContent=v===null?'Type a date like 09-Jan-2027':'';if(v!==null){set('s.'+x.id,v);x.value=v?dmy(v):'';draw()}}
+});
+document.querySelectorAll('.cal input').forEach(d=>{d.addEventListener('pointerdown',()=>{d.value=val('s.'+d.dataset.cal,'')});d.addEventListener('click',()=>{try{d.showPicker()}catch{}})});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.o){open.has(d.o)?open.delete(d.o):open.add(d.o);redraw(`[data-o="${CSS.escape(d.o)}"]`)}
+  if(d.f){fold[d.f]=!fold[d.f];lsSet('cfo.fold',fold);if(d.f==='trip'||d.f==='acct')foldFixed();else redraw(`[data-f="${d.f}"]`)}
+  if(d.t){set('s.'+d.t,on(d.t)?0:1);redraw(`[data-t="${d.t}"]`)}
+  if(d.view){view=d.view;lsSet('cfo.view',view);redraw(`[data-view="${view}"]`)}
+  if(d.h){const h=hidden({id:d.h})?0:1;set('h.'+d.h,h);open.delete(d.h);draw();say(h?'Hidden. “Everything” shows it again.':'Back on your list.',()=>{set('h.'+d.h,h?0:1);draw()})}
+  if(d.del){const old=doc[d.del].v;set(d.del,null);open.delete(d.del);draw();say('Deleted.',()=>{set(d.del,old);draw()})}
+});
+document.addEventListener('submit',e=>{const f=e.target;if(!f.classList.contains('addf'))return;e.preventDefault();const x=f.firstElementChild,t=x.value.trim();if(!t)return;
+  set('u.'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{t,p:f.dataset.p});redraw(`.addf[data-p="${f.dataset.p}"] input`)});
+$('newtrip').onclick=()=>{const keep=structuredClone(doc);set('trip',Date.now());set('s.dep','');set('s.ret','');open.clear();draw();
+  say('New trip started. Your setup, notes and own items are kept.',()=>{const n=Date.now()+1;['trip','s.dep','s.ret'].forEach(k=>doc[k]={v:keep[k]?keep[k].v:k==='trip'?0:'',t:n});lsSet('cfo.doc',doc);sync.soon();draw()})};
+// ---- PDF of the checklist as it stands, for the paper binder. Letter, wide left margin for the punch holes.
+const txt=h=>{const d=document.createElement('div');d.innerHTML=h||'';return d.textContent},safe=s=>String(s).replace(/[^\x20-\x7e\xa0-\xff–—‘’“”•…€]/g,'?');
+const pdfName=()=>'Checklist_Outside_USA'+(val('s.dep','')?'_'+dmy(val('s.dep')):'')+'.pdf';
+function buildPdf(){
+  const J=new window.jspdf.jsPDF({unit:'pt',format:'letter'}),X0=68,X1=580,TOP=44,BOT=752;let y=TOP,x=X0,w=X1-X0;
+  J.setProperties({title:'Checklist for Flying Outside the USA',author:'GeezerGeek Pilot'});
+  const F=(s,b,c=0)=>{J.setFont('helvetica',b||'normal');J.setFontSize(s);J.setTextColor(c)};
+  const lines=(s,sz,b,ww)=>{F(sz,b);return J.splitTextToSize(safe(s),ww)};
+  const tick=(px,py,s,on)=>{J.setDrawColor(60);J.setLineWidth(.8);J.rect(px,py,s,s);if(on){J.setLineWidth(1.5);J.line(px+s*.2,py+s*.55,px+s*.42,py+s*.8);J.line(px+s*.42,py+s*.8,px+s*.85,py+s*.2)}};
+  F(15,'bold');J.text('Checklist for Flying Outside the USA',X0,y+8);y+=23;
+  const D=['dep','ret'].map(k=>val('s.'+k,'')),its=all().filter(mine);
+  F(9.5,'',60);J.text(safe((D[0]?'Depart '+dmy(D[0]):'Depart ____________')+'     '+(D[1]?'Return '+dmy(D[1]):'Return ____________')+'     '+TOGGLES.filter(t=>on(t[0])).map(t=>t[1]).join(', ')),X0,y);y+=8;
+  // a row is measured first, so it never splits across pages
+  const cell=(i,ww)=>{const s=st(i),ss=subs(i),T=lines(i.t+(i.opt?' (optional)':i.rare?' (rarely asked for)':''),10.5,'normal',ww-17),dt=[txt(i.d)].filter(Boolean).join(' '),dl=dt?lines(dt,8.5,'normal',ww-17):[],nt=val('n.'+i.id,''),nl=nt?lines('Note: '+nt,9,'italic',ww-17):[],cg=s.stale?lines('Changed '+dmy(i.revDate)+': '+(i.revNote||'')+' Please recheck.',9,'bold',ww-17):[],sub=i.subs&&ss.length>1;
+    return{h:T.length*12.5+(sub?14:0)+cg.length*11+dl.length*10.2+nl.length*11+5,draw(px,py){tick(px,py+1.5,9,s.done);let q=py+10;F(10.5);T.forEach(l=>{J.text(l,px+17,q);q+=12.5});
+      if(sub){let sx=px+17;F(9);ss.forEach(z=>{tick(sx,q-7,7,chk(i.id+'.'+z[0])>=rev(i));J.text(safe(z[1]),sx+11,q);sx+=J.getTextWidth(safe(z[1]))+26});q+=14}
+      F(9,'bold');cg.forEach(l=>{J.text(l,px+17,q);q+=11});F(8.5,'',80);dl.forEach(l=>{J.text(l,px+17,q);q+=10.2});F(9,'italic');nl.forEach(l=>{J.text(l,px+17,q);q+=11})}}};
+  const room=h=>{if(y+h>BOT){J.addPage();y=TOP;return true}};
+  PHASES.forEach(p=>{const a=its.filter(i=>i.p===p.id);if(!a.length)return;const dd=due(p),n=p.two?2:1,gap=18,ww=(w-gap*(n-1))/n;
+    const groups=[];a.forEach(i=>{const g=i.g||(i.own&&groups.length?'Your own items':'');let G=groups.find(z=>z.g===g);if(!G)groups.push(G={g,l:[]});G.l.push(cell(i,ww))});
+    if(!p.two){const flat=groups.flatMap(g=>g.l);groups.length=0;groups.push({g:'',l:flat})}
+    const head=G=>G.g?15:0,rows=l=>{const r=[];for(let k=0;k<l.length;k+=n)r.push(l.slice(k,k+n));return r};
+    y+=10;room(24+head(groups[0])+Math.max(...rows(groups[0].l)[0].map(c=>c.h)));
+    J.setFillColor(232);J.rect(X0,y,w,16,'F');F(11,'bold');J.text(safe(p.t),X0+5,y+11.5);if(dd){F(9.5);J.text((p.id==='two'?'by ':'')+dmy(dd),X1-5,y+11.5,{align:'right'})}y+=22;
+    groups.forEach(G=>{const R=rows(G.l);if(G.g){room(15+Math.max(...R[0].map(c=>c.h)));F(10,'bold');J.text(G.g,X0,y+9);y+=15}
+      R.forEach(r=>{const h=Math.max(...r.map(c=>c.h));room(h);r.forEach((c,k)=>c.draw(X0+k*(ww+gap),y));y+=h})})});
+  // disclaimers, kept together on one page
+  const dc=DISC.map(d=>lines(txt(d),8.5,'normal',w-10)),dh=dc.reduce((s,l)=>s+l.length*10.4+3,0)+22;y+=12;room(dh);
+  J.setDrawColor(120);J.setLineWidth(.6);J.line(X0,y,X1,y);F(10,'bold');J.text('Before you rely on this',X0,y+13);y+=26;F(8.5,'',40);
+  dc.forEach(l=>{J.text('•',X0,y);l.forEach(s=>{J.text(s,X0+10,y);y+=10.4});y+=3});
+  const N=J.getNumberOfPages(),now=new Date();for(let k=1;k<=N;k++){J.setPage(k);F(8,'',90);J.text(`List updated ${dmy(UPDATED)}. Printed ${dmy(today())} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}. Rules change often: confirm with the authorities before every trip.`,X0,772);J.text(`Page ${k} of ${N}`,X1,772,{align:'right'})}
+  return J;
+}
+const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+$('pdf').onclick=()=>{
+  if(!window.jspdf)return say('The PDF maker hasn’t loaded. Reload the page with a connection, then try again.');
+  try{const J=buildPdf(),name=pdfName();
+    if(iOS&&navigator.canShare){const f=new File([J.output('blob')],name,{type:'application/pdf'});
+      if(navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')say('The share sheet didn’t open. Tap the PDF button again.')});return}}
+    J.save(name);say('Saved '+name+'.')}catch(e){say('Couldn’t make the PDF: '+e.message)}};
+
+function foldFixed(){['trip','acct'].forEach(k=>{const s=$('p-'+k);s.classList.toggle('fold',!!fold[k]);s.querySelector('[data-f]').setAttribute('aria-expanded',!fold[k])})}
+$('disc').innerHTML=DISC.map(x=>`<li>${x}</li>`).join('');$('upd').textContent=dmy(UPDATED);$('ver').textContent=VERSION+' preview';
+
+// ---- email sign-in and sync: App Conventions §8d, from Day's Flight Schedule V7.2 (request kept in localStorage,
+// wait resumes after a reload, failed checks retried, another tab's session adopted)
+const sync=(()=>{
+  const K='cfo.sync',PK='cfo.signin.pending',FN='.netlify/functions/sync';
+  let cfg=lsGet(K,{}),busy=false,again=false,timer,wt=null,err='',checking=false;
+  const save=()=>lsSet(K,cfg),pd=()=>{const p=lsGet(PK,null);return p&&p.rid?p:null},msg=t=>{$('smsg').textContent=t||''};
+  async function call(op,body){
+    const c=new AbortController(),to=setTimeout(()=>c.abort(),15000);
+    try{const r=await fetch(FN+'?op='+op,{method:'POST',signal:c.signal,cache:'no-store',headers:{'Content-Type':'application/json',...(cfg.session?{'X-Session':cfg.session}:{})},body:JSON.stringify(body||{})});
+      let j={};try{j=await r.json()}catch{}
+      if(!r.ok){const e=new Error(j.error||'HTTP '+r.status);e.status=r.status;throw e}return j}finally{clearTimeout(to)}}
+  const stop=()=>{clearInterval(wt);wt=null;document.removeEventListener('visibilitychange',check)};
+  const start=()=>{stop();wt=setInterval(check,3000);document.addEventListener('visibilitychange',check)};
+  function adopt(){if(cfg.session)return false;const c=lsGet(K,{});if(!c.session)return false;cfg=c;stop();lsSet(PK,null);err='';doc=merge(doc,lsGet('cfo.doc',{}));msg('Signed in as '+cfg.email+'.');show();run();return true}
+  window.addEventListener('storage',e=>{if(e.key===K)adopt();if(e.key==='cfo.doc'){doc=merge(doc,lsGet('cfo.doc',{}));calm()}});
+  // don't redraw under someone who is typing
+  function calm(){const a=document.activeElement;if(a&&/^(TEXTAREA|INPUT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.closest('#phases,#p-trip'))a.addEventListener('blur',()=>setTimeout(draw,50),{once:true});else draw()}
+  async function run(){
+    if(!cfg.session)return true;if(busy){again=true;return true}
+    busy=true;err='';show();let ok=true;
+    try{const j=await call('sync',{doc}),before=JSON.stringify(doc);doc=merge(doc,j.doc);lsSet('cfo.doc',doc);cfg.last=Date.now();cfg.dirty=0;if(j.email)cfg.email=j.email;if(JSON.stringify(doc)!==before)calm()}
+    catch(e){ok=false;cfg.dirty=1;if(e.status===401){cfg.session='';msg('You were signed out on this device. Sign in again to keep syncing; your checklist is safe here.')}else err=e.status?'server said '+e.status:navigator.onLine===false?'offline':'no connection'}
+    save();busy=false;show();if(again){again=false;run()}return ok}
+  function soon(){if(!cfg.session)return;cfg.dirty=1;save();clearTimeout(timer);timer=setTimeout(run,700)}
+  const when=t=>{const d=new Date(t),h=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return iso(d)===today()?h:dmy(iso(d))+' '+h};
+  function show(){const inn=!!cfg.session,s=inn?(busy?'Syncing…':err?`Not synced (${err}); saved here`:cfg.last?'Synced '+when(cfg.last):'Signed in'):'Saved on this device only';
+    $('dot').className=$('dot2').className='dot'+(inn?err?' err':' on':'');$('sst').textContent=s;$('stop').textContent=inn?s:s+' · Sign in';
+    $('who').textContent=inn?cfg.email:'';$('sin').hidden=inn;$('sout').hidden=!inn;if(inn)$('otpr').hidden=true}
+  async function signedIn(j){stop();lsSet(PK,null);cfg.session=j.session;cfg.email=j.email;cfg.dirty=1;err='';save();show();const ok=await run();msg('Signed in as '+cfg.email+(ok?'. Your checklist now follows you to every device you sign in on.':', but the server couldn’t be reached yet. It will retry.'))}
+  async function send(){const email=$('em').value.trim();if(!email){msg('Enter your email address.');return $('em').focus()}
+    $('send').disabled=true;try{const j=await call('signin',{email});$('otpr').hidden=false;$('otp').focus();msg('Sent to '+email+'. Tap the link in the email, or type the code here. This page signs itself in either way.');lsSet(PK,{rid:j.rid,email,exp:Date.now()+(j.minutes||30)*6e4});start()}catch(e){msg(e.status?e.message:'Couldn’t reach the server. Check your connection and try again.')}$('send').disabled=false}
+  async function check(){if(adopt())return;const p=pd();if(!p||cfg.session){stop();return}
+    if(document.visibilityState!=='visible'||checking)return;
+    if(Date.now()>p.exp){stop();lsSet(PK,null);return msg('That sign-in email has expired. Send a new one.')}
+    checking=true;try{const j=await call('waiting',{rid:p.rid});if(j.session)await signedIn(j)}catch(e){if(e.status===410||e.status===400){stop();lsSet(PK,null);msg(e.message)}}finally{checking=false}}
+  async function verify(){try{await signedIn(await call('verify',{email:$('em').value.trim(),otp:$('otp').value}))}catch(e){msg(e.message)}}
+  $('f-em').onsubmit=e=>{e.preventDefault();send()};$('f-otp').onsubmit=e=>{e.preventDefault();verify()};
+  $('snow').onclick=run;
+  $('sgo').onclick=async()=>{try{await call('signout')}catch{}cfg={email:cfg.email};save();err='';$('em').value=cfg.email||'';show();msg('Signed out on this device. Your checklist stays here.')};
+  $('stop').onclick=()=>{fold.acct=false;lsSet('cfo.fold',fold);foldFixed();$('p-acct').scrollIntoView({behavior:'smooth',block:'start'});if(!cfg.session)$('em').focus({preventScroll:true})};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cfg.session&&(cfg.dirty||Date.now()-(cfg.last||0)>15000))run()});
+  setInterval(()=>{if(document.visibilityState==='visible'&&cfg.session&&Date.now()-(cfg.last||0)>55000)run()},60000);
+  window.addEventListener('online',()=>{if(cfg.dirty)run()});
+  window.addEventListener('hashchange',()=>{if(/^#s=/.test(location.hash))location.reload()});
+  async function boot(){
+    show();if(cfg.email)$('em').value=cfg.email;
+    const m=/^#s=([a-z0-9]{16})\.([a-z0-9]{24})$/.exec(location.hash);
+    if(m){try{history.replaceState(null,'',location.pathname+location.search)}catch{}fold.acct=false;foldFixed();
+      try{await signedIn(await call('verify',{id:m[1],lt:m[2]}));msg('Signed in here too. If you asked from another browser or device, it signs itself in; you can close this one.')}catch(e){msg(e.message)}$('p-acct').scrollIntoView({block:'start'});return}
+    const p=pd();if(p){if(cfg.session||Date.now()>p.exp)lsSet(PK,null);else{$('em').value=p.email;$('otpr').hidden=false;msg('Waiting for you to tap the link in the email sent to '+p.email+' (or type the code here). This page signs itself in.');start();check()}}
+    if(cfg.session)run()}
+  return{soon,boot}})();
+foldFixed();draw();sync.boot();
+if('serviceWorker'in navigator&&/\.netlify\.app$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+fetch('https://tally.yuki.sh/counters/wamware/checklist-outside-usa',{method:'POST'}).catch(()=>{});
+})();
+</script>
+<!-- GGP-FOOTER-JS START v1.24 · 28-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
+<script>
+(() => {
+  if (window.__ggpFooter) return;
+  window.__ggpFooter = true;
+  // v1.21 (Wayne, 13-Dec-2026): one sender for the Control Panel's /api/hit (App Conventions §6b). ev '' = this page was
+  // opened (sent with the Tally hits below); 'share-sheet' / 'share-copy' / 'share-email' / 'share-cancel' = how a tap on a
+  // Share pill (any .ggp-share button) ended. Sends the app's site name, a random id this browser keeps for this app (only
+  // a hash of it is stored), whether that id was just made, phone/tablet/desktop, Home Screen or browser, the referring
+  // site's host name and the language. Country, state and city come from Netlify's geolocation of the request; no address
+  // is stored. Sends nothing wherever window.ggpCount says not to count (previews, local copies, automation, ?ggp-me=1).
+  // On a Control Panel preview, ?ggp-count-test=1 sends to that preview's own /api/hit, which writes to a test store.
+  const ggpSend = (evName) => {
+    const gc = window.ggpCount || { ok: true };
+    const test = !gc.ok && gc.why === 'preview' && /[?&]ggp-count-test=1/.test(location.search);
+    if (!gc.ok && !test) return;
+    try {
+      let vid = '', fresh = 0;
+      try {
+        const VK = window.ggpSite ? 'ggp-vid.' + window.ggpSite : 'ggp-vid';   // an app under the Control Panel's address keeps its own id
+        vid = localStorage.getItem(VK) || '';
+        if (!/^[0-9a-f]{16}$/.test(vid)) {
+          vid = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
+          localStorage.setItem(VK, vid);
+          fresh = !evName && localStorage.getItem(VK) === vid ? 1 : 0;
+        }
+      } catch (e) { vid = ''; }
+      const ua = navigator.userAgent || '';
+      const dev = (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || (/Android/.test(ua) && !/Mobile/.test(ua))) ? 'tablet'
+        : /iPhone|iPod|Android|Mobile/.test(ua) ? 'phone' : 'desktop';
+      const hs = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 1 : 0;
+      let ref = '';
+      try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+      const body = JSON.stringify({ app: window.ggpSite || location.hostname.split('.')[0].replace(/^[a-z0-9-]+--/, ''), ev: evName, vid, fresh, dev, hs, ref,
+        es: window.ggpLang && window.ggpLang.es ? 1 : 0 });
+      const url = (test ? location.origin + '/' : 'https://geezer-geek-pilot-control-panel.netlify.app/') + 'api/hit';
+      // text/plain body, so no CORS preflight; sendBeacon also survives the page closing or the mail app taking over
+      if (!(navigator.sendBeacon && navigator.sendBeacon(url, body)))
+        fetch(url, { method: 'POST', body, keepalive: true, mode: 'no-cors' }).catch(() => {});
+    } catch (e) { /* never block the app */ }
+  };
+  // Every app's footer share button shares the Control Panel, not the app itself.
+  // v1.15: shared from a Spanish page, the link carries ?lang=es (Spanish preview card, Control Panel opens in Spanish)
+  const SHARE_URL   = 'https://geezer-geek-pilot-control-panel.netlify.app/' + (window.ggpLang && window.ggpLang.es ? '?lang=es' : '');
+  const SHARE_TITLE = window.ggpLang && window.ggpLang.es ? 'Apps de GeezerGeek Pilot' : 'GeezerGeek Pilot Apps';
+  const L = (en, es) => (window.ggpLang ? window.ggpLang.L(en, es) : en);
+  const SHARE_TEXT  = L('Planning, weather, ATC-practice and safety tools for GA pilots, from GeezerGeek Pilot.', 'Herramientas de planeación, meteorología, práctica de ATC y seguridad para pilotos de aviación general, de GeezerGeek Pilot.');
+  if (window.ggpLang) window.ggpLang.apply(document.querySelector('.ggp-footer') || document);
+  const flash = (btn) => {
+    if (btn.dataset.ggpBusy) return;
+    btn.dataset.ggpBusy = '1';
+    const label = btn.querySelector('span') || btn;
+    const original = label.textContent;
+    label.textContent = label === btn ? L('Link copied!', '¡Enlace copiado!') : L('Link copied to clipboard!', '¡Enlace copiado al portapapeles!');
+    setTimeout(() => { label.textContent = original; delete btn.dataset.ggpBusy; }, 2200);
+  };
+  // One listener on the document, so it also covers footers an app draws later and any other
+  // button given the ggp-share class.
+  document.addEventListener('click', async (ev) => {
+    const btn = ev.target instanceof Element ? ev.target.closest('.ggp-share') : null;
+    if (!btn) return;
+    ev.preventDefault();
+    if (navigator.share) {
+      // v1.19: share sheet gets only title + link, so the message is just the preview card (Wayne, 10-Dec-2026); SHARE_TEXT stays for the email fallback
+      try { await navigator.share({ title: SHARE_TITLE, url: SHARE_URL }); ggpSend('share-sheet'); return; }
+      catch (err) { if (err && err.name === 'AbortError') { ggpSend('share-cancel'); return; } /* else fall through */ }
+    }
+    try {
+      await navigator.clipboard.writeText(SHARE_URL);
+      flash(btn);
+      ggpSend('share-copy');
+    } catch (err) {
+      ggpSend('share-email');
+      window.location.href = 'mailto:?subject=' + encodeURIComponent(SHARE_TITLE)
+        + '&body=' + encodeURIComponent(SHARE_TEXT + ' ' + SHARE_URL);
+    }
+  });
+  // v1.6 feedback: any element with class ggp-feedback opens an email to Wayne naming its data-app.
+  // If no email app takes over within ~1.5 s (page still focused), show the address with a Copy button.
+  // v1.18: one function for the footer pill (subject only, empty body, v1.8) and the floating button (adds a context line).
+  const ADDR = ['waynemcc', 'wamware.com'].join('@');
+  const sendFeedback = (app, body, showNote) => {
+    let left = false;
+    const onLeave = () => { left = true; };
+    window.addEventListener('blur', onLeave, { once: true });
+    document.addEventListener('visibilitychange', onLeave, { once: true });
+    window.location.href = 'mailto:' + ADDR + '?subject=' + encodeURIComponent('GeezerGeek feedback: ' + app)
+      + (body ? '&body=' + encodeURIComponent(body) : '');
+    setTimeout(() => {
+      window.removeEventListener('blur', onLeave);
+      document.removeEventListener('visibilitychange', onLeave);
+      if (left || !document.hasFocus()) return;           // an email app opened
+      const note = document.createElement('div');
+      note.setAttribute('role', 'status');
+      note.innerHTML = L('No email app opened? Write to ', '¿No se abrió tu app de correo? Escribe a ') + '<b></b><button type="button">' + L('Copy address', 'Copiar dirección') + '</button>';
+      note.querySelector('b').textContent = ADDR;
+      note.querySelector('button').addEventListener('click', async (e) => {
+        try { await navigator.clipboard.writeText(ADDR); e.target.textContent = L('Copied', 'Copiada'); }
+        catch (err) { e.target.textContent = L('Select it above', 'Selecciónala arriba'); }
+      });
+      showNote(note);
+    }, 1500);
+  };
+  document.addEventListener('click', (ev) => {
+    const btn = ev.target instanceof Element ? ev.target.closest('.ggp-feedback') : null;
+    if (!btn) return;
+    ev.preventDefault();
+    // v1.8: subject only, empty body (no page link or device string), per Wayne
+    sendFeedback(btn.dataset.app || document.title, '', (note) => {
+      const host = btn.parentElement;
+      if (host.querySelector('.ggp-fb-note')) return;
+      note.className = 'ggp-fb-note';
+      host.appendChild(note);
+    });
+  });
+  // v1.18 floating Feedback button (Wayne, 04-Dec-2026; trial in Mexican Airstrips v1.19). Bottom right, above the page
+  // but under the apps' own pop-ups. × hides it for this browser session. Fades out while a Feedback pill or button is on
+  // screen (the footer's; the Control Panel's under its purpose line), while the map is expanded, or while a full-screen
+  // cover or dialog is up. Lifts above map controls and anything marked data-ggp-fab-avoid that it would cover.
+  // Its email ends with one context line (app and version, device, OS, browser, window size), which Wayne asked for.
+  (() => {
+    const ft = document.querySelector('.ggp-footer');
+    if (ft && ft.dataset.ggpFab === 'off') return;
+    try { if (sessionStorage.getItem('ggpFabHidden') === '1') return; } catch (e) { /* storage blocked: show it */ }
+    const wrap = document.createElement('div');
+    wrap.className = 'ggp-fab-wrap off';
+    wrap.innerHTML = '<button class="ggp-fab" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="ggp-fab-label"></span></button>'
+      + '<button class="ggp-fab-x" type="button">×</button>';
+    const fab = wrap.firstChild, x = wrap.lastChild;
+    fab.querySelector('.ggp-fab-label').textContent = L('Feedback', 'Comentarios');
+    fab.title = L('Feedback to GeezerGeek Pilot (opens your email app)', 'Comentarios a GeezerGeek Pilot (abre tu app de correo)');
+    fab.setAttribute('aria-label', fab.title);
+    x.title = L('Hide this button until you next open the app', 'Ocultar este botón hasta que vuelvas a abrir la app');
+    x.setAttribute('aria-label', x.title);
+    document.body.appendChild(wrap);
+    const seen = new Set();
+    let raf = 0, curLift = 0;
+    const soon = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); };
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }); soon();
+    }) : null;
+    const watch = () => { if (io) document.querySelectorAll('.ggp-feedback').forEach((b) => { if (!b.dataset.ggpFabSeen) { b.dataset.ggpFabSeen = '1'; io.observe(b); } }); };
+    const covered = () => {   // a full-screen cover, an open dialog or an expanded map is up
+      if (document.body.classList.contains('map-big') || document.querySelector('dialog[open]')) return true;
+      let el = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+      for (; el && el !== document.body; el = el.parentElement) {
+        if (getComputedStyle(el).position === 'fixed') { const b = el.getBoundingClientRect(); return b.width > innerWidth * 0.6 && b.height > innerHeight * 0.6; }
+      }
+      return false;
+    };
+    function update() {
+      watch();
+      const off = [...seen].some((b) => b.isConnected && b.offsetParent) || covered();
+      wrap.classList.toggle('off', off);
+      if (off) { const n = wrap.querySelector('.ggp-fab-note'); if (n) n.remove(); }
+      // v1.20 (Wayne, iPhone: the button bobbed up and down every second over Fly the Route's 3-D bar): the lift is worked out from
+      // where the button sits without it (its rectangle less the current translate) and set only when it changes; v1.19 cleared
+      // it and set it again on every check, and the .2 s transform transition made Safari animate down and back up each time
+      if (off) { if (curLift) { curLift = 0; wrap.style.transform = ''; } return; }
+      let ty = 0; try { ty = new DOMMatrixReadOnly(getComputedStyle(wrap).transform).m42 || 0; } catch (e) { /* no transform */ }
+      const q = fab.getBoundingClientRect(), r = { left: q.left, right: q.right, top: q.top - ty, bottom: q.bottom - ty };
+      let lift = 0;
+      document.querySelectorAll('.leaflet-control, .maplibregl-ctrl, [data-ggp-fab-avoid]').forEach((c) => {
+        const b = c.getBoundingClientRect();
+        if (b.width && b.height && b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom) lift = Math.max(lift, r.bottom - b.top + 8);
+      });
+      lift = Math.round(lift);
+      if (lift !== curLift) { curLift = lift; wrap.style.transform = lift ? 'translateY(-' + lift + 'px)' : ''; }
+    }
+    addEventListener('scroll', soon, { passive: true });
+    addEventListener('resize', soon);
+    setInterval(soon, 700);   // catches pop-ups opening and pills an app draws later
+    setTimeout(soon, 300);
+    x.addEventListener('click', () => {
+      try { sessionStorage.setItem('ggpFabHidden', '1'); } catch (e) { /* hidden until reload */ }
+      wrap.remove();
+    });
+    const context = () => {
+      const ua = navigator.userAgent;
+      const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      let dev = 'Computer', os = '', m;
+      if (/iPhone/.test(ua)) dev = 'iPhone';
+      else if (ipad) dev = 'iPad';
+      else if (/Android/.test(ua)) dev = /Mobile/.test(ua) ? 'Android phone' : 'Android tablet';
+      else if (/Macintosh/.test(ua)) dev = 'Mac';
+      else if (/Windows/.test(ua)) dev = 'Windows';
+      if ((dev === 'iPhone' || dev === 'iPad') && (m = /OS (\d+)[_.](\d+)/.exec(ua))) os = 'iOS ' + m[1] + '.' + m[2];
+      else if ((m = /Android (\d+(\.\d+)?)/.exec(ua))) os = 'Android ' + m[1];
+      const br = /Edg/.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : '';
+      const home = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+      const verEl = document.querySelector('.ver');
+      const ver = verEl ? verEl.textContent.trim() : '';
+      const f = document.querySelector('.ggp-footer');
+      const app = (f && f.dataset.ggpApp) || document.title;
+      return [app + (/^v\d/.test(ver) ? ' ' + ver : ''), [dev, os].filter(Boolean).join(' '), home ? 'Home Screen app' : br,
+              innerWidth + '×' + innerHeight].filter(Boolean).join(' · ');
+    };
+    fab.addEventListener('click', () => {
+      const f = document.querySelector('.ggp-footer');
+      // The first line holds a zero-width space so mail apps keep the blank lines above the context line
+      // (iPhone Gmail drops leading blank lines, which put the cursor on the context line, trial 04-Dec-2026).
+      sendFeedback((f && f.dataset.ggpApp) || document.title, '\u200B\n\n\n— ' + context(), (note) => {
+        if (wrap.querySelector('.ggp-fab-note')) return;
+        note.className = 'ggp-fab-note';
+        wrap.appendChild(note);
+        setTimeout(() => note.remove(), 12000);
+      });
+    });
+  })();
+  // v1.12: every app also hits one shared Tally counter, so its `visitor` = unique visitors across all apps
+  // (the Open Counts page shows it as "unique since 10-Nov-2026"). Pages that are not apps carry
+  // data-ggp-all="off" on their footer. The Quiz draws its footer later, so a missing footer still counts.
+  if (!document.querySelector('.ggp-footer[data-ggp-all="off"]')) {
+    fetch('https://tally.yuki.sh/counters/wamware/ggp-all', { method: 'POST' }).catch(() => { /* never block the app */ });
+    // v1.15: and, when the page opens in Spanish, wamware/ggp-es (opens in Spanish; its visitor = Spanish users)
+    if (window.ggpLang && window.ggpLang.es)
+      fetch('https://tally.yuki.sh/counters/wamware/ggp-es', { method: 'POST' }).catch(() => {});
+    ggpSend('');   // v1.21: where-from ping for this open (see ggpSend above)
+  }
+  // Open counter: shown only where the footer has #ggpCount (the Control Panel). Apps count silently.
+  const countEl = document.getElementById('ggpCount');
+  if (countEl) {
+    // v1.13: Tally (now "Tallyflare") moved to /counters/<ns>/<key>: POST records a visit and returns the
+    // counts, GET only reads. The old hits URLs return 404 since ~11-Nov-2026; counts carried over.
+    fetch('https://tally.yuki.sh/counters/wamware/geezer-geek-pilot-control-panel', { method: 'POST' })
+      .then(r => r.json())
+      .then(d => {
+        const base = parseInt(countEl.dataset.base, 10) || 0;  // pre-Tally opens, App Conventions §6b
+        const n = d && typeof d.visit === 'number' ? d.visit + base : null;
+        if (typeof n !== 'number') return;
+        const text = L('Opened ', 'Abierta ') + n.toLocaleString('en-US') + (n === 1 ? L(' time', ' vez') : L(' times', ' veces'));
+        const href = countEl.dataset.href;   // v1.4: the count links to the open-counts page
+        if (href) {
+          const a = document.createElement('a');
+          a.href = href; a.textContent = text; a.title = L('Open counts for every app', 'Aperturas de cada app');
+          countEl.replaceChildren(a);
+        } else countEl.textContent = text;
+      })
+      .catch(() => { /* counter is a nice-to-have, never block the app */ });
+  }
+})();
+</script>
+<script src="https://geezer-geek-pilot-control-panel.netlify.app/ggp-nav.js" defer></script>
+<!-- GGP-FOOTER-JS END -->
+</body></html>
