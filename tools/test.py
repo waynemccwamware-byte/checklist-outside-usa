@@ -24,7 +24,7 @@ try:
     def page(ctx=None,w=390,h=844):
         c=ctx or b.new_context(viewport={'width':w,'height':h});c.route(re.compile(r'^https://'),lambda r:r.abort())
         p=c.new_page();p.on('pageerror',lambda e:errs.append(str(e)));p.goto(H);p.click('[data-f="bind"]');return p
-    f=b.new_page();f.goto(H);ok('binder starts folded, trip in view',not f.locator('#i-b-lic').is_visible() and f.locator('#dep').is_visible())
+    f=b.new_page();f.goto(H);ok('binder starts folded, trip in view',not f.locator('#i-b-lic').is_visible() and f.locator('#dep').is_visible() and 'Open to get started' in f.inner_text('#p-bind'));f.click('#p-bind .step-head');ok('bar opens the binder',f.locator('#i-b-lic').is_visible() and f.locator('.cta').count()==0)
     a=page()
     ok('Mexico on, Canada hidden',a.locator('#i-aiu').count()==1 and a.locator('#i-ca-call').count()==0)
     a.fill('#dep','9 jan 2027');a.press('#dep','Tab');a.fill('#ret','16-Jan-2027');a.press('#ret','Tab')
