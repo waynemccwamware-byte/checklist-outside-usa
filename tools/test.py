@@ -28,7 +28,9 @@ try:
     a=page()
     ok('Mexico on, Canada hidden',a.locator('#i-aiu').count()==1 and a.locator('#i-ca-call').count()==0)
     a.fill('#dep','9 jan 2027');a.press('#dep','Tab');a.fill('#ret','16-Jan-2027');a.press('#ret','Tab')
-    ok('dates',a.input_value('#dep')=='09-Jan-2027' and 'by 07-Jan-2027' in a.inner_text('#p-two .step-sub') and '15-Jan-2027' in a.inner_text('#p-ret .step-sub'))
+    ok('dates',wait(lambda:a.input_value('#dep')=='09-Jan-2027' and 'by 07-Jan-2027' in a.inner_text('#p-two .step-sub') and '15-Jan-2027' in a.inner_text('#p-ret .step-sub')))
+    pills=lambda p:p.evaluate("[...document.querySelectorAll('.pill[aria-pressed=true]')].map(e=>e.dataset.t).join()")
+    ok('default pills',pills(a)=='mx,dom,llc');a.click('[data-t="llc"]');a.reload();ok('own pill choice kept',pills(a)=='mx,dom');a.click('[data-t="llc"]')
     a.click('[data-t="ca"]');ok('Canada on',a.locator('#i-ca-call').count()==1)
     a.click('[data-t="cop"]');ok('copilot subs',box(a,'b-lic','sic').count()==1)
     box(a,'b-lic','pic').check();ok('half done',not box(a,'b-lic').is_checked() and box(a,'b-lic').evaluate('e=>e.indeterminate'))
@@ -66,7 +68,7 @@ try:
     a.click('#newtrip');ok('new trip clears checks, keeps binder and own items',not box(a,'cards').is_checked() and box(a,'b-lic').is_checked() and 'Dramamine' in a.inner_text('#p-bring') and a.input_value('#dep')=='')
     a.click('#undo');ok('undo new trip',box(a,'cards').is_checked() and a.input_value('#dep')=='09-Jan-2027')
     ok('no sideways scroll',a.evaluate('document.documentElement.scrollWidth<=innerWidth'))
-    q=page();q.click('[data-view="all"]');[q.click(f'[data-t="{k}"]') for k in('ca','cop','bmed','llc','exp','water','dog','dom')]
+    q=page();q.click('[data-view="all"]');[q.click(f'[data-t="{k}"]') for k in('ca','cop','bmed','exp','water','dog')]
     bad=q.evaluate("[...document.querySelectorAll('.ds,.ti')].filter(e=>e.getBoundingClientRect().height>24).map(e=>e.textContent)");ok('titles and descriptions fit one line on iPhone '+str(bad),not bad)
     ok('Canada changes the CBP line','2 to 23 hours' in q.inner_text('#i-cbp'));ok('gray chevron only without details',q.locator('#i-o-cook .bare').count()==1 and q.locator('#i-aiu .bare').count()==0)
     q.locator('#p-two').screenshot(path='/tmp/q1.png');q.locator('#p-bind').screenshot(path='/tmp/q2.png')

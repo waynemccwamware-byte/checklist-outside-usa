@@ -23,6 +23,7 @@ const DISC=[
  '<b>Paper and offline copies are snapshots.</b> Open the app with a connection before each trip to get the latest list.',
  '<b>No warranty of any kind.</b> Use it at your own risk.'];
 const TOGGLES=[['mx','Mexico'],['ca','Canada'],['dom','Flights within Mexico','mx'],['cop','Copilot'],['bmed','BasicMed'],['llc','Aircraft not in my own name'],['exp','Experimental'],['water','Crossing water'],['dog','Dog']];
+const TOGGLES_ON=['mx','dom','llc'];   // on until the user taps them; their own choice is then kept
 const PHASES=[
  {id:'bind',t:'Start or Refresh Your Binder',pdf:'Binder',two:1,keep:1},
  {id:'prep',t:'Weeks before'},

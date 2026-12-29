@@ -8,7 +8,7 @@ const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}
 let doc=lsGet('cfo.doc',{}),view=lsGet('cfo.view','mine'),fold=lsGet('cfo.fold',{}),open=new Set();
 const val=(k,d)=>doc[k]?doc[k].v:d;
 function set(k,v){const now=Date.now();if(!doc.first)doc.first={v:now,t:now};doc[k]={v,t:Math.max(now,(doc[k]?.t||0)+1)};lsSet('cfo.doc',doc);sync.soon()}
-const on=k=>!!val('s.'+k,k==='mx')&&(k!=='dom'||!!val('s.mx',true));
+const on=k=>!!val('s.'+k,TOGGLES_ON.includes(k))&&(k!=='dom'||!!val('s.mx',true));
 const applies=w=>(w||[]).every(on),trip0=()=>val('trip',0);
 const kept=i=>!!PHASES.find(p=>p.id===i.p)?.keep,chk=(i,s)=>{const e=doc['c.'+i.id+'.'+s];return e&&(kept(i)||e.t>=trip0())?+e.v||0:0};
 const rev=i=>i.rev||1;const subs=i=>(i.subs||[['x','']]).filter(s=>!s[2]||on(s[2]));
