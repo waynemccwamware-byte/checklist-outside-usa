@@ -38,7 +38,7 @@ const PHASES=[
  {id:'prep',t:'Weeks before'},
  {id:'two',t:'Two or more days before',off:['dep',-2]},
  {id:'eve',t:'Day before departure',off:['dep',-1]},
- {id:'ret',t:'Before you return',off:['ret',-1]},
+ {id:'ret',t:'Before you return to the US',off:['ret',-1]},
  {id:'bring',t:'Bring onboard',two:1,hint:'Wayne’s personal list. Hide what you don’t need and add your own.'}];
 const ITEMS=[
 {id:'gps',p:'prep',t:'Check GPS Coverage',s:'Panel data for countries you’ll visit',d:'Navigation, approach and airport data. For Garmin you’ll want the “Americas” subscription.'},
@@ -70,6 +70,7 @@ const ITEMS=[
 {id:'sched',p:'eve',opt:1,t:'Day’s Flight Schedule',s:'Times, fuel and stops',when:['mx'],go:['Open app','https://days-flight-schedule.netlify.app/'],d:`Build the day in our Day’s Flight Schedule app and print it or save the PDF.`},
 
 
+{id:'sched-ret',p:'ret',opt:1,t:'Day’s Flight Schedule',s:'Times, fuel and stops',when:['mx'],go:['Open app','https://days-flight-schedule.netlify.app/'],d:`Build the day of your flight home in our Day’s Flight Schedule app and print it or save the PDF.`},
 {id:'fpmx-ret',p:'ret',t:'File AFAC Return',s:'A day or two ahead',when:['mx'],go:['How to file',FPDOC],subs:[['sent','Emailed'],['auth','Confirmation received']],d:'The enhanced AFAC flight plan package again, for the legs back to the US. Send it a day or two ahead. Documents 1 to 9 are usually the same as outbound; the flight plans change. New cover email, to Mexico City and the airport AFAC offices. What you get back varies. Best case, it’s an email or text saying you’re approved. If you’ve heard nothing, call or WhatsApp the airport’s AFAC office.',ver:'2026-12-29',src:['AOPA','https://www.aopa.org/news-and-media/all-news/2026/june/04/updated-entry-procedures-in-effect-in-mexico']},
 {id:'eapis-ret',p:'ret',t:'File eAPIS Return',s:'60+ minutes before departure',subs:[['us','US'],['mx','Mexico','mx']],d:`<b>At least 60 minutes before you depart for the US</b>, not before you arrive; about a day ahead is better. ${EAPIS} You need DHS’s approval message before you take off.`,ver:'2026-12-29',src:['19 CFR 122.22','https://www.ecfr.gov/current/title-19/chapter-I/part-122/subpart-C/section-122.22']},
 {id:'fpl-ret',p:'ret',t:'File Flight Plan Return',s:'IFR or DVFR, to your US AOE',sc:{ca:'IFR, VFR or DVFR, to your US AOE'},cd:`From Canada, every border crossing needs a flight plan, filed and activated. Talk to ATC and squawk your discrete code as you cross (${TC}).`,d:'ForeFlight takes it up to 27 days ahead; about a day is good.'},
