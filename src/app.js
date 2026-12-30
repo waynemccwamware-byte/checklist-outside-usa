@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.36',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.37',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
 // trip = when the first trip was last started over (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
@@ -127,14 +127,18 @@ document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
     if(out.length){open.add(i.id);draw();document.querySelector(`[data-date="e.${CSS.escape(i.id)}.${i.exp==='subs'?out[0][0]:'x'}"]`)?.focus({preventScroll:true});say('This runs out before the trip ends. Enter the new date first.')}
     else redraw(`[data-c="${CSS.escape(d.c)}"]${d.s?`[data-s="${d.s}"]`:':not([data-s])'}`)}
   if(d.n)set('n.'+d.n,x.value.trim());
-  if(d.cal){if(x.value){setDay(d.cal,x.value);draw()}}
+  if(d.cal){setDay(d.cal,x.value);draw()}
   if(d.date){const v=parseDay(x.value);x.closest('.df').querySelector('.err').textContent=v===null?'Type a date like 09-Jan-2027':'';if(v!==null){setDay(d.date,v);x.value=v?dmy(v):'';later(calm)}}
   if(x.id==='usaoe'&&!x.dataset.on){x.value=aoeCode(x.value);setAoe(x.value)}
   if(x.id==='folder'){const v=x.value.trim(),ok=!v||/^https:\/\/[^\s"'<>]+\.[^\s"'<>]+$/i.test(v);$('ferr').textContent=ok?'':'Paste the whole link, starting with https://';if(ok){set('s.folder',v);folderEdit=false;x.blur();later(calm)}}
 });
 // a finish date's calendar starts at its start date, so it opens on that month and earlier days can't be picked. Typing still takes any date.
 const FROM={'s.ret':'s.dep','s.own.d2':'s.own.d1'};
-document.addEventListener('pointerdown',e=>{const d=e.target,k=d.dataset?.cal;if(!k)return;const lo=FROM[k]?val(FROM[k],''):'',v=val(k,'');if(lo)d.min=lo;else d.removeAttribute('min');d.value=lo&&v<lo?'':v});
+document.addEventListener('pointerdown',e=>{const d=e.target,k=d.dataset?.cal;if(!k)return;const lo=FROM[k]?val(FROM[k],''):'',v=val(k,'');if(lo)d.min=lo;else d.removeAttribute('min');d.value=lo&&v<lo?'':v;d.seed='';
+  if(iOS&&!d.value&&lo>today())d.value=d.seed=lo});
+// iPhone and iPad ignore min and open on today, so the calendar is given the start date to open on. Closed without picking another day = that day, as iOS does with today.
+document.addEventListener('change',e=>{e.target.seed=''},true);
+document.addEventListener('focusout',e=>{const d=e.target,s=d.seed;if(!s)return;d.seed='';if(d.value===s)d.dispatchEvent(new Event('change',{bubbles:true}))});
 document.addEventListener('click',e=>{const d=e.target;if(d.dataset?.cal)try{d.showPicker()}catch{}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.o){open.has(d.o)?open.delete(d.o):open.add(d.o);redraw(`[data-o="${CSS.escape(d.o)}"]`)}

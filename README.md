@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.37 (30-Dec-2026): iPhone and iPad ignore an earliest date, so their finish-date calendar is given the start date to open on.
 - v0.36 (30-Dec-2026): the calendar for a finish date (return, letter's Good through) opens at its start date; earlier days can't be picked.
 - v0.35 (30-Dec-2026): pop-ups: the frame no longer scrolls itself (it stuck in Wayne's installed Chrome app window); a panel inside does, and the buttons stay in view.
 - v0.34 (30-Dec-2026): CBP landing-rights email and owner's permission letter in the app (`src/forms.js`), replacing links to Wayne's own copies. `s.me.*`, `s.own.*`, `s.lopa.*` are shared by all trips; `s.cbp.*` belongs to one trip and is never copied to a new one.
