@@ -1,5 +1,5 @@
 // ---- PDF of the checklist as it stands, for the paper binder. Letter, wide left margin for the punch holes.
-const txt=h=>{const d=document.createElement('div');d.innerHTML=h||'';return d.textContent},safe=s=>String(s).replace(/[^\x20-\x7e\xa0-\xff–—‘’“”•…€]/g,'?');
+const txt=h=>{const d=document.createElement('div');d.innerHTML=h||'';return d.textContent},safe=s=>String(s).replace(/\r\n?/g,'\n').replace(/[^\n\x20-\x7e\xa0-\xff–—‘’“”•…€]/g,'?');
 const pdfName=()=>'Checklist_Outside_USA'+(val('s.dep','')?'_'+dmy(val('s.dep')):'')+'.pdf';
 function buildPdf(){
   const J=new window.jspdf.jsPDF({unit:'pt',format:'letter'}),X0=68,X1=580,TOP=44,BOT=752;let y=TOP,x=X0,w=X1-X0;
