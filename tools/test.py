@@ -92,7 +92,7 @@ try:
     ok('schedule shows for Canada only, both ways',ca.locator('#p-eve #i-sched').count()==1 and ca.locator('#p-ret #i-sched-ret').count()==1)
     ca.click('[data-t="exp"]');ca.click('[data-t="dog"]');bad=ca.evaluate("[...document.querySelectorAll('.ds,.ti')].filter(e=>e.getBoundingClientRect().height>24).map(e=>e.textContent)");ok('Canada lines fit iPhone '+str(bad),not bad)
     ca.screenshot(path='/tmp/ca.png',full_page=True)
-    ok('schedule before each flight',q.locator('#p-eve #i-sched').count()==1 and q.evaluate("document.querySelector('#p-ret .it').id")=='i-sched-ret' and 'return to the US' in q.inner_text('#p-ret h2'))
+    ok('schedule before each flight',q.evaluate("document.querySelector('#p-eve .it').id")=='i-sched' and q.evaluate("document.querySelector('#p-ret .it').id")=='i-sched-ret' and 'return to the US' in q.inner_text('#p-ret h2'))
     ok('no Departure day; sections number 1 to 7',q.evaluate("[...document.querySelectorAll('.step-num')].map(e=>e.textContent).join('')")=='1234567' and q.locator('#p-day').count()==0 and q.evaluate("[...document.querySelectorAll('#p-ret .it')].map(e=>e.id).join()").find('i-dvfr-ret,i-distant')>0 and q.locator('#p-eve #i-ca-arr').count()==1)
     q.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('cfo.doc'));d['u.zz1']={v:{t:'Old day item',p:'day'},t:1};localStorage.setItem('cfo.doc',JSON.stringify(d))})()");q.reload();ok('own item from Departure day kept','Old day item' in q.inner_text('#p-ret'))
     ok('disclaimers',a.locator('#disc li').count()==7)

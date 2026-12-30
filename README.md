@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.18 (29-Dec-2026): Day's Flight Schedule is the first line in both flight sections: the filings below it need its times.
 - v0.17 (29-Dec-2026): Day's Flight Schedule shows for Canada too.
 - v0.16 (29-Dec-2026): Day's Flight Schedule also in Before you return, now titled Before you return to the US.
 - v0.15 (29-Dec-2026): Canada reviewed against Transport Canada TP 15048, CBSA, USDA and AOPA. Warns that Canada doesn't accept BasicMed; new Canada lines for the FAA medical, ADS-B, experimental validation, AOE hours, rabies certificate and survival kit; radio license, operator permit and operating limitations shown as required in Canada; VFR plans; stay aboard until CBSA clears you.
