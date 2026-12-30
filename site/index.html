@@ -457,7 +457,7 @@ const ITEMS=[
 {id:'o-mxn',p:'bring',t:'Mexican Pesos',when:['mx'],go:['Order','https://order.ceifx.com/']},{id:'o-wal',p:'bring',t:'Wallet'},{id:'o-cush',p:'bring',t:'Seat Cushions'},{id:'o-hs',p:'bring',t:'Third Headset'},
 {id:'o-life',p:'bring',t:'Life Jackets',when:['water']},{id:'ca-surv',p:'bring',t:'Survival Kit',s:'Recommended for Canada',when:['ca']},{id:'o-tie',p:'bring',t:'Tie-downs',s:'Ropes and chocks'},{id:'o-claw',p:'bring',t:'The Claw Tie-downs',s:'If parking on dirt'},{id:'o-prop',p:'bring',t:'Prop Lock',s:'If the field isn’t secured'},{id:'o-bag',p:'bring',t:'Flight Bag'},{id:'o-lun',p:'bring',t:'Lunch'},{id:'o-cook',p:'bring',t:'Cookies'}];
 (()=>{'use strict';
-const VERSION='v0.24',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.25',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
 // trip = when the first trip was last started over (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
@@ -481,7 +481,7 @@ function fixCur(){const l=trips();if(!l.some(x=>x.t===cur)){cur=l[0].t;lsSet('cf
 function set(k,v){k=K(k);const now=Date.now();if(!doc.first)doc.first={v:now,t:now};doc[k]={v,t:Math.max(now,(doc[k]?.t||0)+1)};lsSet('cfo.doc',doc);sync.soon()}
 const on=k=>!!val('s.'+k,TOGGLES_ON.includes(k));
 const applies=w=>(w||[]).every(on),trip0=()=>cur==='0'?val('trip',0):doc['tr.'+cur]?.v||0;
-const kept=i=>!!PHASES.find(p=>p.id===i.p)?.keep,chk=(i,s)=>{const e=doc[K('c.'+i.id+'.'+s)];return e&&(kept(i)||cur!=='0'||e.t>=trip0())?+e.v||0:0};
+const kept=i=>!!PHASES.find(p=>p.id===i.p)?.keep,chk=(i,s)=>{if(i.exp&&ranOut(i,s))return 0;const e=doc[K('c.'+i.id+'.'+s)];return e&&(kept(i)||cur!=='0'||e.t>=trip0())?+e.v||0:0};
 const rev=i=>i.rev||1;const subs=i=>(i.subs||[['x','']]).filter(s=>!s[2]||on(s[2]));
 const own=()=>Object.keys(doc).filter(k=>k.startsWith('u.')&&doc[k].v).map(k=>({id:k,own:1,exp:doc[k].v.p==='bind'?1:0,p:doc[k].v.p==='day'?'ret':doc[k].v.p,t:doc[k].v.t,k:doc[k].t})).sort((a,b)=>a.id<b.id?-1:1);
 const desc=i=>{for(const k in i.sc||{})if(on(k))return i.sc[k];return i.s||''};
@@ -509,9 +509,14 @@ function parseDay(s){
 }
 const due=p=>{const d=p.off&&val('s.'+p.off[0],'');return d?add(d,p.off[1]):''};
 // ---- expiration dates (binder): flagged when they run out before the trip ends
-const exps=i=>!i.exp?[]:(i.exp==='subs'?subs(i):[['x','']]).map(s=>{const v=val('e.'+i.id+'.'+s[0],''),R=val('s.ret',''),D=R||val('s.dep',''),gone=v&&v<today(),bad=!!v&&(gone||(!!D&&v<D));
-  return{k:'e.'+i.id+'.'+s[0],l:s[1]&&subs(i).length>1?s[1]:'',v,bad,m:!v?'':(gone?(i.due?'Was due ':'Expired ')+dmy(v):(i.due?'Due ':'Expires ')+dmy(v)+(bad?', before you '+(R?'return':'depart'):''))}});
+const exps=i=>!i.exp?[]:(i.exp==='subs'?subs(i):[['x','']]).map(s=>{const v=val('e.'+i.id+'.'+s[0],''),R=val('s.ret',''),D=R||val('s.dep',''),over=!!D&&D<today(),gone=v&&v<today()&&!over,bad=!!v&&(gone||(!!D&&v<D));
+  return{k:'e.'+i.id+'.'+s[0],s:s[0],l:s[1]&&subs(i).length>1?s[1]:'',v,bad,m:!v?'':(gone?(i.due?'Was due ':'Expired ')+dmy(v):(i.due?'Due ':'Expires ')+dmy(v)+(bad?', before you '+(R?'return':'depart'):''))}});
 const lapse=i=>exps(i).some(x=>x.bad);
+// a binder check doesn't count for a trip that the item won't last through. The stored check stays, so it still counts for an earlier trip.
+const ranOut=(i,s)=>exps(i).some(x=>x.bad&&(i.exp!=='subs'||x.s===s));
+// renewed: a new date for something that had run out asks for a fresh check, because the copy in the binder is the old one
+function setDay(k,v){const m=/^e\.(.+)\.([a-z]+)$/.exec(k),i=m&&all().find(z=>z.id===m[1]),was=i&&ranOut(i,m[2]);set(k,v);if(!was||ranOut(i,m[2]))return;
+  const l=(i.exp==='subs'?[[m[2]]]:i.subs||[['x']]).map(s=>'c.'+i.id+'.'+s[0]).filter(c=>val(c,0));l.forEach(c=>set(c,0));if(l.length)say('Date saved. Check it off again once the new copy is in your binder.')}
 // what runs out before the open trip ends; null = no trip to check (no dates, over, or dates the wrong way round)
 function flags(){const d=val('s.dep',''),R=val('s.ret','')||d;if(!R||R<today()||d>R)return null;const list=[],none=[];
   all().filter(i=>i.exp&&mine(i)&&kept(i)).forEach(i=>exps(i).forEach(x=>{const n=i.t+(x.l?` (${x.l})`:'');if(!x.v)none.push(n);else if(x.bad)list.push({id:i.id,k:x.k,n,d:x.v,due:i.due?1:0,m:x.m})}));
@@ -557,7 +562,7 @@ function draw(){
   if($('flags').dataset.h!==fh){$('flags').dataset.h=fh;$('flags').innerHTML=fh}$('flags').className=fl&&fl.list.length?'flags hot':'flags';
   $('cwarn').hidden=!(on('ca')&&on('bmed'));
   $('dwarn').textContent=D[0]&&D[1]&&D[1]<D[0]?'Your return is before your departure.':'';
-  const F=val('s.folder',''),intro=`<p class="hint">Everything flows from these files: the paper copies${on('mx')?', your AIU application and both AFAC packages':''}. Your checks here stay when you start a new trip.</p>
+  const F=val('s.folder',''),intro=`<p class="hint">Everything flows from these files: the paper copies${on('mx')?', your AIU application and both AFAC packages':''}. Your checks here carry over to each new trip, except for anything that runs out before that trip ends.</p>
 <p class="hint">Print everything except the items marked <span class="tag ec" style="margin:0">stored in cloud folder</span>. Download those to your phone or iPad before you go, so they open without a signal.</p>
 <div class="folder">${F&&!folderEdit?`<a class="btn primary" href="${E(F)}" target="_blank" rel="noopener">Open my cloud folder</a><button type="button" class="btn" id="fedit">Change</button>`:`<label class="nl">Your cloud folder’s link (Google Drive, iCloud, Dropbox…)<input type="text" id="folder" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" maxlength="480" placeholder="https://…" value="${E(F)}"></label><span class="err" id="ferr" role="status"></span>`}</div>
 <p class="hint">Name files like <span class="mono">McClelland-medical</span> or <span class="mono">N211WP-airworthiness</span>. Keep the folder private, not open to anyone with the link.</p>`;
@@ -577,10 +582,12 @@ function aoeField(){const x=$('usaoe');if(x&&window.GGPAirport&&!x.dataset.on){x
 function redraw(sel){draw();if(sel)document.querySelector(sel)?.focus({preventScroll:true})}
 let tm;const say=(t,undo)=>{$('toast').innerHTML=E(t)+(undo?' <button type="button" id="undo">Undo</button>':'');$('toast').hidden=false;if(undo)$('undo').onclick=()=>{undo();$('toast').hidden=true};clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,undo?8000:3000)};
 document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
-  if(d.c){const i=all().find(z=>z.id===d.c);(d.s?[[d.s]]:subs(i)).forEach(s=>set('c.'+i.id+'.'+s[0],x.checked?rev(i):0));redraw(`[data-c="${CSS.escape(d.c)}"]${d.s?`[data-s="${d.s}"]`:':not([data-s])'}`)}
+  if(d.c){const i=all().find(z=>z.id===d.c);const ss=d.s?[[d.s]]:subs(i),out=x.checked&&i.exp?ss.filter(s=>ranOut(i,s[0])):[];ss.filter(s=>!out.includes(s)).forEach(s=>set('c.'+i.id+'.'+s[0],x.checked?rev(i):0));
+    if(out.length){open.add(i.id);draw();document.querySelector(`[data-date="e.${CSS.escape(i.id)}.${i.exp==='subs'?out[0][0]:'x'}"]`)?.focus({preventScroll:true});say('This runs out before the trip ends. Enter the new date first.')}
+    else redraw(`[data-c="${CSS.escape(d.c)}"]${d.s?`[data-s="${d.s}"]`:':not([data-s])'}`)}
   if(d.n)set('n.'+d.n,x.value.trim());
-  if(d.cal){if(x.value){set(d.cal,x.value);draw()}}
-  if(d.date){const v=parseDay(x.value);x.closest('.df').querySelector('.err').textContent=v===null?'Type a date like 09-Jan-2027':'';if(v!==null){set(d.date,v);x.value=v?dmy(v):'';later(calm)}}
+  if(d.cal){if(x.value){setDay(d.cal,x.value);draw()}}
+  if(d.date){const v=parseDay(x.value);x.closest('.df').querySelector('.err').textContent=v===null?'Type a date like 09-Jan-2027':'';if(v!==null){setDay(d.date,v);x.value=v?dmy(v):'';later(calm)}}
   if(x.id==='usaoe'&&!x.dataset.on){x.value=aoeCode(x.value);setAoe(x.value)}
   if(x.id==='folder'){const v=x.value.trim(),ok=!v||/^https:\/\/[^\s"'<>]+\.[^\s"'<>]+$/i.test(v);$('ferr').textContent=ok?'':'Paste the whole link, starting with https://';if(ok){set('s.folder',v);folderEdit=false;x.blur();later(calm)}}
 });
