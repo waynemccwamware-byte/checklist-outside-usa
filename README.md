@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.35 (30-Dec-2026): pop-ups: the frame no longer scrolls itself (it stuck in Wayne's installed Chrome app window); a panel inside does, and the buttons stay in view.
 - v0.34 (30-Dec-2026): CBP landing-rights email and owner's permission letter in the app (`src/forms.js`), replacing links to Wayne's own copies. `s.me.*`, `s.own.*`, `s.lopa.*` are shared by all trips; `s.cbp.*` belongs to one trip and is never copied to a new one.
 - v0.33 (30-Dec-2026): LOPA maker in the app (`src/lopa.js`): 2 side by side, 2 tandem, 4, 6 forward, 6 club; PDF; fields sync as `s.lopa.*`, shared by all trips. Replaces the 4-seat Google example.
 - v0.32 (30-Dec-2026): the "no expiration date yet" line names the items; tapping one opens it at its date.
