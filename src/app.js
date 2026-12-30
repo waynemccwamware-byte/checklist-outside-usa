@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.44',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.45',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
 // trip = when the first trip was last started over (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
@@ -95,7 +95,7 @@ function draw(){
   fixCur();
   const L0=all(),B=L0.filter(i=>mine(i)&&kept(i)),bd=B.filter(i=>st(i).done).length,bx=B.filter(lapse).length,m=L0.filter(i=>mine(i)&&!kept(i)),dn=m.filter(i=>st(i).done).length,re=L0.filter(i=>mine(i)&&st(i).stale).length;
   $('cnt').innerHTML=`Trip <b>${dn} of ${m.length}</b> · Binder <b>${bd} of ${B.length}</b>${bx?` · <b class="am">${bx} expiring</b>`:''}${re?` · <b class="am">${re} to recheck</b>`:''}`;$('barf').style.width=(m.length?100*dn/m.length:0)+'%';
-  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
+  foldLbl();document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
   $('tg').innerHTML=TOGGLES.filter(t=>!t[2]||on(t[2])).map(t=>`<button type="button" class="pill" data-t="${t[0]}" aria-pressed="${on(t[0])}">${t[1]}</button>`).join('');
   const D=['dep','ret'].map(k=>val('s.'+k,'')),setup=[D.filter(Boolean).map(dmy).join(' to ')||'no dates yet',TOGGLES.filter(t=>on(t[0])).map(t=>t[1]).join(', ')].filter(Boolean).join(' · ');
   $('tripsub').textContent=setup;
@@ -168,7 +168,10 @@ $('newtrip').onclick=()=>{openTrip(cur);const was=cur,pre=cur==='0'?'':'t.'+cur+
 $('deltrip').onclick=()=>{const n=tname(cur),t=cur;openTrip(cur);const undo=dropTrip(t);draw();say('Deleted: '+n+'. Your binder is untouched.',undo)};
 //PDF
 //LOPA
-function foldFixed(){['trip','acct'].forEach(k=>{const s=$('p-'+k);s.classList.toggle('fold',!!fold[k]);s.querySelector('[data-f]').setAttribute('aria-expanded',!fold[k])})}
+// one button for all eight sections: Close all while any is open, else Open all. Line details are left as they are.
+const SECS=()=>['trip',...PHASES.map(p=>p.id),'acct'],foldLbl=()=>{const o=SECS().some(k=>!folded(k));$('foldall').textContent=o?'Close all':'Open all';$('foldall').setAttribute('aria-label',(o?'Close':'Open')+' all sections')};
+$('foldall').onclick=()=>{const c=SECS().some(k=>!folded(k));SECS().forEach(k=>fold[k]=c);lsSet('cfo.fold',fold);foldFixed();draw()};
+function foldFixed(){foldLbl();['trip','acct'].forEach(k=>{const s=$('p-'+k);s.classList.toggle('fold',!!fold[k]);s.querySelector('[data-f]').setAttribute('aria-expanded',!fold[k])})}
 $('disc').innerHTML=DISC.map(x=>`<li>${x}</li>`).join('');$('upd').textContent=dmy(UPDATED);$('ver').textContent=VERSION+' beta';
 
 // ---- email sign-in and sync: App Conventions §8d, from Day's Flight Schedule V7.2 (request kept in localStorage,
