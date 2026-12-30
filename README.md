@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.29 (30-Dec-2026): Get Dog Certificate names Mexico as the government.
 - v0.28 (30-Dec-2026): Dog lines corrected from USDA's live pages: a SENASICA-authorized private vet (MVRA) can sign the certificate for the return, with the official list linked; the exam before Mexico links USDA's form.
 - v0.27 (30-Dec-2026): Dog Vaccination Records in the binder when Dog is on: one check and one (earliest) expiration date for all dogs.
 - 30-Dec-2026, server only: 60 sign-in emails a day (was 40), 20 expiration emails (was 40).
