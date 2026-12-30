@@ -1,4 +1,5 @@
 // The master checklist. Rules:
+//  - Retired ids: ca-us (into cbp), f-fp (into domfp).
 //  - id never changes and is never reused: users' check marks hang on it. Reword, reorder or move items freely.
 //  - Requirement changed? raise rev, set revDate and revNote: anyone who had checked it is asked to recheck.
 //    Typo or rewording only: leave rev alone.
@@ -56,8 +57,8 @@ const ITEMS=[
 {id:'eapis-out',p:'eve',t:'File eAPIS Outbound',s:'60+ minutes before departure',subs:[['us','US'],['mx','Mexico','mx']],d:`<b>At least 60 minutes before you depart the US</b>; about a day ahead is better. ${EAPIS} Wait for CBP’s clearance before you depart.`,ver:'2026-12-29',src:['CBP guide','https://www.faasafety.gov/files/events/GL/GL15/2024/GL15129201/CBP_Private_Air_Guide_3_0_(Jan_2015).pdf']},
 {id:'fpl-out',p:'eve',t:'File Flight Plan Outbound',s:'IFR or DVFR',d:'File from your last US departure airport. ForeFlight takes it up to 27 days ahead; about a day is good.'},
 {id:'ca-call',p:'eve',t:'Call Canada CBSA',s:'2 to 48 hours before arrival',when:['ca'],go:['888-226-7277','tel:+18882267277'],d:'Telephone Reporting Centre: at least 2 hours and no more than 48 hours before you arrive in Canada.',ver:'2026-12-29',src:['CBSA','https://www.cbsa-asfc.gc.ca/prog/canpass/generalavi-eng.html']},
-{id:'sched',p:'eve',opt:1,t:'Print Day Schedule',s:'Times and action list',when:['mx'],go:['Baja example','https://docs.google.com/spreadsheets/d/17gmigDB27SAuPpuTUciicvdqgyZiQeT4kP_6w8UJtRw/edit?usp=sharing']},
-{id:'domfp',p:'eve',opt:1,t:'Pre-fill Mexican Plans',s:'For flights within Mexico',when:['mx','dom'],go:['Form','https://drive.google.com/file/d/1xFW1fG0MLqlOZE9TDH_hAFFpl-0Qb_z0/view?usp=sharing'],d:'Bring extra copies.'},
+{id:'sched',p:'eve',opt:1,t:'Day’s Flight Schedule',s:'Times, fuel and stops',when:['mx'],go:['Open app','https://days-flight-schedule.netlify.app/'],d:`Build the day in our Day’s Flight Schedule app and print it or save the PDF. See also ${L('https://docs.google.com/spreadsheets/d/17gmigDB27SAuPpuTUciicvdqgyZiQeT4kP_6w8UJtRw/edit?usp=sharing','a Baja example with an action list')}.`},
+{id:'domfp',p:'eve',opt:1,t:'Pre-fill Paper Plans',s:'2 per stop, for flights within Mexico',when:['mx','dom'],d:`Partly fill in the paper flight plans before you go, and bring extra copies. Forms: ${L('https://drive.google.com/file/d/1xFW1fG0MLqlOZE9TDH_hAFFpl-0Qb_z0/view?usp=sharing','Mexican domestic flight plan')} or ${L('https://flashpass.net/docs/Flight_Plan.pdf','FlashPass version')}.`},
 
 {id:'dvfr-out',p:'day',t:'Activate DVFR',s:'If filed: just before departure',d:'Filing a DVFR plan alone isn’t enough; activate it too. If IFR, don’t cancel until you’re across the border.'},
 {id:'distant',p:'day',t:'Show Distant Traffic',s:'ForeFlight: Hide Distant Traffic off',d:'For areas of limited radio contact: Maps tab, gear icon at the top. You’ll then see traffic well above you, such as airliners. In an emergency, call them on 121.5 by name, e.g. “Volaris 1234”, to get their attention and have them relay messages.'},
@@ -93,10 +94,9 @@ const ITEMS=[
 {id:'b-mx',p:'bind',g:'Aircraft',rare:1,t:'Maintenance Records',subs:[['ann','Latest annual entries'],['full','Full logbook (stored in cloud folder)']],d:'The full logbook can stay in your cloud folder; no paper copy needed. Download it before you go, so it opens without a signal.'},
 {id:'b-afm',p:'bind',ec:1,g:'Aircraft',rare:1,t:'Flight Manual',s:'AFM/POH with MEL',d:'Stored in your cloud folder; no paper copy needed. Download it before you go, so it opens without a signal.'},
 {id:'b-noise',p:'bind',ec:1,g:'Aircraft',rare:1,t:'Noise Certificate',d:'Stored in your cloud folder; no paper copy needed. Download it before you go, so it opens without a signal.'},
-{id:'f-out',p:'eve',t:'Print eAPIS Outbound',s:'US confirmation email'},
-{id:'f-ret',p:'ret',t:'Print eAPIS Return',s:'US confirmation email'},
-{id:'f-mx',p:'eve',t:'Print Mexican APIS',s:'Emails from FlashPass',when:['mx'],subs:[['out','Outbound'],['ret','Return']]},
-{id:'f-fp',p:'eve',t:'Print Paper Plans',s:'Partly pre-filled, 2 per stop',when:['mx','dom'],go:['Form','https://flashpass.net/docs/Flight_Plan.pdf']},
+{id:'f-out',p:'eve',t:'Print US eAPIS Outbound',s:'One confirmation email'},
+{id:'f-ret',p:'ret',t:'Print US eAPIS Return',s:'One confirmation email'},
+{id:'f-mx',p:'eve',ec:1,t:'Save Mexico eAPIS Emails',s:'All of them',when:['mx'],subs:[['out','Outbound'],['ret','Return']],d:'Save every email you get from Mexico eAPIS to your cloud folder. Download them before you go, so they open without a signal.'},
 
 {id:'o-pp',p:'bring',t:'Passports',s:'For all travelers'},{id:'o-key',p:'bring',t:'Aircraft Keys',s:'And badge'},{id:'o-bind',p:'bring',t:'The Binder'},
 {id:'o-mxn',p:'bring',t:'Mexican Pesos',when:['mx'],go:['Order','https://order.ceifx.com/']},{id:'o-wal',p:'bring',t:'Wallet'},{id:'o-cush',p:'bring',t:'Seat Cushions'},{id:'o-hs',p:'bring',t:'Third Headset'},

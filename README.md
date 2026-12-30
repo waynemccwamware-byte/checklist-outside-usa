@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.9 (29-Dec-2026): Day's Flight Schedule links to the app; Save Mexico eAPIS Emails (cloud folder); the two paper flight plan lines merged, optional.
 - v0.8 (29-Dec-2026): Check Your Airfields (license and pre-fly, in Mexican Airstrips); Contact Airport of Entry with two links; Confirmation received; AFAC packages a day or two ahead, outbound moved to the day before.
 - v0.7 (29-Dec-2026): Pilot Medical changes with the BasicMed pill (next action due: course or exam, whichever is first); month-end hint for a medical certificate; own Binder items can have an expiration date.
 - v0.6 (29-Dec-2026): expiration dates on owner's letter, radio station license and flight review (per pilot; 14 CFR 61.56); operator permit good for life; details behind the chevron smaller, softer, not bold; wrapped tags line up.
