@@ -85,6 +85,7 @@ try:
     ok('own binder item has a date and warns',wait(lambda:'Expires 21-Apr-2027, before you return' in q.inner_text('#p-bind')))
     ok('AOE has both links; AFAC package is the day before',q.locator('#i-aoe .gos a').count()==2 and q.locator('#p-eve #i-fpmx-out').count()==1)
     q.locator('#p-two').screenshot(path='/tmp/q1.png');q.locator('#p-bind').screenshot(path='/tmp/q2.png')
+    ok('DVFR outbound last the day before, return kept',q.evaluate("[...document.querySelectorAll('#p-eve .it')].pop().id")=='i-dvfr-out' and q.locator('#p-ret #i-dvfr-ret').count()==1)
     ok('no Departure day; sections number 1 to 7',q.evaluate("[...document.querySelectorAll('.step-num')].map(e=>e.textContent).join('')")=='1234567' and q.locator('#p-day').count()==0 and q.evaluate("[...document.querySelectorAll('#p-ret .it')].map(e=>e.id).join()").find('i-dvfr-ret,i-distant')>0 and q.locator('#p-eve #i-ca-arr').count()==1)
     q.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('cfo.doc'));d['u.zz1']={v:{t:'Old day item',p:'day'},t:1};localStorage.setItem('cfo.doc',JSON.stringify(d))})()");q.reload();ok('own item from Departure day kept','Old day item' in q.inner_text('#p-ret'))
     ok('disclaimers',a.locator('#disc li').count()==7)
