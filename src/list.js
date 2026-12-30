@@ -20,6 +20,7 @@ const AFAC='https://afac-airport-contacts.netlify.app/',FPDOC='https://docs.goog
 // what goes in the one PDF attached to the AIU email; shown on both AIU lines
 const mk=(f,t)=>`<button type="button" class="inl" data-form="${f}">${t}</button>`;
 const AIUPDF=`pilot license, pilot medical, aircraft registration, airworthiness, ELT registration, insurance binder (English, plus Spanish if you have it), ${mk('own','notarized owner’s letter')} (if the aircraft isn’t in your own name) and ${mk('lopa','LOPA')}`;
+const DISTANT='For areas of limited radio contact: Maps tab, gear icon at the top. You’ll then see traffic well above you, such as airliners. In an emergency, call them on 121.5 by name, e.g. “Volaris 1234”, to get their attention and have them relay messages.';   // both directions
 const EAPIS=`File through ${L('https://flashpass.net','FlashPass')}, ${L('https://bajabushpilots.com','Baja Bush Pilots')} or ${L('https://eapis.cbp.dhs.gov','CBP eAPIS')}. Keep an e-copy of every email submitted on your behalf.`;
 // CBP's list of current fact sheets; ?field_airport_code_value=KSDM alone finds one airport (its other, blank search fields make it find nothing)
 const CBPFS='https://www.cbp.gov/newsroom/publications/general-aviation-airport-fact-sheets';
@@ -81,7 +82,7 @@ const ITEMS=[
 {id:'cbp',p:'ret',aoe:1,row:1,t:'Contact US CBP',cd:'From Canada: at least 2 hours, but less than 23 hours, before you arrive.',s:'Phone or email; varies by AOE',sc:{ca:'Canada: 2 to 23 hours ahead'},go:['AOE fact sheets',CBPFS],go2:['Write the email','#cbp'],subs:[['x','Contacted'],['perm','Permission received']],d:`Get permission to land before you depart. Each AOE sets its own method and lead time, from an hour to a business day; its CBP fact sheet has the phone, email and hours. If your ETA slips past their tolerance, often 15 or 30 minutes, contact them again.`,ver:'2026-12-29',src:['CBP fact sheets',CBPFS]},
 {id:'dogret',p:'ret',t:'Get Dog Certificate',s:'From a Mexican vet; within 5 days',when:['dog','mx'],go:['Vet list','https://www.gob.mx/senasica/documentos/directorio-de-mvra-en-clinicas-y-hospitales-veterinarios?state=published'],d:'The screwworm certificate for the US, with the inspection within 5 days before you return. It’s issued in Mexico, by a Mexican government vet or by a private vet authorized by SENASICA, Mexico’s animal health agency (an MVRA). Not every vet is, so find one on the list and book before you go.',ver:'2026-12-30',src:['USDA','https://www.aphis.usda.gov/pet-travel/another-country-to-us-import/dogs']},
 {id:'dvfr-ret',p:'ret',t:'Activate DVFR Return',alt:{ca:{t:'Activate VFR/DVFR Return'}},s:'If filed: just before departure',d:'Filing the plan alone isn’t enough; activate it too. If IFR, don’t cancel until you’re back in the US.'},
-{id:'distant',p:'ret',t:'Show Distant Traffic',s:'ForeFlight: Hide Distant Traffic off',d:'For areas of limited radio contact: Maps tab, gear icon at the top. You’ll then see traffic well above you, such as airliners. In an emergency, call them on 121.5 by name, e.g. “Volaris 1234”, to get their attention and have them relay messages.'},
+{id:'distant',p:'ret',t:'Show Distant Traffic',s:'ForeFlight: Hide Distant Traffic off',d:DISTANT},
 
 {id:'b-aiu',p:'bind',exp:1,g:'Pilot',t:'AIU Paperwork',s:'Application, or AIU and receipt',when:['mx'],go:['Email AFAC',AFAC],d:`Cover email plus one PDF with e-copies of your ${AIUPDF}.`},
 {id:'b-lic',cd:`Canada doesn’t accept student, recreational or sport pilot certificates (${TC}).`,p:'bind',g:'Pilot',t:'Pilot License',s:'Both sides, 3 copies',subs:PC},
@@ -112,6 +113,7 @@ const ITEMS=[
 {id:'f-ret',p:'ret',t:'Print US eAPIS Return',s:'One confirmation email'},
 {id:'f-mx',p:'eve',t:'Save Mexico eAPIS Emails',s:'Archive all in your email app',when:['mx'],subs:[['out','Outbound'],['ret','Return']],d:'Keep every email you get from Mexico eAPIS, for example in its own folder in your email app. Open them once before you go, and check that they still open in airplane mode.'},
 {id:'dvfr-out',p:'eve',t:'Activate DVFR Outbound',alt:{ca:{t:'Activate VFR/DVFR Outbound'}},s:'If filed: just before departure',d:'Filing the plan alone isn’t enough; activate it too, on departure day.'},
+{id:'distant-out',p:'eve',t:'Show Distant Traffic',s:'ForeFlight: Hide Distant Traffic off',d:DISTANT},
 
 {id:'o-pp',p:'bring',t:'Passports',s:'For all travelers'},{id:'o-key',p:'bring',t:'Aircraft Keys',s:'And badge'},{id:'o-bind',p:'bring',t:'The Binder'},
 {id:'o-mxn',p:'bring',t:'Mexican Pesos',when:['mx'],go:['Order','https://order.ceifx.com/']},{id:'o-wal',p:'bring',t:'Wallet'},{id:'o-cush',p:'bring',t:'Seat Cushions'},{id:'o-hs',p:'bring',t:'Third Headset'},

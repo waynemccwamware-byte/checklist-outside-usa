@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.43 (30-Dec-2026): Show Distant Traffic is in Day before departing the US too, after Activate DVFR Outbound (id distant-out).
 - v0.42 (30-Dec-2026): File eAPIS Return: clearer timing, rechecked against 19 CFR 122.22(b)(2): 60 minutes before departing the foreign airport. CBP, not DHS, in the text.
 - v0.41 (30-Dec-2026): cloud-folder items say "Download it or make it available offline" (five lines and the Binder's instruction).
 - v0.40 (30-Dec-2026): BasicMed Document is now BasicMed Recognized in Mx.
