@@ -89,6 +89,7 @@ try:
     ca=page();ok('no Canada warning on a Mexico trip',not ca.locator('#cwarn').is_visible() and ca.locator('#i-ca-med').count()==0)
     ca.click('[data-t="ca"]');ca.click('[data-t="bmed"]');ok('Canada + BasicMed warns',ca.locator('#cwarn').is_visible() and ca.locator('#p-prep #i-ca-med').count()==1 and 'next action' in ca.inner_text('#i-b-med'))
     ca.click('[data-t="mx"]');ok('Canada only: medical certificate, radio papers required, no Mexico lines','3 copies' in ca.inner_text('#i-b-med') and 'Required in Canada' in ca.inner_text('#i-b-rsl') and 'rarely' not in ca.inner_text('#i-b-rop') and ca.locator('#i-aiu,#i-adsb1090,#i-o-mxn').count()==0 and 'the paper copies. ' in ca.inner_text('#p-bind'))
+    ok('schedule shows for Canada only, both ways',ca.locator('#p-eve #i-sched').count()==1 and ca.locator('#p-ret #i-sched-ret').count()==1)
     ca.click('[data-t="exp"]');ca.click('[data-t="dog"]');bad=ca.evaluate("[...document.querySelectorAll('.ds,.ti')].filter(e=>e.getBoundingClientRect().height>24).map(e=>e.textContent)");ok('Canada lines fit iPhone '+str(bad),not bad)
     ca.screenshot(path='/tmp/ca.png',full_page=True)
     ok('schedule before each flight',q.locator('#p-eve #i-sched').count()==1 and q.evaluate("document.querySelector('#p-ret .it').id")=='i-sched-ret' and 'return to the US' in q.inner_text('#p-ret h2'))
