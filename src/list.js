@@ -6,6 +6,7 @@
 //    deadline first (sc = the description when that trip setup key is on). Everything else goes in d, behind the chevron.
 //  - New item: set added (yyyy-mm-dd). It shows "New" to anyone who started before that date.
 //  - Items in the bind section keep their checks when a new trip starts (keep:1). exp:1 = one expiration date; exp:'subs' = one per pilot.
+//  - rare:1 = rarely asked for. ec:1 = stored in cloud folder, no paper copy needed. The two are independent.
 //  - ver = date the requirement was last checked against src. Leave it out if it hasn't been.
 // Fields: p phase, t title, s description, sc {setup key: description}, d details (HTML), go [label,url], when (trip setup keys, all must be on), subs [[id,label,when?]], opt, rare
 const UPDATED='2026-12-29';
@@ -70,7 +71,7 @@ const ITEMS=[
 {id:'b-aiu',p:'bind',exp:1,g:'Pilot',t:'AIU Paperwork',s:'Application, or AIU and receipt',when:['mx'],go:['Email AFAC',AFAC],d:'Cover email plus one PDF with e-copies of: pilot license, medical, aircraft registration, airworthiness, ELT registration, insurance binder, notarized owner letter (if needed) and LOPA.'},
 {id:'b-lic',p:'bind',g:'Pilot',t:'Pilot License',s:'Both sides, 3 copies',subs:PC},
 {id:'b-med',p:'bind',exp:'subs',g:'Pilot',t:'Pilot Medical',s:'3 copies',subs:PC},
-{id:'b-bmed',p:'bind',g:'Pilot',t:'BasicMed Document',s:'E-copy, for Mexico',when:['mx','bmed'],go:['Document','https://drive.google.com/open?id=1G4BEdollAPX7lPp0CX1WnXAz9mzOsZVV']},
+{id:'b-bmed',p:'bind',ec:1,g:'Pilot',t:'BasicMed Document',s:'For Mexico',d:'Stored in your cloud folder; no paper copy needed. Download it before you go, so it opens without a signal.',when:['mx','bmed'],go:['Document','https://drive.google.com/open?id=1G4BEdollAPX7lPp0CX1WnXAz9mzOsZVV']},
 {id:'b-log',p:'bind',g:'Pilot',rare:1,t:'Logbook Summary',subs:PC},
 {id:'b-rop',p:'bind',g:'Pilot',rare:1,t:'Radio Operator Permit',go:['fcc.gov','https://www.fcc.gov']},
 {id:'b-fr',p:'bind',g:'Pilot',rare:1,t:'Flight Review or IPC',s:'Latest logbook entry',subs:PC},
@@ -78,17 +79,17 @@ const ITEMS=[
 {id:'b-llc',p:'bind',g:'Aircraft',t:'Owner’s Permission Letter',s:'Notarized',when:['llc'],go:['Example','https://drive.google.com/file/d/16FId7ocHJBjvVL6KMjjHUWIUuVivEZu8/view?usp=sharing']},
 {id:'b-reg',p:'bind',exp:1,g:'Aircraft',t:'Registration',s:'Not expired'},
 {id:'b-aw',p:'bind',g:'Aircraft',t:'Airworthiness Certificate'},
-{id:'b-elt',p:'bind',g:'Aircraft',t:'ELT Registration',s:'406 MHz',go:['NOAA','https://beaconregistration.noaa.gov']},
+{id:'b-elt',p:'bind',exp:1,g:'Aircraft',t:'ELT Registration',s:'406 MHz; renew every 2 years',go:['NOAA','https://beaconregistration.noaa.gov'],d:'NOAA registration expires every 2 years. NOAA sends a reminder starting about 2 months before.',ver:'2026-12-29',src:['NOAA','https://beaconregistration.noaa.gov/RGDB/faq']},
 {id:'b-ins',p:'bind',exp:1,g:'Aircraft',t:'Insurance Binder',s:'With summary of coverage',sc:{mx:'Must explicitly state Mexico'},subs:[['en','English'],['es','Spanish (rarely asked for)','mx']],d:`For Mexico, it <b>must explicitly state Mexico</b> in the coverage area (${L('https://drive.google.com/file/d/1rceIaYQKwe2j_hEaA0XL15MDZ8GBZPZE/view?usp=sharing','reference document')}). Optional: a Mexican-issued policy, e.g. through ${L('https://bajabushpilots.com','Baja Bush Pilots')}.`},
-{id:'b-pol',p:'bind',g:'Aircraft',rare:1,t:'Full Insurance Policy',s:'Complete copy',d:'An e-copy stored offline is fine.'},
+{id:'b-pol',p:'bind',ec:1,g:'Aircraft',rare:1,t:'Full Insurance Policy',s:'Complete copy',d:'Stored in your cloud folder; no paper copy needed. Download it before you go, so it opens without a signal.'},
 {id:'b-lopa',p:'bind',g:'Aircraft',t:'LOPA',s:'Passenger seating layout',when:['mx'],go:['4-seat example','https://docs.google.com/spreadsheets/d/1bb4zYvKnfnl2DUjwpDOzuqqwHh9jUdTpXCBwioPc8W8/edit']},
 {id:'b-cbp',p:'bind',exp:1,g:'Aircraft',t:'CBP Decal',s:'With receipt; renew yearly',go:['DTOPS','https://dtops.cbp.dhs.gov'],d:'Renew every year.'},
 {id:'b-lim',p:'bind',g:'Aircraft',rare:1,t:'Operating Limitations',d:'For example, chapter 2 of the AFM/POH.'},
 {id:'b-wb',p:'eve',rare:1,t:'Print Weight and Balance',s:'For the actual loading',d:'For example, from ForeFlight.'},
 {id:'b-rsl',p:'bind',g:'Aircraft',rare:1,t:'Radio Station License',go:['fcc.gov','https://www.fcc.gov']},
-{id:'b-mx',p:'bind',g:'Aircraft',rare:1,t:'Maintenance Records',subs:[['ann','Latest annual entries'],['full','Full logbook']],d:'An e-copy of the full logbook stored offline is fine.'},
-{id:'b-afm',p:'bind',g:'Aircraft',rare:1,t:'Flight Manual',s:'AFM/POH, including the MEL',d:'An e-copy stored offline is fine.'},
-{id:'b-noise',p:'bind',g:'Aircraft',rare:1,t:'Noise Certificate',d:'An e-copy stored offline is fine.'},
+{id:'b-mx',p:'bind',g:'Aircraft',rare:1,t:'Maintenance Records',subs:[['ann','Latest annual entries'],['full','Full logbook (stored in cloud folder)']],d:'The full logbook can stay in your cloud folder; no paper copy needed. Download it before you go, so it opens without a signal.'},
+{id:'b-afm',p:'bind',ec:1,g:'Aircraft',rare:1,t:'Flight Manual',s:'AFM/POH with MEL',d:'Stored in your cloud folder; no paper copy needed. Download it before you go, so it opens without a signal.'},
+{id:'b-noise',p:'bind',ec:1,g:'Aircraft',rare:1,t:'Noise Certificate',d:'Stored in your cloud folder; no paper copy needed. Download it before you go, so it opens without a signal.'},
 {id:'f-out',p:'eve',t:'Print eAPIS Outbound',s:'US confirmation email'},
 {id:'f-ret',p:'ret',t:'Print eAPIS Return',s:'US confirmation email'},
 {id:'f-mx',p:'eve',t:'Print Mexican APIS',s:'Emails from FlashPass',when:['mx'],subs:[['out','Outbound'],['ret','Return']]},

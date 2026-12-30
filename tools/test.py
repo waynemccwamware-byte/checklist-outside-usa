@@ -71,6 +71,8 @@ try:
     q=page();q.click('[data-view="all"]');[q.click(f'[data-t="{k}"]') for k in('ca','cop','bmed','exp','water','dog')]
     bad=q.evaluate("[...document.querySelectorAll('.ds,.ti')].filter(e=>e.getBoundingClientRect().height>24).map(e=>e.textContent)");ok('titles and descriptions fit one line on iPhone '+str(bad),not bad)
     ok('Canada changes the CBP line','2 to 23 hours' in q.inner_text('#i-cbp'));ok('gray chevron only without details',q.locator('#i-o-cook .bare').count()==1 and q.locator('#i-aiu .bare').count()==0)
+    ok('cloud folder tag on four items, apart from rarely asked for',q.locator('.it .tag.ec').count()==4 and 'rarely' not in q.inner_text('#i-b-bmed'))
+    ok('ELT has an expiration date',q.evaluate("document.querySelector('[data-o=\"b-elt\"]').click(),!!document.querySelector('[data-date=\"e.b-elt.x\"]')"))
     q.locator('#p-two').screenshot(path='/tmp/q1.png');q.locator('#p-bind').screenshot(path='/tmp/q2.png')
     ok('disclaimers',a.locator('#disc li').count()==7)
     ok('sign-in line fits on iPhone',q.evaluate("document.querySelector('#stop').getBoundingClientRect().height<34"))
