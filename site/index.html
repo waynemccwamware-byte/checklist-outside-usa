@@ -346,7 +346,8 @@ input[type=text],input[type=email],textarea{color:var(--text-primary);width:100%
 //  - Every line: t = 2 to 4 word Title (verb first for things to do, a noun for things to carry); s = one-line description, 40 characters at most,
 //    deadline first (sc = the description when that trip setup key is on). Everything else goes in d, behind the chevron.
 //  - New item: set added (yyyy-mm-dd). It shows "New" to anyone who started before that date.
-//  - Items in the bind section keep their checks when a new trip starts (keep:1). exp:1 = one expiration date; exp:'subs' = one per pilot; xl = the date's label, if not Expires.
+//  - Items in the bind section keep their checks when a new trip starts (keep:1). exp:1 = one expiration date; exp:'subs' = one per pilot; xl = the date's label, if not Expires. due:1 = say Due, not Expires.
+//  - alt:{setup key:{fields}} replaces those fields while that trip setup key is on.
 //  - rare:1 = rarely asked for. ec:1 = stored in cloud folder, no paper copy needed. The two are independent.
 //  - ver = date the requirement was last checked against src. Leave it out if it hasn't been.
 // Fields: p phase, t title, s description, sc {setup key: description}, d details (HTML), go [label,url], when (trip setup keys, all must be on), subs [[id,label,when?]], opt, rare
@@ -411,7 +412,8 @@ const ITEMS=[
 
 {id:'b-aiu',p:'bind',exp:1,g:'Pilot',t:'AIU Paperwork',s:'Application, or AIU and receipt',when:['mx'],go:['Email AFAC',AFAC],d:'Cover email plus one PDF with e-copies of: pilot license, medical, aircraft registration, airworthiness, ELT registration, insurance binder, notarized owner letter (if needed) and LOPA.'},
 {id:'b-lic',p:'bind',g:'Pilot',t:'Pilot License',s:'Both sides, 3 copies',subs:PC},
-{id:'b-med',p:'bind',exp:'subs',g:'Pilot',t:'Pilot Medical',s:'3 copies',subs:PC},
+{id:'b-med',p:'bind',exp:'subs',g:'Pilot',t:'Pilot Medical',s:'3 copies',subs:PC,d:'A medical certificate is good through the end of a month. Third class: the 24th month after the exam if you were 40 or older, or the 60th if you were under 40. For example, 40 or older with an exam on 15-Jul-2025: good through 31-Jul-2027.',ver:'2026-12-29',src:['14 CFR 61.23','https://www.law.cornell.edu/cfr/text/14/61.23'],
+ alt:{bmed:{s:'BasicMed: next action, every 2 years',xl:'Next due',due:1,d:'Enter whichever comes first: your online course (every 24 calendar months, through month-end) or your physician’s exam (every 48 months, to the day). BasicMed isn’t valid unless both are current. Bring 3 copies of the course certificate, and carry the CMEC form.',src:['FAA Safety Briefing, Jul/Aug 2017','https://www.faa.gov/sites/faa.gov/files/licenses_certificates/airmen_certification/basic_med/JulAug2017.pdf']}}},
 {id:'b-bmed',p:'bind',ec:1,g:'Pilot',t:'BasicMed Document',s:'For Mexico',d:'Stored in your cloud folder; no paper copy needed. Download it before you go, so it opens without a signal.',when:['mx','bmed'],go:['Document','https://drive.google.com/open?id=1G4BEdollAPX7lPp0CX1WnXAz9mzOsZVV']},
 {id:'b-log',p:'bind',g:'Pilot',rare:1,t:'Logbook Summary',subs:PC},
 {id:'b-rop',p:'bind',g:'Pilot',rare:1,t:'Radio Operator Permit',s:'Good for life',go:['fcc.gov','https://www.fcc.gov'],d:'The FCC issues the Restricted Radiotelephone Operator Permit for the holder’s lifetime.',ver:'2026-12-29',src:['FCC','https://www.fcc.gov/wireless/bureau-divisions/mobility-division/commercial-radio-operator-license-program/commercial-0']},
@@ -440,7 +442,7 @@ const ITEMS=[
 {id:'o-mxn',p:'bring',t:'Mexican Pesos',when:['mx'],go:['Order','https://order.ceifx.com/']},{id:'o-wal',p:'bring',t:'Wallet'},{id:'o-cush',p:'bring',t:'Seat Cushions'},{id:'o-hs',p:'bring',t:'Third Headset'},
 {id:'o-life',p:'bring',t:'Life Jackets',when:['water']},{id:'o-tie',p:'bring',t:'Tie-downs',s:'Ropes and chocks'},{id:'o-claw',p:'bring',t:'The Claw Tie-downs',s:'If parking on dirt'},{id:'o-prop',p:'bring',t:'Prop Lock',s:'If the field isn’t secured'},{id:'o-bag',p:'bring',t:'Flight Bag'},{id:'o-lun',p:'bring',t:'Lunch'},{id:'o-cook',p:'bring',t:'Cookies'}];
 (()=>{'use strict';
-const VERSION='v0.6',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.7',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
 // trip = when the current trip started (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
@@ -454,11 +456,12 @@ const on=k=>!!val('s.'+k,TOGGLES_ON.includes(k))&&(k!=='dom'||!!val('s.mx',true)
 const applies=w=>(w||[]).every(on),trip0=()=>val('trip',0);
 const kept=i=>!!PHASES.find(p=>p.id===i.p)?.keep,chk=(i,s)=>{const e=doc['c.'+i.id+'.'+s];return e&&(kept(i)||e.t>=trip0())?+e.v||0:0};
 const rev=i=>i.rev||1;const subs=i=>(i.subs||[['x','']]).filter(s=>!s[2]||on(s[2]));
-const own=()=>Object.keys(doc).filter(k=>k.startsWith('u.')&&doc[k].v).map(k=>({id:k,own:1,p:doc[k].v.p,t:doc[k].v.t,k:doc[k].t})).sort((a,b)=>a.id<b.id?-1:1);
+const own=()=>Object.keys(doc).filter(k=>k.startsWith('u.')&&doc[k].v).map(k=>({id:k,own:1,exp:doc[k].v.p==='bind'?1:0,p:doc[k].v.p,t:doc[k].v.t,k:doc[k].t})).sort((a,b)=>a.id<b.id?-1:1);
 const desc=i=>{for(const k in i.sc||{})if(on(k))return i.sc[k];return i.s||''};
 const hidden=i=>!!val('h.'+i.id,0);
 const st=i=>{const v=subs(i).map(s=>chk(i,s[0])),done=v.every(x=>x>=rev(i)),stale=v.some(x=>x&&x<rev(i));return{done,stale,some:v.some(x=>x>=rev(i))}};
-const all=()=>[...ITEMS,...own()];
+const alt=i=>{for(const k in i.alt||{})if(on(k))return{...i,...i.alt[k]};return i};
+const all=()=>[...ITEMS.map(alt),...own()];
 // ---- dates: typed dd-mmm-yyyy (looser forms accepted), stored yyyy-mm-dd
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dmy=s=>{const[y,m,d]=s.split('-');return d+'-'+MON[m-1]+'-'+y},iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -477,7 +480,7 @@ function parseDay(s){
 const due=p=>{const d=p.off&&val('s.'+p.off[0],'');return d?add(d,p.off[1]):''};
 // ---- expiration dates (binder): flagged when they run out before the trip ends
 const exps=i=>!i.exp?[]:(i.exp==='subs'?subs(i):[['x','']]).map(s=>{const v=val('e.'+i.id+'.'+s[0],''),R=val('s.ret',''),D=R||val('s.dep',''),gone=v&&v<today(),bad=!!v&&(gone||(!!D&&v<D));
-  return{k:'e.'+i.id+'.'+s[0],l:s[1]&&subs(i).length>1?s[1]:'',v,bad,m:!v?'':(gone?'Expired '+dmy(v):'Expires '+dmy(v)+(bad?', before you '+(R?'return':'depart'):''))}});
+  return{k:'e.'+i.id+'.'+s[0],l:s[1]&&subs(i).length>1?s[1]:'',v,bad,m:!v?'':(gone?(i.due?'Was due ':'Expired ')+dmy(v):(i.due?'Due ':'Expires ')+dmy(v)+(bad?', before you '+(R?'return':'depart'):''))}});
 const lapse=i=>exps(i).some(x=>x.bad);
 const dateF=(k,v,l)=>`<div class="df"><label>${l}<span class="datef"><input type="text" data-date="${k}" value="${v?dmy(v):''}" autocomplete="off" placeholder="dd-mmm-yyyy"><span class="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" data-cal="${k}" tabindex="-1" aria-label="Pick a date: ${l}"></span></span></label><span class="err" role="status"></span></div>`;
 // a redraw waits until the finger or mouse is up, so the tap that ended an edit isn't lost, and until typing ends

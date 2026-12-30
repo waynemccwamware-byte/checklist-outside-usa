@@ -5,7 +5,8 @@
 //  - Every line: t = 2 to 4 word Title (verb first for things to do, a noun for things to carry); s = one-line description, 40 characters at most,
 //    deadline first (sc = the description when that trip setup key is on). Everything else goes in d, behind the chevron.
 //  - New item: set added (yyyy-mm-dd). It shows "New" to anyone who started before that date.
-//  - Items in the bind section keep their checks when a new trip starts (keep:1). exp:1 = one expiration date; exp:'subs' = one per pilot; xl = the date's label, if not Expires.
+//  - Items in the bind section keep their checks when a new trip starts (keep:1). exp:1 = one expiration date; exp:'subs' = one per pilot; xl = the date's label, if not Expires. due:1 = say Due, not Expires.
+//  - alt:{setup key:{fields}} replaces those fields while that trip setup key is on.
 //  - rare:1 = rarely asked for. ec:1 = stored in cloud folder, no paper copy needed. The two are independent.
 //  - ver = date the requirement was last checked against src. Leave it out if it hasn't been.
 // Fields: p phase, t title, s description, sc {setup key: description}, d details (HTML), go [label,url], when (trip setup keys, all must be on), subs [[id,label,when?]], opt, rare
@@ -70,7 +71,8 @@ const ITEMS=[
 
 {id:'b-aiu',p:'bind',exp:1,g:'Pilot',t:'AIU Paperwork',s:'Application, or AIU and receipt',when:['mx'],go:['Email AFAC',AFAC],d:'Cover email plus one PDF with e-copies of: pilot license, medical, aircraft registration, airworthiness, ELT registration, insurance binder, notarized owner letter (if needed) and LOPA.'},
 {id:'b-lic',p:'bind',g:'Pilot',t:'Pilot License',s:'Both sides, 3 copies',subs:PC},
-{id:'b-med',p:'bind',exp:'subs',g:'Pilot',t:'Pilot Medical',s:'3 copies',subs:PC},
+{id:'b-med',p:'bind',exp:'subs',g:'Pilot',t:'Pilot Medical',s:'3 copies',subs:PC,d:'A medical certificate is good through the end of a month. Third class: the 24th month after the exam if you were 40 or older, or the 60th if you were under 40. For example, 40 or older with an exam on 15-Jul-2025: good through 31-Jul-2027.',ver:'2026-12-29',src:['14 CFR 61.23','https://www.law.cornell.edu/cfr/text/14/61.23'],
+ alt:{bmed:{s:'BasicMed: next action, every 2 years',xl:'Next due',due:1,d:'Enter whichever comes first: your online course (every 24 calendar months, through month-end) or your physician’s exam (every 48 months, to the day). BasicMed isn’t valid unless both are current. Bring 3 copies of the course certificate, and carry the CMEC form.',src:['FAA Safety Briefing, Jul/Aug 2017','https://www.faa.gov/sites/faa.gov/files/licenses_certificates/airmen_certification/basic_med/JulAug2017.pdf']}}},
 {id:'b-bmed',p:'bind',ec:1,g:'Pilot',t:'BasicMed Document',s:'For Mexico',d:'Stored in your cloud folder; no paper copy needed. Download it before you go, so it opens without a signal.',when:['mx','bmed'],go:['Document','https://drive.google.com/open?id=1G4BEdollAPX7lPp0CX1WnXAz9mzOsZVV']},
 {id:'b-log',p:'bind',g:'Pilot',rare:1,t:'Logbook Summary',subs:PC},
 {id:'b-rop',p:'bind',g:'Pilot',rare:1,t:'Radio Operator Permit',s:'Good for life',go:['fcc.gov','https://www.fcc.gov'],d:'The FCC issues the Restricted Radiotelephone Operator Permit for the holder’s lifetime.',ver:'2026-12-29',src:['FCC','https://www.fcc.gov/wireless/bureau-divisions/mobility-division/commercial-radio-operator-license-program/commercial-0']},
