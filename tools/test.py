@@ -30,7 +30,7 @@ try:
     a.fill('#dep','9 jan 2027');a.press('#dep','Tab');a.fill('#ret','16-Jan-2027');a.press('#ret','Tab')
     ok('dates',wait(lambda:a.input_value('#dep')=='09-Jan-2027' and 'by 07-Jan-2027' in a.inner_text('#p-two .step-sub') and '15-Jan-2027' in a.inner_text('#p-ret .step-sub')))
     pills=lambda p:p.evaluate("[...document.querySelectorAll('.pill[aria-pressed=true]')].map(e=>e.dataset.t).join()")
-    ok('default pills',pills(a)=='mx,dom,llc');a.click('[data-t="llc"]');a.reload();ok('own pill choice kept',pills(a)=='mx,dom');a.click('[data-t="llc"]')
+    ok('default pills',pills(a)=='mx,llc');a.click('[data-t="llc"]');a.reload();ok('own pill choice kept',pills(a)=='mx');a.click('[data-t="llc"]')
     a.click('[data-t="ca"]');ok('Canada on',a.locator('#i-ca-call').count()==1)
     a.click('[data-t="cop"]');ok('copilot subs',box(a,'b-lic','sic').count()==1)
     box(a,'b-lic','pic').check();ok('half done',not box(a,'b-lic').is_checked() and box(a,'b-lic').evaluate('e=>e.indeterminate'))

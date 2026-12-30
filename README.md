@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.11 (29-Dec-2026): Pre-fill Paper Plans dropped, with its Flights within Mexico setup pill; AOE layout points to the new slides; Baja example spreadsheet link dropped (Day's Flight Schedule app replaces it).
 - v0.10 (29-Dec-2026): Contact US CBP, with a US AOE field (shared airport field) that opens that airport's CBP fact sheet; Permission received; phone numbers dropped.
 - v0.9 (29-Dec-2026): Day's Flight Schedule links to the app; Save Mexico eAPIS Emails (cloud folder); the two paper flight plan lines merged, optional.
 - v0.8 (29-Dec-2026): Check Your Airfields (license and pre-fly, in Mexican Airstrips); Contact Airport of Entry with two links; Confirmation received; AFAC packages a day or two ahead, outbound moved to the day before.

@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.10',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.11',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
 // trip = when the current trip started (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
@@ -8,7 +8,7 @@ const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}
 let doc=lsGet('cfo.doc',{}),view=lsGet('cfo.view','mine'),fold=lsGet('cfo.fold',{}),open=new Set();
 const val=(k,d)=>doc[k]?doc[k].v:d;
 function set(k,v){const now=Date.now();if(!doc.first)doc.first={v:now,t:now};doc[k]={v,t:Math.max(now,(doc[k]?.t||0)+1)};lsSet('cfo.doc',doc);sync.soon()}
-const on=k=>!!val('s.'+k,TOGGLES_ON.includes(k))&&(k!=='dom'||!!val('s.mx',true));
+const on=k=>!!val('s.'+k,TOGGLES_ON.includes(k));
 const applies=w=>(w||[]).every(on),trip0=()=>val('trip',0);
 const kept=i=>!!PHASES.find(p=>p.id===i.p)?.keep,chk=(i,s)=>{const e=doc['c.'+i.id+'.'+s];return e&&(kept(i)||e.t>=trip0())?+e.v||0:0};
 const rev=i=>i.rev||1;const subs=i=>(i.subs||[['x','']]).filter(s=>!s[2]||on(s[2]));

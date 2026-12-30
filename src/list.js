@@ -1,5 +1,5 @@
 // The master checklist. Rules:
-//  - Retired ids: ca-us (into cbp), f-fp (into domfp).
+//  - Retired ids: ca-us (into cbp), f-fp and domfp (paper flight plans, dropped). Retired setup key: dom.
 //  - id never changes and is never reused: users' check marks hang on it. Reword, reorder or move items freely.
 //  - Requirement changed? raise rev, set revDate and revNote: anyone who had checked it is asked to recheck.
 //    Typo or rewording only: leave rev alone.
@@ -28,8 +28,8 @@ const DISC=[
  '<b>“Checked against … on” means that day only.</b> Items without a date haven’t been checked against an official source for this list.',
  '<b>Paper and offline copies are snapshots.</b> Open the app with a connection before each trip to get the latest list.',
  '<b>No warranty of any kind.</b> Use it at your own risk.'];
-const TOGGLES=[['mx','Mexico'],['ca','Canada'],['dom','Flights within Mexico','mx'],['cop','Copilot'],['bmed','BasicMed'],['llc','Aircraft not in my own name'],['exp','Experimental'],['water','Crossing water'],['dog','Dog']];
-const TOGGLES_ON=['mx','dom','llc'];   // on until the user taps them; their own choice is then kept
+const TOGGLES=[['mx','Mexico'],['ca','Canada'],['cop','Copilot'],['bmed','BasicMed'],['llc','Aircraft not in my own name'],['exp','Experimental'],['water','Crossing water'],['dog','Dog']];
+const TOGGLES_ON=['mx','llc'];   // on until the user taps them; their own choice is then kept
 const PHASES=[
  {id:'bind',t:'Start or Refresh Your Binder',pdf:'Binder',two:1,keep:1},
  {id:'prep',t:'Weeks before'},
@@ -49,7 +49,7 @@ const ITEMS=[
 
 {id:'dbs',p:'two',t:'Update Databases',s:'Include international coverage',subs:[['panel','Panel (e.g. G1000)'],['ff','ForeFlight']]},
 {id:'vigente',p:'two',t:'Check Your Airfields',s:'License current; pre-fly the approach',when:['mx'],row:1,go:['Mexican Airstrips','https://airfield-kml-builder.netlify.app/'],subs:[['x','License'],['fly','Pre-flown']],d:`Look up each airfield in Mexican Airstrips. Its AFAC license should show as current (“vigente”), with an expiration date. Then pre-fly it with the 3-D preview and Fly the approach. Second source for the license: ${L('https://airports.robrc.net/','robrc.net')}.`},
-{id:'aoe',p:'two',t:'Contact Airport of Entry',s:'Phone or WhatsApp',when:['mx'],subs:[['fuel','Fuel'],['hrs','Hours']],row:1,go:['AOE Details','https://docs.google.com/spreadsheets/d/1Z25nsn4FikfLUuPF8mj9Rrt553BsqPG0hHV7b6x9xCs/edit'],go2:['AFAC Airport Contacts',AFAC],d:`Confirm they have fuel (avgas is <i>Gasavión</i>) and their hours of operation. See also the Baja Bush Pilots subforum for that airport, and the ${L('https://docs.google.com/presentation/d/1A69W_4S9O5hUZxHBk9QuclIeDa0zbJEw1sFJgOFRUNM/edit?slide=id.g3ec26cbb446_0_109#slide=id.g3ec26cbb446_0_109','layout of a typical AOE')}.`},
+{id:'aoe',p:'two',t:'Contact Airport of Entry',s:'Phone or WhatsApp',when:['mx'],subs:[['fuel','Fuel'],['hrs','Hours']],row:1,go:['AOE Details','https://docs.google.com/spreadsheets/d/1Z25nsn4FikfLUuPF8mj9Rrt553BsqPG0hHV7b6x9xCs/edit'],go2:['AFAC Airport Contacts',AFAC],d:`Confirm they have fuel (avgas is <i>Gasavión</i>) and their hours of operation. See also the Baja Bush Pilots subforum for that airport, and the ${L('https://docs.google.com/presentation/d/12ObwLkAinbLdJDO0l-M5pbQQY38RKxasE0M9ZZqmDeI/edit?usp=sharing','layout of a typical AOE')}.`},
 {id:'aiu',p:'two',t:'Email AIU Application',s:'2+ days before you arrive',when:['mx'],go:['Email AFAC',AFAC],subs:[['sent','Emailed'],['conf','Confirmation received']],d:`The AIU is Mexico’s Entry Permit. Email the application to your Airport of Entry <b>no later than 2 days before you arrive in Mexico.</b> Include your contact and flight details. What you get back varies. Best case, it’s an email or text saying you’re approved. If you’ve heard nothing, call or WhatsApp the airport’s AFAC office. <span class="am">Don’t depart the US until they confirm your AIU application is good.</span> The binder section lists what goes in the PDF. If you have a current AIU, bring the AIU and its payment receipt instead.`},
 {id:'dogform',p:'two',t:'File Dog Form',s:'CDC form, for the return',when:['dog'],go:['CDC form','https://www.cdc.gov/importation/dogs/dog-import-form-instructions.html'],d:'One per dog. Your dog’s rabies vaccination must be current, and it must be microchipped.'},
 {id:'dogout',p:'two',t:'Get US Vet Exam',s:'Dog: under 5 days before Mexico',when:['dog','mx'],d:'A screwworm exam by a US vet, less than 5 days before you cross into Mexico.'},
@@ -59,8 +59,7 @@ const ITEMS=[
 {id:'eapis-out',p:'eve',t:'File eAPIS Outbound',s:'60+ minutes before departure',subs:[['us','US'],['mx','Mexico','mx']],d:`<b>At least 60 minutes before you depart the US</b>; about a day ahead is better. ${EAPIS} Wait for CBP’s clearance before you depart.`,ver:'2026-12-29',src:['CBP guide','https://www.faasafety.gov/files/events/GL/GL15/2024/GL15129201/CBP_Private_Air_Guide_3_0_(Jan_2015).pdf']},
 {id:'fpl-out',p:'eve',t:'File Flight Plan Outbound',s:'IFR or DVFR',d:'File from your last US departure airport. ForeFlight takes it up to 27 days ahead; about a day is good.'},
 {id:'ca-call',p:'eve',t:'Call Canada CBSA',s:'2 to 48 hours before arrival',when:['ca'],go:['888-226-7277','tel:+18882267277'],d:'Telephone Reporting Centre: at least 2 hours and no more than 48 hours before you arrive in Canada.',ver:'2026-12-29',src:['CBSA','https://www.cbsa-asfc.gc.ca/prog/canpass/generalavi-eng.html']},
-{id:'sched',p:'eve',opt:1,t:'Day’s Flight Schedule',s:'Times, fuel and stops',when:['mx'],go:['Open app','https://days-flight-schedule.netlify.app/'],d:`Build the day in our Day’s Flight Schedule app and print it or save the PDF. See also ${L('https://docs.google.com/spreadsheets/d/17gmigDB27SAuPpuTUciicvdqgyZiQeT4kP_6w8UJtRw/edit?usp=sharing','a Baja example with an action list')}.`},
-{id:'domfp',p:'eve',opt:1,t:'Pre-fill Paper Plans',s:'2 per stop, for flights within Mexico',when:['mx','dom'],d:`Partly fill in the paper flight plans before you go, and bring extra copies. Forms: ${L('https://drive.google.com/file/d/1xFW1fG0MLqlOZE9TDH_hAFFpl-0Qb_z0/view?usp=sharing','Mexican domestic flight plan')} or ${L('https://flashpass.net/docs/Flight_Plan.pdf','FlashPass version')}.`},
+{id:'sched',p:'eve',opt:1,t:'Day’s Flight Schedule',s:'Times, fuel and stops',when:['mx'],go:['Open app','https://days-flight-schedule.netlify.app/'],d:`Build the day in our Day’s Flight Schedule app and print it or save the PDF.`},
 
 {id:'dvfr-out',p:'day',t:'Activate DVFR',s:'If filed: just before departure',d:'Filing a DVFR plan alone isn’t enough; activate it too. If IFR, don’t cancel until you’re across the border.'},
 {id:'distant',p:'day',t:'Show Distant Traffic',s:'ForeFlight: Hide Distant Traffic off',d:'For areas of limited radio contact: Maps tab, gear icon at the top. You’ll then see traffic well above you, such as airliners. In an emergency, call them on 121.5 by name, e.g. “Volaris 1234”, to get their attention and have them relay messages.'},
