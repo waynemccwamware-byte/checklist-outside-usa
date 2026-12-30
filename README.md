@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.23 (30-Dec-2026): Saved trips: each keeps its own dates, buttons, checks and notes; the binder, hidden lines and own items are shared. Binder items that run out before the open trip ends are listed under its dates and emailed once to signed-in users (op=flags).
 - v0.22 (30-Dec-2026): Check Your Airfields has an Emergency strips checkbox.
 - v0.21 (30-Dec-2026): Check Your Airfields also covers emergency strips, with a second link to Planning Emergency Airstrips in Mexico.
 - v0.20 (30-Dec-2026): While signed out, the sign-in line at the top is amber; signed in, it stays quiet.

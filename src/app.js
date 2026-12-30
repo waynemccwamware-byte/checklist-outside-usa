@@ -1,16 +1,28 @@
 (()=>{'use strict';
-const VERSION='v0.22',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.23',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
-// trip = when the current trip started (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
+// trip = when the first trip was last started over (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
+// Trips: the first one uses the plain keys below; every later one keeps its own setup, dates, checks and notes under t.<trip>.<key>.
+// tr.<trip> = when it was made, null = deleted (tr.0 = the first). Shared by all trips: binder checks and notes, expirations, hidden lines, own items, folder link.
 // s.<setup> · c.<item>.<sub> = rev checked, 0 = unchecked · h.<item> = hidden · n.<item> = note · u.<id> = own item {t,p} or null
 //MERGE
 let doc=lsGet('cfo.doc',{}),view=lsGet('cfo.view','mine'),fold=lsGet('cfo.fold',{}),open=new Set();
-const val=(k,d)=>doc[k]?doc[k].v:d;
-function set(k,v){const now=Date.now();if(!doc.first)doc.first={v:now,t:now};doc[k]={v,t:Math.max(now,(doc[k]?.t||0)+1)};lsSet('cfo.doc',doc);sync.soon()}
+let cur=lsGet('cfo.cur',null);   // the trip open on this device
+const BIND=new Set(ITEMS.filter(i=>i.p==='bind').map(i=>i.id)),inBind=id=>id.startsWith('u.')?doc[id]?.v?.p==='bind':BIND.has(id);
+const K=k=>{if(cur==='0'||/^(first$|trip$|[ehu]\.|tr\.|s\.folder$)/.test(k))return k;const m=/^[cn]\.(u\.[a-z0-9]+|[^.]+)/.exec(k);return m&&inBind(m[1])?k:'t.'+cur+'.'+k};
+const val=(k,d)=>{const e=doc[K(k)];return e?e.v:d};
+const trips=()=>{const l=Object.keys(doc).filter(k=>/^tr\./.test(k)&&k!=='tr.0'&&doc[k].v).map(k=>k.slice(3));if(!doc['tr.0']||doc['tr.0'].v!==null||!l.length)l.unshift('0');
+  const D=t=>[of(t,'s.dep'),of(t,'s.ret')||of(t,'s.dep')],past=t=>{const e=D(t)[1];return!!e&&e<today()},w=t=>(past(t)?'2':D(t)[0]?'0'+D(t)[0]:'1');
+  return l.map(t=>({t,past:past(t),dep:D(t)[0]})).sort((a,b)=>w(a.t)<w(b.t)?-1:w(a.t)>w(b.t)?1:a.past?(a.dep<b.dep?1:-1):0)};
+const of=(t,k)=>doc[t==='0'?k:'t.'+t+'.'+k]?.v||'';
+const tname=t=>['s.dep','s.ret'].map(k=>of(t,k)).filter(Boolean).map(dmy).join(' to ')||'No dates yet';
+function openTrip(t){const a=document.activeElement;if(a&&a!==document.body)a.blur();cur=t;lsSet('cfo.cur',t);open.clear()}   // blur first: a note being typed is saved to the trip it belongs to
+function fixCur(){const l=trips();if(!l.some(x=>x.t===cur)){cur=l[0].t;lsSet('cfo.cur',cur)}}   // new device, or the open trip was deleted elsewhere: the next trip coming up
+function set(k,v){k=K(k);const now=Date.now();if(!doc.first)doc.first={v:now,t:now};doc[k]={v,t:Math.max(now,(doc[k]?.t||0)+1)};lsSet('cfo.doc',doc);sync.soon()}
 const on=k=>!!val('s.'+k,TOGGLES_ON.includes(k));
-const applies=w=>(w||[]).every(on),trip0=()=>val('trip',0);
-const kept=i=>!!PHASES.find(p=>p.id===i.p)?.keep,chk=(i,s)=>{const e=doc['c.'+i.id+'.'+s];return e&&(kept(i)||e.t>=trip0())?+e.v||0:0};
+const applies=w=>(w||[]).every(on),trip0=()=>cur==='0'?val('trip',0):doc['tr.'+cur]?.v||0;
+const kept=i=>!!PHASES.find(p=>p.id===i.p)?.keep,chk=(i,s)=>{const e=doc[K('c.'+i.id+'.'+s)];return e&&(kept(i)||cur!=='0'||e.t>=trip0())?+e.v||0:0};
 const rev=i=>i.rev||1;const subs=i=>(i.subs||[['x','']]).filter(s=>!s[2]||on(s[2]));
 const own=()=>Object.keys(doc).filter(k=>k.startsWith('u.')&&doc[k].v).map(k=>({id:k,own:1,exp:doc[k].v.p==='bind'?1:0,p:doc[k].v.p==='day'?'ret':doc[k].v.p,t:doc[k].v.t,k:doc[k].t})).sort((a,b)=>a.id<b.id?-1:1);
 const desc=i=>{for(const k in i.sc||{})if(on(k))return i.sc[k];return i.s||''};
@@ -41,12 +53,17 @@ const due=p=>{const d=p.off&&val('s.'+p.off[0],'');return d?add(d,p.off[1]):''};
 const exps=i=>!i.exp?[]:(i.exp==='subs'?subs(i):[['x','']]).map(s=>{const v=val('e.'+i.id+'.'+s[0],''),R=val('s.ret',''),D=R||val('s.dep',''),gone=v&&v<today(),bad=!!v&&(gone||(!!D&&v<D));
   return{k:'e.'+i.id+'.'+s[0],l:s[1]&&subs(i).length>1?s[1]:'',v,bad,m:!v?'':(gone?(i.due?'Was due ':'Expired ')+dmy(v):(i.due?'Due ':'Expires ')+dmy(v)+(bad?', before you '+(R?'return':'depart'):''))}});
 const lapse=i=>exps(i).some(x=>x.bad);
+// what runs out before the open trip ends; null = no trip to check (no dates, over, or dates the wrong way round)
+function flags(){const d=val('s.dep',''),R=val('s.ret','')||d;if(!R||R<today()||d>R)return null;const list=[],none=[];
+  all().filter(i=>i.exp&&mine(i)&&kept(i)).forEach(i=>exps(i).forEach(x=>{const n=i.t+(x.l?` (${x.l})`:'');if(!x.v)none.push(n);else if(x.bad)list.push({id:i.id,k:x.k,n,d:x.v,due:i.due?1:0,m:x.m})}));
+  return{dep:d,ret:R,list,none,sig:list.map(x=>x.k+'='+x.d).sort().join()}}
+const mailed=f=>!!f.sig&&lsGet('cfo.flag',{})[cur]===f.sig;
 const dateF=(k,v,l)=>`<div class="df"><label>${l}<span class="datef"><input type="text" data-date="${k}" value="${v?dmy(v):''}" autocomplete="off" placeholder="dd-mmm-yyyy"><span class="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" data-cal="${k}" tabindex="-1" aria-label="Pick a date: ${l}"></span></span></label><span class="err" role="status"></span></div>`;
 // a redraw waits until the finger or mouse is up, so the tap that ended an edit isn't lost, and until typing ends
 let down=false;document.addEventListener('pointerdown',()=>down=true,true);['pointerup','pointercancel'].forEach(e=>document.addEventListener(e,()=>down=false,true));
 const later=f=>{if(!down)return setTimeout(f,0);let ran=0;const go=()=>{if(!ran++)setTimeout(f,30)};document.addEventListener('pointerup',go,{once:true});document.addEventListener('pointercancel',go,{once:true})};
 function calm(){const a=document.activeElement;if(a&&/^(TEXTAREA|INPUT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.closest('#binder,#phases,#p-trip'))a.addEventListener('blur',()=>later(calm),{once:true});else draw()}
-let folderEdit=false;
+let folderEdit=false,ready=false;
 // ---- drawing
 const chev='<span class="chev" aria-hidden="true">▼</span>';
 function row(i,p){
@@ -67,6 +84,7 @@ ${i.aoe?`<label class="nl aoe">Your US AOE, for its fact sheet link<span><input 
 }
 const mine=i=>applies(i.when)&&!hidden(i);
 function draw(){
+  fixCur();
   const L0=all(),B=L0.filter(i=>mine(i)&&kept(i)),bd=B.filter(i=>st(i).done).length,bx=B.filter(lapse).length,m=L0.filter(i=>mine(i)&&!kept(i)),dn=m.filter(i=>st(i).done).length,re=L0.filter(i=>mine(i)&&st(i).stale).length;
   $('cnt').innerHTML=`Trip <b>${dn} of ${m.length}</b> · Binder <b>${bd} of ${B.length}</b>${bx?` · <b class="am">${bx} expiring</b>`:''}${re?` · <b class="am">${re} to recheck</b>`:''}`;$('barf').style.width=(m.length?100*dn/m.length:0)+'%';
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
@@ -74,6 +92,10 @@ function draw(){
   const D=['dep','ret'].map(k=>val('s.'+k,'')),setup=[D.filter(Boolean).map(dmy).join(' to ')||'no dates yet',TOGGLES.filter(t=>on(t[0])).map(t=>t[1]).join(', ')].filter(Boolean).join(' · ');
   $('tripsub').textContent=setup;
   ['dep','ret'].forEach((k,n)=>{if(document.activeElement!==$(k))$(k).value=D[n]?dmy(D[n]):''});
+  const tr=trips();$('trips').hidden=$('deltrip').hidden=tr.length<2;
+  $('triplist').innerHTML=tr.map(x=>`<button type="button" class="pill" data-trip="${x.t}" aria-pressed="${x.t===cur}">${E(tname(x.t))}${x.past?' (past)':''}</button>`).join('');
+  const fl=flags(),fh=!fl||(!fl.list.length&&!fl.none.length)?'':(fl.list.length?`<p class="am"><b>${fl.list.length===1?'1 binder item runs':fl.list.length+' binder items run'} out before this trip ends</b></p><ul>${fl.list.map(x=>`<li><button type="button" class="lnk am" data-go="${E(x.id)}">${E(x.n)}</button>: ${E(x.m)}</li>`).join('')}</ul><p class="hint">${sync.inn()?mailed(fl)?'We emailed you this list.':'We’ll email you this list shortly.':'Sign in below and we’ll email you this list too.'}</p>`:'')+(fl.none.length?`<p class="hint">${fl.none.length===1?'1 binder item has':fl.none.length+' binder items have'} no expiration date yet, so ${fl.none.length===1?'it isn’t':'they aren’t'} checked against this trip.</p>`:'');
+  if($('flags').dataset.h!==fh){$('flags').dataset.h=fh;$('flags').innerHTML=fh}$('flags').className=fl&&fl.list.length?'flags hot':'flags';
   $('cwarn').hidden=!(on('ca')&&on('bmed'));
   $('dwarn').textContent=D[0]&&D[1]&&D[1]<D[0]?'Your return is before your departure.':'';
   const F=val('s.folder',''),intro=`<p class="hint">Everything flows from these files: the paper copies${on('mx')?', your AIU application and both AFAC packages':''}. Your checks here stay when you start a new trip.</p>
@@ -108,6 +130,8 @@ document.addEventListener('click',e=>{const d=e.target;if(d.dataset?.cal)try{d.s
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.o){open.has(d.o)?open.delete(d.o):open.add(d.o);redraw(`[data-o="${CSS.escape(d.o)}"]`)}
   if(d.f){fold[d.f]=!folded(d.f);lsSet('cfo.fold',fold);if(d.f==='trip'||d.f==='acct')foldFixed();else redraw(`[data-f="${d.f}"]`)}
+  if(d.trip&&d.trip!==cur){openTrip(d.trip);redraw(`[data-trip="${d.trip}"]`);say('Trip: '+tname(cur)+'.')}
+  if(d.go){fold.bind=false;lsSet('cfo.fold',fold);open.add(d.go);draw();const x=document.getElementById('i-'+d.go);x?.scrollIntoView({behavior:'smooth',block:'center'});x?.querySelector('[data-date]')?.focus({preventScroll:true})}
   if(b.id==='fedit'){folderEdit=true;redraw('#folder')}
   if(d.t){set('s.'+d.t,on(d.t)?0:1);redraw(`[data-t="${d.t}"]`)}
   if(d.view){view=d.view;lsSet('cfo.view',view);redraw(`[data-view="${view}"]`)}
@@ -116,8 +140,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 });
 document.addEventListener('submit',e=>{const f=e.target;if(!f.classList.contains('addf'))return;e.preventDefault();const x=f.firstElementChild,t=x.value.trim();if(!t)return;
   set('u.'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{t,p:f.dataset.p});redraw(`.addf[data-p="${f.dataset.p}"] input`)});
-$('newtrip').onclick=()=>{const keep=structuredClone(doc);set('trip',Date.now());set('s.dep','');set('s.ret','');open.clear();draw();
-  say('New trip started. Your binder, setup, notes and own items are kept.',()=>{const n=Date.now()+1;['trip','s.dep','s.ret'].forEach(k=>doc[k]={v:keep[k]?keep[k].v:k==='trip'?0:'',t:n});lsSet('cfo.doc',doc);sync.soon();draw()})};
+// delete = its keys go too (merge does that everywhere); undo puts them back
+function dropTrip(t){const keep=structuredClone(doc),was=cur;set('tr.'+t,null);doc=merge(doc,{});lsSet('cfo.doc',doc);return()=>{for(const k in keep)if(k.startsWith('t.'+t+'.')&&!doc[k])doc[k]=keep[k];set('tr.'+t,keep['tr.'+t]?.v||1);openTrip(was);draw()}}
+$('newtrip').onclick=()=>{openTrip(cur);const was=cur,pre=cur==='0'?'':'t.'+cur+'.',sp='s.';
+  if(!val('s.dep','')&&!val('s.ret','')&&!all().some(i=>!kept(i)&&subs(i).some(s=>chk(i,s[0])))){draw();$('dep').focus();return say('This trip is still blank. Add its dates to use it.')}
+  if(trips().length>=30)return say('That’s 30 trips. Delete an old one first.');
+  const setup=Object.keys(doc).filter(k=>k.startsWith(pre+sp)).map(k=>k.slice(pre.length)).filter(k=>!/^s\.(dep|ret|folder)$/.test(k)).map(k=>[k,doc[pre+k].v]),t=Date.now().toString(36);
+  set('tr.'+t,Date.now());openTrip(t);setup.forEach(([k,v])=>set(k,v));fold.trip=false;lsSet('cfo.fold',fold);foldFixed();draw();
+  say('New trip started. Your other trips are saved under Your trips.',()=>{dropTrip(t);openTrip(was);draw()})};
+$('deltrip').onclick=()=>{const n=tname(cur),t=cur;openTrip(cur);const undo=dropTrip(t);draw();say('Deleted: '+n+'. Your binder is untouched.',undo)};
 //PDF
 function foldFixed(){['trip','acct'].forEach(k=>{const s=$('p-'+k);s.classList.toggle('fold',!!fold[k]);s.querySelector('[data-f]').setAttribute('aria-expanded',!fold[k])})}
 $('disc').innerHTML=DISC.map(x=>`<li>${x}</li>`).join('');$('upd').textContent=dmy(UPDATED);$('ver').textContent=VERSION+' beta';
@@ -126,7 +157,7 @@ $('disc').innerHTML=DISC.map(x=>`<li>${x}</li>`).join('');$('upd').textContent=d
 // wait resumes after a reload, failed checks retried, another tab's session adopted)
 const sync=(()=>{
   const K='cfo.sync',PK='cfo.signin.pending',FN='.netlify/functions/sync';
-  let cfg=lsGet(K,{}),busy=false,again=false,timer,wt=null,err='',checking=false;
+  let cfg=lsGet(K,{}),was=!!cfg.session,busy=false,again=false,timer,wt=null,err='',checking=false;
   const save=()=>lsSet(K,cfg),pd=()=>{const p=lsGet(PK,null);return p&&p.rid?p:null},msg=t=>{$('smsg').textContent=t||''};
   async function call(op,body){
     const c=new AbortController(),to=setTimeout(()=>c.abort(),15000);
@@ -140,14 +171,17 @@ const sync=(()=>{
   async function run(){
     if(!cfg.session)return true;if(busy){again=true;return true}
     busy=true;err='';show();let ok=true;
-    try{const j=await call('sync',{doc}),before=JSON.stringify(doc);doc=merge(doc,j.doc);lsSet('cfo.doc',doc);cfg.last=Date.now();cfg.dirty=0;if(j.email)cfg.email=j.email;if(JSON.stringify(doc)!==before)calm()}
+    try{const j=await call('sync',{doc}),before=JSON.stringify(doc);doc=merge(doc,j.doc);lsSet('cfo.doc',doc);cfg.last=Date.now();cfg.dirty=0;if(j.email)cfg.email=j.email;if(JSON.stringify(doc)!==before)calm();flagSoon()}
     catch(e){ok=false;cfg.dirty=1;if(e.status===401){cfg.session='';msg('You were signed out on this device. Sign in again to keep syncing; your checklist is safe here.')}else err=e.status?'server said '+e.status:navigator.onLine===false?'offline':'no connection'}
     save();busy=false;show();if(again){again=false;run()}return ok}
-  function soon(){if(!cfg.session)return;cfg.dirty=1;save();clearTimeout(timer);timer=setTimeout(run,700)}
+  function soon(){if(!cfg.session)return;flagSoon();cfg.dirty=1;save();clearTimeout(timer);timer=setTimeout(run,700)}
+  let ft;const flagSoon=()=>{clearTimeout(ft);ft=setTimeout(flagRun,10000)};   // waits until the dates have settled
+  async function flagRun(){if(!cfg.session)return;const a=document.activeElement;if(a?.dataset?.date)return flagSoon();const f=flags(),c0=cur;if(!f||!f.list.length||mailed(f))return;
+    try{await call('flags',{trip:cur,dep:f.dep,ret:f.ret,items:f.list.map(({k,n,d,due})=>({k,n,d,due})),none:f.none});const m=lsGet('cfo.flag',{});m[c0]=f.sig;lsSet('cfo.flag',m);calm()}catch{}}   // tried again after the next change or reload
   const when=t=>{const d=new Date(t),h=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return iso(d)===today()?h:dmy(iso(d))+' '+h};
   function show(){const inn=!!cfg.session,s=inn?(busy?'Syncing…':err?`Not synced (${err}); saved here`:cfg.last?'Synced '+when(cfg.last):'Signed in'):'Saved on this device only';
     $('dot').className=$('dot2').className='dot'+(inn?err?' err':' on':' err');$('sst').textContent=s;$('stop').classList.toggle('so',!inn);$('stop').textContent=inn?s:s+' · Sign in to access across devices';
-    $('who').textContent=inn?cfg.email:'';$('sin').hidden=inn;$('sout').hidden=!inn;if(inn)$('otpr').hidden=true}
+    $('who').textContent=inn?cfg.email:'';$('sin').hidden=inn;$('sout').hidden=!inn;if(inn)$('otpr').hidden=true;if(inn!==was){was=inn;if(ready)calm()}}
   async function signedIn(j){stop();lsSet(PK,null);cfg.session=j.session;cfg.email=j.email;cfg.dirty=1;err='';save();show();const ok=await run();msg('Signed in as '+cfg.email+(ok?'. Your checklist now follows you to every device you sign in on.':', but the server couldn’t be reached yet. It will retry.'))}
   async function send(){const email=$('em').value.trim();if(!email){msg('Enter your email address.');return $('em').focus()}
     $('send').disabled=true;try{const j=await call('signin',{email});$('otpr').hidden=false;$('otp').focus();msg('Sent to '+email+'. Tap the link in the email, or type the code here. This page signs itself in either way.');lsSet(PK,{rid:j.rid,email,exp:Date.now()+(j.minutes||30)*6e4});start()}catch(e){msg(e.status?e.message:'Couldn’t reach the server. Check your connection and try again.')}$('send').disabled=false}
@@ -171,8 +205,8 @@ const sync=(()=>{
       try{await signedIn(await call('verify',{id:m[1],lt:m[2]}));msg('Signed in here too. If you asked from another browser or device, it signs itself in; you can close this one.')}catch(e){msg(e.message)}$('p-acct').scrollIntoView({block:'start'});return}
     const p=pd();if(p){if(cfg.session||Date.now()>p.exp)lsSet(PK,null);else{$('em').value=p.email;$('otpr').hidden=false;msg('Waiting for you to tap the link in the email sent to '+p.email+' (or type the code here). This page signs itself in.');start();check()}}
     if(cfg.session)run()}
-  return{soon,boot}})();
-window.aoeReady=aoeField;foldFixed();draw();sync.boot();
+  return{soon,boot,inn:()=>!!cfg.session}})();
+window.aoeReady=aoeField;foldFixed();draw();ready=true;sync.boot();
 if('serviceWorker'in navigator&&/\.netlify\.app$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 fetch('https://tally.yuki.sh/counters/wamware/checklist-outside-usa',{method:'POST'}).catch(()=>{});
 })();

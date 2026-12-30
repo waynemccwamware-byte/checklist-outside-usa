@@ -7,6 +7,7 @@
 //    deadline first (sc = the description when that trip setup key is on). Everything else goes in d, behind the chevron.
 //  - New item: set added (yyyy-mm-dd). It shows "New" to anyone who started before that date.
 //  - Items in the bind section keep their checks when a new trip starts (keep:1). exp:1 = one expiration date; exp:'subs' = one per pilot; xl = the date's label, if not Expires. due:1 = say Due, not Expires.
+//    Don't move an item into or out of bind: its checks are shared by all trips there, and kept per trip everywhere else. Retire the id instead.
 //  - go = the link on the closed line; go2 = a second one; row:1 = links on their own row on phones.
 //  - alt:{setup key:{fields}} replaces those fields while that trip setup key is on.
 //  - cd = extra details shown only while Canada is on; need:1 = Canada requires it, so no "rarely asked for" tag while Canada is on.

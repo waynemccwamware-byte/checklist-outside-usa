@@ -1,11 +1,11 @@
 // netlify/functions/sync.mjs: email sign-in and one synced checklist per account. Dependency-free on purpose.
 // Copied from Day's Flight Schedule V7.13 (App Conventions §8d); its old sync codes and mailbox are left out.
-//   POST ?op=signin {email} · verify {email,otp}|{id,lt} · waiting {rid} · sync {doc} · me · signout · delete
+//   POST ?op=signin {email} · verify {email,otp}|{id,lt} · waiting {rid} · sync {doc} · flags {trip,dep,ret,items,none} · me · signout · delete
 // Netlify Blobs store `checklist-outside-usa`. Env (Functions scope, secret): RESEND_API_KEY. Optional SYNC_FROM.
 
 const STORE_NAME = 'checklist-outside-usa';
-const MAX_BODY = 300 * 1024, MAX_KEYS = 1500;
-const SIGNIN_MIN = 30, SIGNIN_TRIES = 5, SIGNIN_GAP_S = 60, SIGNIN_DAY = 40;
+const MAX_BODY = 1024 * 1024, MAX_KEYS = 8000;
+const SIGNIN_MIN = 30, SIGNIN_TRIES = 5, SIGNIN_GAP_S = 60, SIGNIN_DAY = 40, FLAGS_USER_DAY = 5, FLAGS_DAY = 40;
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/;
 const ID_RE = /^[a-z0-9]{16}$/;
 
@@ -72,9 +72,10 @@ async function sendEmail(to, subject, text) {
 
 // the user's layer: key -> {v,t}; newest wins key by key (src/merge.js, kept identical to the page's by tools/build.py)
 //MERGE-START
-function merge(a,b){const o={...a};for(const k in b){const x=o[k],y=b[k];if(!y||typeof y.t!=='number')continue;if(!x||(k==='first'?y.v<x.v:y.t>x.t))o[k]=y}return o}
+function merge(a,b){const o={...a};for(const k in b){const x=o[k],y=b[k];if(!y||typeof y.t!=='number')continue;if(!x||(k==='first'?y.v<x.v:y.t>x.t))o[k]=y}for(const k in o){const m=/^t\.([a-z0-9]+)\./.exec(k);if(m&&o['tr.'+m[1]]&&o['tr.'+m[1]].v===null)delete o[k]}return o}
 //MERGE-END
-const KEY_RE = /^(first|trip|[schne]\.[a-z0-9.-]{1,40}|u\.[a-z0-9]{6,20}|[chn]\.u\.[a-z0-9]{6,20}(\.x)?)$/;
+// t.<trip>.<key> = a later trip's own keys; tr.<trip> = when it was made, null = deleted
+const KEY_RE = /^(first|trip|tr\.[a-z0-9]{1,12}|(t\.[a-z0-9]{6,12}\.)?[schne]\.[a-z0-9.-]{1,40}|u\.[a-z0-9]{6,20}|[chn]\.u\.[a-z0-9]{6,20}(\.x)?)$/;
 function cleanDoc(d) {
   const out = {}, max = Date.now() + 5 * 60e3;
   if (!d || typeof d !== 'object') return out;
@@ -205,6 +206,30 @@ export default async (req, context) => {
       return reply(200, { doc, email: u.email });
     }
 
+    // what runs out before a trip ends: emailed only to the account's own address, once for each item and date in a trip
+    if (op === 'flags' && req.method === 'POST') {
+      const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, clean = s => String(s || '').replace(/[\x00-\x1f<>]|:\/\//g, ' ').slice(0, 130).trim();
+      const dmy = s => { const [y, m, d] = s.split('-'); return `${d}-${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]}-${y}`; };
+      const trip = String(body.trip || ''), ret = String(body.ret || ''), dep = DAY.test(body.dep) ? body.dep : '';
+      const items = (Array.isArray(body.items) ? body.items : []).slice(0, 40).filter(x => x && DAY.test(x.d) && clean(x.n)).map(x => ({ k: String(x.k).slice(0, 50) + '=' + x.d, n: clean(x.n), d: x.d, due: !!x.due }));
+      const none = (Array.isArray(body.none) ? body.none : []).slice(0, 40).map(clean).filter(Boolean);
+      if (!/^[a-z0-9]{1,12}$/.test(trip) || !DAY.test(ret) || !items.length) return reply(400, { error: 'Bad request' });
+      const day = new Date().toISOString().slice(0, 10), f = (await B.get('flags/' + id)) || { trips: {} }, seen = f.trips[trip] || [];
+      if (items.every(x => seen.includes(x.k))) return reply(200, { ok: true, sent: false });
+      if (f.day !== day) { f.day = day; f.n = 0; }
+      const all = (await B.get('flags-limits')) || {};
+      if (all.day !== day) { all.day = day; all.n = 0; }
+      if (f.n >= FLAGS_USER_DAY || all.n >= FLAGS_DAY) return reply(429, { error: 'Too many emails today.' });
+      f.n++; all.n++; f.trips[trip] = [...new Set([...seen, ...items.map(x => x.k)])].slice(-200);
+      const ids = Object.keys(f.trips); if (ids.length > 60) delete f.trips[ids[0]];
+      await B.set('flags/' + id, f); await B.set('flags-limits', all);
+      const when = dep && dep !== ret ? `${dmy(dep)} to ${dmy(ret)}` : dmy(ret), one = items.length === 1;
+      const r = await sendEmail(u.email, `${one ? '1 binder item runs' : items.length + ' binder items run'} out before your trip ends (${when})`,
+        `Your trip: ${when}\n\nThese run out before it ends:\n${items.sort((a, b) => a.d < b.d ? -1 : 1).map(x => `- ${x.n}: ${x.d < day ? (x.due ? 'was due' : 'expired') : (x.due ? 'due' : 'expires')} ${dmy(x.d)}`).join('\n')}\n${none.length ? `\nNot checked, because no expiration date is entered:\n${none.map(x => '- ' + x).join('\n')}\n` : ''}\nOpen your checklist: ${url.origin}/\n\nYou get this once for each item, when you set a trip's dates or change an expiration date.\n\n--\nChecklist for Flying Outside the USA (GeezerGeek Pilot)`);
+      if (!r.ok) { f.trips[trip] = seen; await B.set('flags/' + id, f); return reply(502, { error: 'The email didn’t go out: ' + (r.why || 'HTTP ' + r.status) }); }
+      return reply(200, { ok: true, sent: true });
+    }
+
     if (op === 'me') return reply(200, { email: u.email });
 
     if (op === 'signout' && req.method === 'POST') {
@@ -215,7 +240,7 @@ export default async (req, context) => {
     }
 
     if (op === 'delete' && req.method === 'POST') {
-      for (const k of ['list/', 'sess/', 'user/']) await B.del(k + id);
+      for (const k of ['list/', 'sess/', 'flags/', 'user/']) await B.del(k + id);
       const index = (await B.get('emails')) || {};
       delete index[await sha(norm(u.email))];
       await B.set('emails', index);

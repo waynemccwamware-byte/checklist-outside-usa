@@ -1,1 +1,1 @@
-function merge(a,b){const o={...a};for(const k in b){const x=o[k],y=b[k];if(!y||typeof y.t!=='number')continue;if(!x||(k==='first'?y.v<x.v:y.t>x.t))o[k]=y}return o}
+function merge(a,b){const o={...a};for(const k in b){const x=o[k],y=b[k];if(!y||typeof y.t!=='number')continue;if(!x||(k==='first'?y.v<x.v:y.t>x.t))o[k]=y}for(const k in o){const m=/^t\.([a-z0-9]+)\./.exec(k);if(m&&o['tr.'+m[1]]&&o['tr.'+m[1]].v===null)delete o[k]}return o}

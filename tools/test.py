@@ -16,7 +16,9 @@ def wait(f,s=12):
         except Exception:pass   # page is reloading
         time.sleep(.2)
     return False
-link=lambda:re.search(r'http\S+#s=\S+',t()[-1]['text'])[0]
+last=lambda:[m for m in t() if '#s=' in m['text']][-1]
+link=lambda:re.search(r'http\S+#s=\S+',last()['text'])[0]
+fm=lambda:[m for m in t() if 'before your trip ends' in m['subject']]
 box=lambda p,i,s='':p.locator(f'[data-c="{i}"]'+(f'[data-s="{s}"]' if s else ':not([data-s])'))
 try:
   with sync_playwright() as pw:
@@ -29,7 +31,7 @@ try:
     ok('Mexico on, Canada hidden',a.locator('#i-aiu').count()==1 and a.locator('#i-ca-call').count()==0)
     a.fill('#dep','9 jan 2027');a.press('#dep','Tab');a.fill('#ret','16-Jan-2027');a.press('#ret','Tab')
     ok('dates',wait(lambda:a.input_value('#dep')=='09-Jan-2027' and 'by 07-Jan-2027' in a.inner_text('#p-two .step-sub') and '15-Jan-2027' in a.inner_text('#p-ret .step-sub')))
-    pills=lambda p:p.evaluate("[...document.querySelectorAll('.pill[aria-pressed=true]')].map(e=>e.dataset.t).join()")
+    pills=lambda p:p.evaluate("[...document.querySelectorAll('#tg .pill[aria-pressed=true]')].map(e=>e.dataset.t).join()")
     ok('default pills',pills(a)=='mx,llc');a.click('[data-t="llc"]');a.reload();ok('own pill choice kept',pills(a)=='mx');a.click('[data-t="llc"]')
     a.click('[data-t="ca"]');ok('Canada on',a.locator('#i-ca-call').count()==1)
     a.click('[data-t="cop"]');ok('copilot subs',box(a,'b-lic','sic').count()==1)
@@ -56,7 +58,7 @@ try:
     t('nolimit');m=b.new_context();m1=page(m);m1.fill('#em','w@x.com');m1.click('#send');m1.wait_for_selector('#otpr:not([hidden])');m2=page(m);m2.goto('about:blank');m2.goto(link())
     ok('second tab',wait(lambda:signed(m2)) and wait(lambda:signed(m1)))
     # code, wrong code, replaced request, expired request
-    t('nolimit');d=page();d.fill('#em','v@x.com');d.click('#send');d.wait_for_selector('#otpr:not([hidden])');code=re.search(r'code (\d{6})',t()[-1]['subject'])[1]
+    t('nolimit');d=page();d.fill('#em','v@x.com');d.click('#send');d.wait_for_selector('#otpr:not([hidden])');code=re.search(r'code (\d{6})',last()['subject'])[1]
     d.fill('#otp','000000' if code!='000000' else '111111');d.press('#otp','Enter');ok('wrong code',wait(lambda:'isn’t right' in d.inner_text('#smsg')))
     d.fill('#otp',code);d.press('#otp','Enter');ok('right code',wait(lambda:signed(d)));ok('accounts separate','Dramamine' not in d.inner_text('#p-bring'))
     t('nolimit');e=page();e.fill('#em','v@x.com');e.click('#send');e.wait_for_selector('#otpr:not([hidden])');t('dropreq');ok('410 stops',wait(lambda:e.evaluate("localStorage.getItem('cfo.signin.pending')")is None))
@@ -66,8 +68,25 @@ try:
     a.context.route(H,lambda r:r.fulfill(body=h2,content_type='text/html'));a.reload()
     ok('changed item asks for recheck',not box(a,'gps').is_checked() and 'Changed 02-Jan-2027: Test change. Please recheck.' in a.inner_text('#i-gps'))
     ok('moved and reworded item stays checked',box(a,'cards').is_checked());ok('new item tagged','New' in a.inner_text('#i-newone'))
-    a.click('#newtrip');ok('new trip clears checks, keeps binder and own items',not box(a,'cards').is_checked() and box(a,'b-lic').is_checked() and 'Dramamine' in a.inner_text('#p-bring') and a.input_value('#dep')=='')
-    a.click('#undo');ok('undo new trip',box(a,'cards').is_checked() and a.input_value('#dep')=='09-Jan-2027')
+    tr=lambda p:p.eval_on_selector_all('#triplist .pill','l=>l.map(e=>e.textContent+(e.getAttribute("aria-pressed")==="true"?"*":""))')
+    ok('one trip: no picker',not a.locator('#trips').is_visible() and not a.locator('#deltrip').is_visible())
+    ok('list of what runs out, under the dates','1 binder item runs out before this trip ends' in a.inner_text('#flags') and 'Registration' in a.inner_text('#flags'))
+    ok('emailed once, to the account',wait(lambda:len(fm())==1 and 'We emailed you this list' in a.inner_text('#flags'),25));M=fm()[0]
+    ok('email text',M['to']==['w@x.com'] and '- Registration: expires 12-Jan-2027' in M['text'] and '09-Jan-2027 to 16-Jan-2027' in M['subject'] and 'Not checked' in M['text'])
+    a.click('[data-o="cards"]');a.fill('[data-n="cards"]','feb note');a.click('#newtrip')
+    ok('new trip: own checks and notes, shared binder and own items',not box(a,'cards').is_checked() and 'feb note' not in a.inner_text('#phases') and box(a,'b-lic').is_checked() and 'Dramamine' in a.inner_text('#p-bring') and a.input_value('#dep')=='' and pills(a)=='mx,ca,llc')
+    a.click('#undo');ok('undo new trip',box(a,'cards').is_checked() and a.input_value('#dep')=='09-Jan-2027' and not a.locator('#trips').is_visible() and 'feb note' in a.inner_text('#i-cards'))
+    a.click('#newtrip');a.click('#newtrip');ok('a blank trip isn’t added twice',len(tr(a))==2 and 'still blank' in a.inner_text('#toast'))
+    a.click('[data-t="ca"]');a.fill('#dep','05-Mar-2027');a.press('#dep','Tab');a.fill('#ret','09-Mar-2027');a.press('#ret','Tab');a.click('h1');box(a,'maps').click()
+    ok('picker lists both, soonest first',wait(lambda:tr(a)==['09-Jan-2027 to 16-Jan-2027','05-Mar-2027 to 09-Mar-2027*']))
+    a.click('#triplist .pill >> nth=0');ok('back to the first trip',a.input_value('#dep')=='09-Jan-2027' and box(a,'cards').is_checked() and box(a,'maps').is_checked() and pills(a)=='mx,ca,llc')
+    a.reload();ok('stays on it after reload',a.input_value('#dep')=='09-Jan-2027');a.click('#snow')
+    c.wait_for_timeout(1500);c.click('#snow');ok('second device gets both trips',wait(lambda:len(tr(c))==2 and tr(c)[0].endswith('*')))
+    c.click('#triplist .pill >> nth=1');ok('second device opens the new trip',c.input_value('#dep')=='05-Mar-2027' and pills(c)=='mx,llc' and box(c,'maps').is_checked() and not box(c,'cards').is_checked())
+    ok('second trip gets its own email',wait(lambda:len(fm())==2 and '05-Mar-2027' in fm()[1]['subject'],25));c.wait_for_timeout(1500);n2=len(fm())
+    c.click('#deltrip');ok('delete',not c.locator('#trips').is_visible() and c.input_value('#dep')=='09-Jan-2027');c.click('#undo');ok('undo delete',c.input_value('#dep')=='05-Mar-2027' and box(c,'maps').is_checked())
+    c.click('#deltrip');c.wait_for_timeout(1500);c.click('#snow');a.click('#snow');ok('deleted everywhere, first trip untouched',wait(lambda:not a.locator('#trips').is_visible()) and box(a,'cards').is_checked() and a.evaluate("Object.keys(JSON.parse(localStorage.getItem('cfo.doc'))).filter(k=>k.startsWith('t.')).length")==0)
+    a.click('[data-go="b-reg"]');ok('tap a flagged item to open it',a.locator('[data-date="e.b-reg.x"]').is_visible());a.wait_for_timeout(11000);ok('no repeat emails',len(fm())==n2)
     ok('no sideways scroll',a.evaluate('document.documentElement.scrollWidth<=innerWidth'))
     q=page();q.click('[data-view="all"]');[q.click(f'[data-t="{k}"]') for k in('ca','cop','bmed','exp','water','dog')]
     bad=q.evaluate("[...document.querySelectorAll('.ds,.ti')].filter(e=>e.getBoundingClientRect().height>24&&!e.closest('#i-vigente')).map(e=>e.textContent)");ok('emergency strips checkbox','Emergency strips' in q.inner_text('#i-vigente'));ok('emergency strips link',q.locator('#i-vigente .go1').nth(1).get_attribute('href')=='https://emergency-airstrips-mexico.netlify.app/');ok('titles and descriptions fit one line on iPhone '+str(bad),not bad)
@@ -94,6 +113,12 @@ try:
     ca.screenshot(path='/tmp/ca.png',full_page=True)
     ok('schedule before each flight',q.evaluate("document.querySelector('#p-eve .it').id")=='i-sched' and q.evaluate("document.querySelector('#p-ret .it').id")=='i-sched-ret' and 'return to the US' in q.inner_text('#p-ret h2'))
     ok('sign-in line amber while signed out',q.evaluate("getComputedStyle(document.getElementById('stop')).color===getComputedStyle(document.querySelector('.am')).color"))
+    old=page();old.evaluate("localStorage.setItem('cfo.doc',JSON.stringify({first:{v:1e12,t:1e12},trip:{v:2e12-5e11,t:15e11},'s.dep':{v:'2027-02-11',t:16e11},'s.ret':{v:'2027-02-14',t:16e11},'c.gps.x':{v:1,t:14e11},'c.maps.x':{v:1,t:16e11},'c.b-reg.x':{v:1,t:14e11},'n.maps':{v:'mine',t:16e11}}))");old.reload()
+    ok('a list from v0.22 opens as it was',old.input_value('#dep')=='11-Feb-2027' and box(old,'maps').is_checked() and not box(old,'gps').is_checked() and box(old,'b-reg').is_checked() and 'mine' in old.inner_text('#i-maps') and not old.locator('#trips').is_visible())
+    old.click('[data-o="b-reg"]');old.fill('[data-date="e.b-reg.x"]','12-Feb-2027');old.press('[data-date="e.b-reg.x"]','Tab');old.click('[data-o="b-elt"]');old.fill('[data-date="e.b-elt.x"]','01-Mar-2027');old.press('[data-date="e.b-elt.x"]','Tab');old.click('h1');old.click('#newtrip');old.fill('#dep','05-Mar-2027');old.press('#dep','Tab');old.fill('#ret','09-Mar-2027');old.press('#ret','Tab');old.click('h1')
+    ok('each trip is checked against its own dates',wait(lambda:'2 binder items run out' in old.inner_text('#flags')) and 'Sign in below' in old.inner_text('#flags'))
+    old.wait_for_timeout(3300);old.locator('#p-trip').screenshot(path='/tmp/t1.png');old.click('#triplist .pill >> nth=0');ok('and February only against February','1 binder item runs out' in old.inner_text('#flags'))
+    ow=page(w=1180,h=900,ctx=None);ow.evaluate("d=>localStorage.setItem('cfo.doc',d)",old.evaluate("localStorage.getItem('cfo.doc')"));ow.reload();ow.locator('#p-trip').screenshot(path='/tmp/t2.png')
     ok('no Departure day; sections number 1 to 7',q.evaluate("[...document.querySelectorAll('.step-num')].map(e=>e.textContent).join('')")=='1234567' and q.locator('#p-day').count()==0 and q.evaluate("[...document.querySelectorAll('#p-ret .it')].map(e=>e.id).join()").find('i-dvfr-ret,i-distant')>0 and q.locator('#p-eve #i-ca-arr').count()==1)
     q.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('cfo.doc'));d['u.zz1']={v:{t:'Old day item',p:'day'},t:1};localStorage.setItem('cfo.doc',JSON.stringify(d))})()");q.reload();ok('own item from Departure day kept','Old day item' in q.inner_text('#p-ret'))
     ok('disclaimers',a.locator('#disc li').count()==7)

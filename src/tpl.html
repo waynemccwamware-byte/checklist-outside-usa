@@ -24,7 +24,7 @@ a{color:var(--teal);text-underline-offset:3px}button,input,textarea{font:inherit
 .title-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 4px}
 .title-row h1{font-size:19px;font-weight:600;margin:0}.ver{font-size:11px;color:var(--text-muted);white-space:nowrap}
 .purpose-line{font-size:12.5px;color:var(--teal);margin:4px 4px 8px;line-height:1.5}.purpose-label{color:var(--text-primary)}
-.am{color:var(--amber)}#stop.so{color:var(--amber);border-color:var(--amber);font-weight:500}
+.flags p{margin:0 0 6px;font-size:13px}.flags ul{margin:0 0 6px;padding-left:18px;font-size:13px}.flags b{font-weight:600}.flags.hot{border:1px solid var(--amber-dim);border-radius:8px;padding:9px 12px 4px;margin:8px 0 10px}#trips{margin-bottom:12px}.am{color:var(--amber)}#stop.so{color:var(--amber);border-color:var(--amber);font-weight:500}
 .warn{font-size:12.5px;color:var(--amber);margin:0 4px 6px}.warn a{color:inherit}
 .disc{border:1px solid var(--amber-dim);border-radius:10px;padding:10px 14px;margin:10px 0}.disc h2{font-size:13.5px;margin:0 0 4px;color:var(--amber)}.disc ul{margin:0;padding-left:18px;font-size:12.5px;color:var(--text-muted)}.disc li{margin:3px 0}.disc b{color:var(--text-primary);font-weight:600}
 .barrow{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 4px;margin-bottom:4px;background:var(--bg-deep);border-bottom:1px solid var(--bezel)}
@@ -87,15 +87,16 @@ input[type=text],input[type=email],textarea{color:var(--text-primary);width:100%
 <span><span id="dot" class="dot"></span><button type="button" class="lnk" id="stop"></button></span></div>
 <div id="binder"></div>
 <section class="step" id="p-trip"><button type="button" class="step-head" data-f="trip" aria-expanded="true"><span class="step-num">1</span><span class="chev" aria-hidden="true">▼</span><h2>Your trip</h2><span class="step-sub" id="tripsub"></span></button>
-<div class="bd"><div class="dates">
+<div class="bd"><div id="trips" hidden><p class="hint">Your trips. Tap one to open it; each keeps its own dates, buttons, checks and notes.</p><div class="pills" id="triplist"></div></div><div class="dates">
 <div class="df"><label for="dep">Depart the US</label><span class="datef"><input type="text" id="dep" data-date="s.dep" autocomplete="off" placeholder="dd-mmm-yyyy"><span class="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" data-cal="s.dep" tabindex="-1" aria-label="Pick departure date"></span></span><span class="err" id="h-dep" role="status"></span></div>
 <div class="df"><label for="ret">Return to the US</label><span class="datef"><input type="text" id="ret" data-date="s.ret" autocomplete="off" placeholder="dd-mmm-yyyy"><span class="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" data-cal="s.ret" tabindex="-1" aria-label="Pick return date"></span></span><span class="err" id="h-ret" role="status"></span></div></div>
 <p class="err" id="dwarn" role="status" style="margin:0"></p>
+<div id="flags" class="flags"></div>
 <p class="hint">Tap what applies. The list below adjusts.</p><div class="pills" id="tg"></div><p id="cwarn" class="am" role="status" style="margin:8px 0 0;font-size:13px" hidden>Canada doesn’t accept BasicMed. You’ll need an FAA medical certificate, third class or higher.</p>
-<div class="btns"><button type="button" class="btn" id="newtrip">Start a new trip</button><button type="button" class="btn primary" id="pdf">PDF for your paper binder</button></div></div></section>
+<div class="btns"><button type="button" class="btn" id="newtrip">Start a new trip</button><button type="button" class="btn" id="deltrip" hidden>Delete this trip</button><button type="button" class="btn primary" id="pdf">PDF for your paper binder</button></div></div></section>
 <div id="phases"></div>
 <section class="step" id="p-acct"><button type="button" class="step-head" data-f="acct" aria-expanded="true"><span class="step-num">7</span><span class="chev" aria-hidden="true">▼</span><h2>Always have it with you</h2><span class="step-sub"><span id="dot2" class="dot"></span><span id="sst"></span></span></button>
-<div class="bd"><div id="sin"><p class="hint">Sign in with your email on each device and they all share one checklist. We email you a link and a 6-digit code; use either one.</p>
+<div class="bd"><div id="sin"><p class="hint">Sign in with your email on each device and they all share one checklist. We email you a link and a 6-digit code; use either one. If something in your binder runs out before a trip ends, we’ll email you that too.</p>
 <form class="row" id="f-em"><input type="email" id="em" maxlength="200" placeholder="you@example.com" autocomplete="email" autocapitalize="off" spellcheck="false" aria-label="Email address"><button class="btn primary" id="send">Email me a sign-in code</button></form>
 <div id="otpr" hidden><form class="row" id="f-otp"><input type="text" class="mono" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="6-digit code" aria-label="Sign-in code"><button class="btn primary">Sign in</button></form></div></div>
 <div id="sout" hidden><p style="margin:0 0 8px">Signed in as <span class="mono" id="who"></span></p><div class="btns" style="margin:0 0 8px"><button type="button" class="btn" id="snow">Sync now</button><button type="button" class="btn" id="sgo">Sign out on this device</button></div></div>
