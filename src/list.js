@@ -37,7 +37,7 @@ const PHASES=[
  {id:'bind',t:'Start or Refresh Your Binder',pdf:'Binder',two:1,keep:1},
  {id:'prep',t:'Weeks before'},
  {id:'two',t:'Two or more days before',off:['dep',-2]},
- {id:'eve',t:'Day before departure',off:['dep',-1]},
+ {id:'eve',t:'Day before departing the US',off:['dep',-1]},
  {id:'ret',t:'Before you return to the US',off:['ret',-1]},
  {id:'bring',t:'Bring onboard',two:1,hint:'Wayne’s personal list. Hide what you don’t need and add your own.'}];
 const ITEMS=[

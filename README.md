@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.19 (29-Dec-2026): Day before departure is now Day before departing the US.
 - v0.18 (29-Dec-2026): Day's Flight Schedule is the first line in both flight sections: the filings below it need its times.
 - v0.17 (29-Dec-2026): Day's Flight Schedule shows for Canada too.
 - v0.16 (29-Dec-2026): Day's Flight Schedule also in Before you return, now titled Before you return to the US.
