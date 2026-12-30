@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.5',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.6',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
 // trip = when the current trip started (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
@@ -56,7 +56,7 @@ ${s.stale?`<p class="chg">Changed ${dmy(i.revDate)}: ${E(i.revNote||'')} Please 
 ${exps(i).filter(x=>x.v).map(x=>`<p class="${x.bad?'chg':'exd'}">${x.l?x.l+': ':''}${x.m}</p>`).join('')}
 ${!op&&note?`<p class="nt">${E(note)}</p>`:''}
 ${op?`<div class="det">${i.d?`<p>${i.d}</p>`:''}${i.ver?`<p class="fine">Checked against ${L(E(i.src[1]),E(i.src[0]))} on ${dmy(i.ver)}.</p>`:''}
-${i.exp?`<div class="dates">${exps(i).map(x=>dateF(x.k,x.v,'Expires'+(x.l?' ('+x.l+')':''))).join('')}</div>`:''}
+${i.exp?`<div class="dates">${exps(i).map(x=>dateF(x.k,x.v,(i.xl||'Expires')+(x.l?' ('+x.l+')':''))).join('')}</div>`:''}
 <label class="nl">Your note<textarea data-n="${E(i.id)}" rows="2" maxlength="500">${E(note)}</textarea></label>
 <button type="button" class="btn sm" ${i.own?`data-del="${E(i.id)}">Delete this item`:`data-h="${E(i.id)}">${hid?'Put back on my list':'Hide from my list'}`}</button></div>`:''}</li>`;
 }

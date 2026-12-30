@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.6 (29-Dec-2026): expiration dates on owner's letter, radio station license and flight review (per pilot; 14 CFR 61.56); operator permit good for life; details behind the chevron smaller, softer, not bold; wrapped tags line up.
 - v0.5 (29-Dec-2026): "stored in cloud folder" tag (no paper copy needed) on insurance policy, flight manual, noise certificate, BasicMed document and the full logbook, separate from "rarely asked for"; ELT registration expiration (NOAA, every 2 years).
 - v0.4 (29-Dec-2026): public beta. The folded Binder bar says Start here / Open to get started (Open to continue once begun).
 - v0.3 (29-Dec-2026): Binder moved to the top under a reverse-amber bar; its checks survive a new trip; expiration dates (AIU, medical, registration, insurance, CBP decal) flagged when they run out before the trip ends; cloud folder link. Trip papers moved to the trip steps. Slate background for Binder and Bring onboard. Shared colors, shadow and buttons matched to App Conventions §3.
