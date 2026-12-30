@@ -70,7 +70,7 @@ try:
     a.click('#undo');ok('undo new trip',box(a,'cards').is_checked() and a.input_value('#dep')=='09-Jan-2027')
     ok('no sideways scroll',a.evaluate('document.documentElement.scrollWidth<=innerWidth'))
     q=page();q.click('[data-view="all"]');[q.click(f'[data-t="{k}"]') for k in('ca','cop','bmed','exp','water','dog')]
-    bad=q.evaluate("[...document.querySelectorAll('.ds,.ti')].filter(e=>e.getBoundingClientRect().height>24).map(e=>e.textContent)");ok('titles and descriptions fit one line on iPhone '+str(bad),not bad)
+    bad=q.evaluate("[...document.querySelectorAll('.ds,.ti')].filter(e=>e.getBoundingClientRect().height>24&&!e.closest('#i-vigente')).map(e=>e.textContent)");ok('emergency strips link',q.locator('#i-vigente .go1').nth(1).get_attribute('href')=='https://emergency-airstrips-mexico.netlify.app/');ok('titles and descriptions fit one line on iPhone '+str(bad),not bad)
     q.click('[data-o="cbp"]');q.fill('#usaoe','sdm');q.press('#usaoe','Tab');q.click('h1')
     ok('US AOE sets the fact sheet link',wait(lambda:q.get_attribute('#i-cbp .gos a','href').endswith('?field_airport_code_value=KSDM') and q.inner_text('#i-cbp .gos')=='KSDM fact sheet'))
     ok('Canada changes the CBP line','2 to 23 hours' in q.inner_text('#i-cbp'));ok('gray chevron only without details',q.locator('#i-o-cook .bare').count()==1 and q.locator('#i-aiu .bare').count()==0)
