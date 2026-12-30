@@ -5,7 +5,7 @@
 
 const STORE_NAME = 'checklist-outside-usa';
 const MAX_BODY = 1024 * 1024, MAX_KEYS = 8000;
-const SIGNIN_MIN = 30, SIGNIN_TRIES = 5, SIGNIN_GAP_S = 60, SIGNIN_DAY = 40, FLAGS_USER_DAY = 5, FLAGS_DAY = 40;
+const SIGNIN_MIN = 30, SIGNIN_TRIES = 5, SIGNIN_GAP_S = 60, SIGNIN_DAY = 60, FLAGS_USER_DAY = 5, FLAGS_DAY = 20;   // 80 a day in all: Resend's free plan allows 100 across every GeezerGeek app
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/;
 const ID_RE = /^[a-z0-9]{16}$/;
 
