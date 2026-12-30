@@ -1,5 +1,5 @@
 // The master checklist. Rules:
-//  - Retired ids: ca-us (into cbp), f-fp and domfp (paper flight plans, dropped). Retired setup key: dom.
+//  - Retired ids: ca-us (into cbp), f-fp and domfp (paper flight plans, dropped). dvfr-out (into fpl-out). Retired setup key: dom. Retired section: day.
 //  - id never changes and is never reused: users' check marks hang on it. Reword, reorder or move items freely.
 //  - Requirement changed? raise rev, set revDate and revNote: anyone who had checked it is asked to recheck.
 //    Typo or rewording only: leave rev alone.
@@ -35,7 +35,6 @@ const PHASES=[
  {id:'prep',t:'Weeks before'},
  {id:'two',t:'Two or more days before',off:['dep',-2]},
  {id:'eve',t:'Day before departure',off:['dep',-1]},
- {id:'day',t:'Departure day',off:['dep',0]},
  {id:'ret',t:'Before you return',off:['ret',-1]},
  {id:'bring',t:'Bring onboard',two:1,hint:'Wayne’s personal list. Hide what you don’t need and add your own.'}];
 const ITEMS=[
@@ -57,13 +56,11 @@ const ITEMS=[
 {id:'pax',p:'eve',t:'Brief Passengers',s:'Passports, and what not to pack',d:'For example: pack your passport now; no vaping products or weapons.'},
 {id:'fpmx-out',p:'eve',t:'File AFAC Outbound',s:'A day or two ahead',when:['mx'],go:['How to file',FPDOC],subs:[['sent','Emailed'],['auth','Confirmation received']],d:`The enhanced AFAC flight plan package: one merged PDF, sent a day or two ahead to Mexico City and the airport AFAC offices, covering the leg into Mexico and any onward legs. Mexico City has to authorize it, though airports apply this unevenly. What you get back varies. Best case, it’s an email or text saying you’re approved. If you’ve heard nothing, call or WhatsApp the airport’s AFAC office. ${L(AFAC,'Email AFAC')} fills in the cover email.`,ver:'2026-12-29',src:['AOPA','https://www.aopa.org/news-and-media/all-news/2026/june/04/updated-entry-procedures-in-effect-in-mexico']},
 {id:'eapis-out',p:'eve',t:'File eAPIS Outbound',s:'60+ minutes before departure',subs:[['us','US'],['mx','Mexico','mx']],d:`<b>At least 60 minutes before you depart the US</b>; about a day ahead is better. ${EAPIS} Wait for CBP’s clearance before you depart.`,ver:'2026-12-29',src:['CBP guide','https://www.faasafety.gov/files/events/GL/GL15/2024/GL15129201/CBP_Private_Air_Guide_3_0_(Jan_2015).pdf']},
-{id:'fpl-out',p:'eve',t:'File Flight Plan Outbound',s:'IFR or DVFR',d:'File from your last US departure airport. ForeFlight takes it up to 27 days ahead; about a day is good.'},
+{id:'fpl-out',p:'eve',t:'File Flight Plan Outbound',s:'IFR or DVFR',d:'File from your last US departure airport. ForeFlight takes it up to 27 days ahead; about a day is good. If DVFR, activate it just before departure. If IFR, don’t cancel until you’re across the border.'},
 {id:'ca-call',p:'eve',t:'Call Canada CBSA',s:'2 to 48 hours before arrival',when:['ca'],go:['888-226-7277','tel:+18882267277'],d:'Telephone Reporting Centre: at least 2 hours and no more than 48 hours before you arrive in Canada.',ver:'2026-12-29',src:['CBSA','https://www.cbsa-asfc.gc.ca/prog/canpass/generalavi-eng.html']},
+{id:'ca-arr',p:'eve',t:'Report Canada Arrival',s:'After landing; get number',when:['ca'],go:['888-226-7277','tel:+18882267277'],d:'Get your arrival report number and write it in the note below.'},
 {id:'sched',p:'eve',opt:1,t:'Day’s Flight Schedule',s:'Times, fuel and stops',when:['mx'],go:['Open app','https://days-flight-schedule.netlify.app/'],d:`Build the day in our Day’s Flight Schedule app and print it or save the PDF.`},
 
-{id:'dvfr-out',p:'day',t:'Activate DVFR',s:'If filed: just before departure',d:'Filing a DVFR plan alone isn’t enough; activate it too. If IFR, don’t cancel until you’re across the border.'},
-{id:'distant',p:'day',t:'Show Distant Traffic',s:'ForeFlight: Hide Distant Traffic off',d:'For areas of limited radio contact: Maps tab, gear icon at the top. You’ll then see traffic well above you, such as airliners. In an emergency, call them on 121.5 by name, e.g. “Volaris 1234”, to get their attention and have them relay messages.'},
-{id:'ca-arr',p:'day',t:'Report Canada Arrival',s:'Get CBSA report number',when:['ca'],go:['888-226-7277','tel:+18882267277'],d:'Get your arrival report number and write it in the note below.'},
 
 {id:'fpmx-ret',p:'ret',t:'File AFAC Return',s:'A day or two ahead',when:['mx'],go:['How to file',FPDOC],subs:[['sent','Emailed'],['auth','Confirmation received']],d:'The enhanced AFAC flight plan package again, for the legs back to the US. Send it a day or two ahead. Documents 1 to 9 are usually the same as outbound; the flight plans change. New cover email, to Mexico City and the airport AFAC offices. What you get back varies. Best case, it’s an email or text saying you’re approved. If you’ve heard nothing, call or WhatsApp the airport’s AFAC office.',ver:'2026-12-29',src:['AOPA','https://www.aopa.org/news-and-media/all-news/2026/june/04/updated-entry-procedures-in-effect-in-mexico']},
 {id:'eapis-ret',p:'ret',t:'File eAPIS Return',s:'60+ minutes before departure',subs:[['us','US'],['mx','Mexico','mx']],d:`<b>At least 60 minutes before you depart for the US</b>, not before you arrive; about a day ahead is better. ${EAPIS} You need DHS’s approval message before you take off.`,ver:'2026-12-29',src:['19 CFR 122.22','https://www.ecfr.gov/current/title-19/chapter-I/part-122/subpart-C/section-122.22']},
@@ -71,6 +68,7 @@ const ITEMS=[
 {id:'cbp',p:'ret',aoe:1,row:1,t:'Contact US CBP',s:'Phone or email; varies by AOE',sc:{ca:'Canada: 2 to 23 hours ahead'},go:['AOE fact sheets',CBPFS],subs:[['x','Contacted'],['perm','Permission received']],d:`Get permission to land before you depart. Each AOE sets its own method and lead time, from an hour to a business day; its CBP fact sheet has the phone, email and hours. If your ETA slips past their tolerance, often 15 or 30 minutes, contact them again. <b>From Canada:</b> at least 2 hours, but less than 23 hours, before you arrive. ${L('https://docs.google.com/document/d/1F3VqsyHUxU7ynIe80OrTyjQO7F3lEWU-U0TwrMuqQhY/edit','Sample email requesting landing rights')}.`,ver:'2026-12-29',src:['CBP fact sheets',CBPFS]},
 {id:'dogret',p:'ret',t:'Get Dog Certificate',s:'Within 5 days; government vet',when:['dog','mx'],d:'The screwworm certificate for the US. The inspection must be within 5 days before you return, and the certificate must be signed by a salaried <b>government</b> veterinary official. A private vet’s signature alone isn’t enough.',ver:'2026-12-29',src:['USDA','https://www.aphis.usda.gov/pet-travel/another-country-to-us-import/dogs']},
 {id:'dvfr-ret',p:'ret',t:'Activate DVFR',s:'If filed: just before departure',d:'Filing a DVFR plan alone isn’t enough; activate it too. If IFR, don’t cancel until you’re back in the US.'},
+{id:'distant',p:'ret',t:'Show Distant Traffic',s:'ForeFlight: Hide Distant Traffic off',d:'For areas of limited radio contact: Maps tab, gear icon at the top. You’ll then see traffic well above you, such as airliners. In an emergency, call them on 121.5 by name, e.g. “Volaris 1234”, to get their attention and have them relay messages.'},
 
 {id:'b-aiu',p:'bind',exp:1,g:'Pilot',t:'AIU Paperwork',s:'Application, or AIU and receipt',when:['mx'],go:['Email AFAC',AFAC],d:'Cover email plus one PDF with e-copies of: pilot license, medical, aircraft registration, airworthiness, ELT registration, insurance binder, notarized owner letter (if needed) and LOPA.'},
 {id:'b-lic',p:'bind',g:'Pilot',t:'Pilot License',s:'Both sides, 3 copies',subs:PC},

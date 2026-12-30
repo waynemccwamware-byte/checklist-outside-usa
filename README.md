@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.13 (29-Dec-2026): Departure day section removed. Outbound Activate DVFR folded into File Flight Plan Outbound; Show Distant Traffic follows Activate DVFR in Before you return; Report Canada Arrival follows Call Canada CBSA. Own items added to Departure day show in Before you return.
 - v0.12 (29-Dec-2026): Save Mexico eAPIS Emails: archived in the email app, not the cloud folder.
 - v0.11 (29-Dec-2026): Pre-fill Paper Plans dropped, with its Flights within Mexico setup pill; AOE layout points to the new slides; Baja example spreadsheet link dropped (Day's Flight Schedule app replaces it).
 - v0.10 (29-Dec-2026): Contact US CBP, with a US AOE field (shared airport field) that opens that airport's CBP fact sheet; Permission received; phone numbers dropped.
