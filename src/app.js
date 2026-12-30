@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.31',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.32',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
 // trip = when the first trip was last started over (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
@@ -60,7 +60,7 @@ function setDay(k,v){const m=/^e\.(.+)\.([a-z]+)$/.exec(k),i=m&&all().find(z=>z.
   const l=(i.exp==='subs'?[[m[2]]]:i.subs||[['x']]).map(s=>'c.'+i.id+'.'+s[0]).filter(c=>val(c,0));l.forEach(c=>set(c,0));if(l.length)say('Date saved. Check it off again once the new copy is in your binder.')}
 // what runs out before the open trip ends; null = no trip to check (no dates, over, or dates the wrong way round)
 function flags(){const d=val('s.dep',''),R=val('s.ret','')||d;if(!R||R<today()||d>R)return null;const list=[],none=[];
-  all().filter(i=>i.exp&&mine(i)&&kept(i)).forEach(i=>exps(i).forEach(x=>{const n=i.t+(x.l?` (${x.l})`:'');if(!x.v)none.push(n);else if(x.bad)list.push({id:i.id,k:x.k,n,d:x.v,due:i.due?1:0,m:x.m})}));
+  all().filter(i=>i.exp&&mine(i)&&kept(i)).forEach(i=>exps(i).forEach(x=>{const n=i.t+(x.l?` (${x.l})`:'');if(!x.v)none.push({id:i.id,k:x.k,n});else if(x.bad)list.push({id:i.id,k:x.k,n,d:x.v,due:i.due?1:0,m:x.m})}));
   return{dep:d,ret:R,list,none,sig:list.map(x=>x.k+'='+x.d).sort().join()}}
 const mailed=f=>!!f.sig&&lsGet('cfo.flag',{})[cur]===f.sig;
 const dateF=(k,v,l)=>`<div class="df"><label>${l}<span class="datef"><input type="text" data-date="${k}" value="${v?dmy(v):''}" autocomplete="off" placeholder="dd-mmm-yyyy"><span class="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" data-cal="${k}" tabindex="-1" aria-label="Pick a date: ${l}"></span></span></label><span class="err" role="status"></span></div>`;
@@ -99,7 +99,7 @@ function draw(){
   ['dep','ret'].forEach((k,n)=>{if(document.activeElement!==$(k))$(k).value=D[n]?dmy(D[n]):''});
   const tr=trips();$('trips').hidden=$('deltrip').hidden=tr.length<2;
   $('triplist').innerHTML=tr.map(x=>`<button type="button" class="pill" data-trip="${x.t}" aria-pressed="${x.t===cur}">${E(tname(x.t))}${x.past?' (past)':''}</button>`).join('');
-  const fl=flags(),fh=!fl||(!fl.list.length&&!fl.none.length)?'':(fl.list.length?`<p class="am"><b>${fl.list.length===1?'1 binder item runs':fl.list.length+' binder items run'} out before this trip ends</b></p><ul>${fl.list.map(x=>`<li><button type="button" class="lnk am" data-go="${E(x.id)}">${E(x.n)}</button>: ${E(x.m)}</li>`).join('')}</ul><p class="hint">${sync.inn()?mailed(fl)?'We emailed you this list.':'We’ll email you this list shortly.':'Sign in below and we’ll email you this list too.'}</p>`:'')+(fl.none.length?`<p class="hint">${fl.none.length===1?'1 binder item has':fl.none.length+' binder items have'} no expiration date yet, so ${fl.none.length===1?'it isn’t':'they aren’t'} checked against this trip.</p>`:'');
+  const fl=flags(),fh=!fl||(!fl.list.length&&!fl.none.length)?'':(fl.list.length?`<p class="am"><b>${fl.list.length===1?'1 binder item runs':fl.list.length+' binder items run'} out before this trip ends</b></p><ul>${fl.list.map(x=>`<li><button type="button" class="lnk am" data-go="${E(x.id)}" data-k="${E(x.k)}">${E(x.n)}</button>: ${E(x.m)}</li>`).join('')}</ul><p class="hint">${sync.inn()?mailed(fl)?'We emailed you this list.':'We’ll email you this list shortly.':'Sign in below and we’ll email you this list too.'}</p>`:'')+(fl.none.length?`<p class="hint">${fl.none.length===1?'1 binder item has':fl.none.length+' binder items have'} no expiration date yet, so ${fl.none.length===1?'it isn’t':'they aren’t'} checked against this trip. Tap to add ${fl.none.length===1?'it':'one'}: ${fl.none.map(x=>`<button type="button" class="lnk go" data-go="${E(x.id)}" data-k="${E(x.k)}">${E(x.n)}</button>`).join(', ')}</p>`:'');
   if($('flags').dataset.h!==fh){$('flags').dataset.h=fh;$('flags').innerHTML=fh}$('flags').className=fl&&fl.list.length?'flags hot':'flags';
   $('cwarn').hidden=!(on('ca')&&on('bmed'));
   $('dwarn').textContent=D[0]&&D[1]&&D[1]<D[0]?'Your return is before your departure.':'';
@@ -138,7 +138,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.o){open.has(d.o)?open.delete(d.o):open.add(d.o);redraw(`[data-o="${CSS.escape(d.o)}"]`)}
   if(d.f){fold[d.f]=!folded(d.f);lsSet('cfo.fold',fold);if(d.f==='trip'||d.f==='acct')foldFixed();else redraw(`[data-f="${d.f}"]`)}
   if(d.trip&&d.trip!==cur){openTrip(d.trip);redraw(`[data-trip="${d.trip}"]`);say('Trip: '+tname(cur)+'.')}
-  if(d.go){fold.bind=false;lsSet('cfo.fold',fold);open.add(d.go);draw();const x=document.getElementById('i-'+d.go);x?.scrollIntoView({behavior:'smooth',block:'center'});x?.querySelector('[data-date]')?.focus({preventScroll:true})}
+  if(d.go){fold.bind=false;lsSet('cfo.fold',fold);open.add(d.go);draw();const x=document.getElementById('i-'+d.go);x?.scrollIntoView({behavior:'smooth',block:'center'});(x?.querySelector(`[data-date="${d.k}"]`)||x?.querySelector('[data-date]'))?.focus({preventScroll:true})}
   if(b.id==='fedit'){folderEdit=true;redraw('#folder')}
   if(d.t){set('s.'+d.t,on(d.t)?0:1);redraw(`[data-t="${d.t}"]`)}
   if(d.view){view=d.view;lsSet('cfo.view',view);redraw(`[data-view="${view}"]`)}
@@ -184,7 +184,7 @@ const sync=(()=>{
   function soon(){if(!cfg.session)return;flagSoon();cfg.dirty=1;save();clearTimeout(timer);timer=setTimeout(run,700)}
   let ft;const flagSoon=()=>{clearTimeout(ft);ft=setTimeout(flagRun,10000)};   // waits until the dates have settled
   async function flagRun(){if(!cfg.session)return;const a=document.activeElement;if(a?.dataset?.date)return flagSoon();const f=flags(),c0=cur;if(!f||!f.list.length||mailed(f))return;
-    try{await call('flags',{trip:cur,dep:f.dep,ret:f.ret,items:f.list.map(({k,n,d,due})=>({k,n,d,due})),none:f.none});const m=lsGet('cfo.flag',{});m[c0]=f.sig;lsSet('cfo.flag',m);calm()}catch{}}   // tried again after the next change or reload
+    try{await call('flags',{trip:cur,dep:f.dep,ret:f.ret,items:f.list.map(({k,n,d,due})=>({k,n,d,due})),none:f.none.map(x=>x.n)});const m=lsGet('cfo.flag',{});m[c0]=f.sig;lsSet('cfo.flag',m);calm()}catch{}}   // tried again after the next change or reload
   const when=t=>{const d=new Date(t),h=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return iso(d)===today()?h:dmy(iso(d))+' '+h};
   function show(){const inn=!!cfg.session,s=inn?(busy?'Syncing…':err?`Not synced (${err}); saved here`:cfg.last?'Synced '+when(cfg.last):'Signed in'):'Saved on this device only';
     $('dot').className=$('dot2').className='dot'+(inn?err?' err':' on':' err');$('sst').textContent=s;$('stop').classList.toggle('so',!inn);$('stop').textContent=inn?s:s+' · Sign in to access across devices';
