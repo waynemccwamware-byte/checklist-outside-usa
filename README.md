@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.41 (30-Dec-2026): cloud-folder items say "Download it or make it available offline" (five lines and the Binder's instruction).
 - v0.40 (30-Dec-2026): BasicMed Document is now BasicMed Recognized in Mx.
 - v0.39 (30-Dec-2026): AIU PDF contents: insurance binder in English, plus Spanish if you have it.
 - v0.38 (30-Dec-2026): Email AIU Application lists what goes in the PDF; the owner's letter and LOPA there open their makers.
