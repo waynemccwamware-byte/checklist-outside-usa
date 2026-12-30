@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.27 (30-Dec-2026): Dog Vaccination Records in the binder when Dog is on: one check and one (earliest) expiration date for all dogs.
 - 30-Dec-2026, server only: 60 sign-in emails a day (was 40), 20 expiration emails (was 40).
 - v0.26 (30-Dec-2026): On the Control Panel (v1.71, beta test): full All Apps nav, shared full-screen helper; the offline worker registers only on this app's own address.
 - v0.25 (30-Dec-2026): A binder check doesn't count for a trip the item won't last through (worked out per trip, nothing is erased). After a renewal, the item asks to be checked again.

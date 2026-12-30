@@ -104,6 +104,7 @@ const ITEMS=[
 {id:'b-mx',p:'bind',g:'Aircraft',rare:1,t:'Maintenance Records',subs:[['ann','Latest annual entries'],['full','Full logbook (stored in cloud folder)']],d:'The full logbook can stay in your cloud folder; no paper copy needed. Download it before you go, so it opens without a signal.'},
 {id:'b-afm',p:'bind',ec:1,g:'Aircraft',rare:1,t:'Flight Manual',s:'AFM/POH with MEL',d:'Stored in your cloud folder; no paper copy needed. Download it before you go, so it opens without a signal.'},
 {id:'b-noise',p:'bind',ec:1,g:'Aircraft',rare:1,t:'Noise Certificate',d:'Stored in your cloud folder; no paper copy needed. Download it before you go, so it opens without a signal.'},
+{id:'b-dog',p:'bind',exp:1,added:'2026-12-30',g:'Dogs',t:'Dog Vaccination Records',s:'For every dog on the trip',when:['dog'],d:'With more than one dog, enter the earliest expiration date.'},
 {id:'f-out',p:'eve',t:'Print US eAPIS Outbound',s:'One confirmation email'},
 {id:'f-ret',p:'ret',t:'Print US eAPIS Return',s:'One confirmation email'},
 {id:'f-mx',p:'eve',t:'Save Mexico eAPIS Emails',s:'Archive all in your email app',when:['mx'],subs:[['out','Outbound'],['ret','Return']],d:'Keep every email you get from Mexico eAPIS, for example in its own folder in your email app. Open them once before you go, and check that they still open in airplane mode.'},

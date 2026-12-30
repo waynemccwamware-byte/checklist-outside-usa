@@ -113,6 +113,8 @@ try:
     ca.screenshot(path='/tmp/ca.png',full_page=True)
     ok('schedule before each flight',q.evaluate("document.querySelector('#p-eve .it').id")=='i-sched' and q.evaluate("document.querySelector('#p-ret .it').id")=='i-sched-ret' and 'return to the US' in q.inner_text('#p-ret h2'))
     ok('sign-in line amber while signed out',q.evaluate("getComputedStyle(document.getElementById('stop')).color===getComputedStyle(document.querySelector('.am')).color"))
+    dg=page();ok('no dog line without a dog',dg.locator('#i-b-dog').count()==0);dg.click('[data-t="dog"]');dg.click('[data-o="b-dog"]')
+    ok('dogs: one check, one date, own heading',dg.locator('#i-b-dog input[type=checkbox]').count()==1 and dg.locator('#i-b-dog [data-date]').count()==1 and 'Dogs' in dg.locator('#p-bind h3').all_inner_texts());dg.click('[data-o="b-dog"]');dg.locator('#i-b-dog').screenshot(path='/tmp/dog.png')
     pp=page();pp.click('[data-o="b-pexp"]');ok('passport: one date without a copilot',pp.locator('#i-b-pexp [data-date]').count()==1);pp.click('[data-t="cop"]');ok('and two with one',pp.locator('#i-b-pexp [data-date]').count()==2 and 'Expires (Copilot)' in pp.inner_text('#i-b-pexp'))
     pp.fill('#dep','05-Mar-2027');pp.press('#dep','Tab');pp.fill('#ret','09-Mar-2027');pp.press('#ret','Tab');pp.fill('[data-date="e.b-pexp.sic"]','08-Mar-2027');pp.press('[data-date="e.b-pexp.sic"]','Tab');pp.click('h1');ok('passport flagged',wait(lambda:'Passport Expiration (Copilot): Expires 08-Mar-2027, before you return' in pp.inner_text('#flags')))
     box(pp,'b-pexp').click();ok('can’t check off what runs out; the rest is checked','Enter the new date first' in pp.inner_text('#toast') and not box(pp,'b-pexp','sic').is_checked() and box(pp,'b-pexp','pic').is_checked())
