@@ -440,13 +440,13 @@ const ITEMS=[
 {id:'b-noise',p:'bind',ec:1,g:'Aircraft',rare:1,t:'Noise Certificate',d:'Stored in your cloud folder; no paper copy needed. Download it before you go, so it opens without a signal.'},
 {id:'f-out',p:'eve',t:'Print US eAPIS Outbound',s:'One confirmation email'},
 {id:'f-ret',p:'ret',t:'Print US eAPIS Return',s:'One confirmation email'},
-{id:'f-mx',p:'eve',ec:1,t:'Save Mexico eAPIS Emails',s:'All of them',when:['mx'],subs:[['out','Outbound'],['ret','Return']],d:'Save every email you get from Mexico eAPIS to your cloud folder. Download them before you go, so they open without a signal.'},
+{id:'f-mx',p:'eve',t:'Save Mexico eAPIS Emails',s:'Archive all in your email app',when:['mx'],subs:[['out','Outbound'],['ret','Return']],d:'Keep every email you get from Mexico eAPIS, for example in its own folder in your email app. Open them once before you go, and check that they still open in airplane mode.'},
 
 {id:'o-pp',p:'bring',t:'Passports',s:'For all travelers'},{id:'o-key',p:'bring',t:'Aircraft Keys',s:'And badge'},{id:'o-bind',p:'bring',t:'The Binder'},
 {id:'o-mxn',p:'bring',t:'Mexican Pesos',when:['mx'],go:['Order','https://order.ceifx.com/']},{id:'o-wal',p:'bring',t:'Wallet'},{id:'o-cush',p:'bring',t:'Seat Cushions'},{id:'o-hs',p:'bring',t:'Third Headset'},
 {id:'o-life',p:'bring',t:'Life Jackets',when:['water']},{id:'o-tie',p:'bring',t:'Tie-downs',s:'Ropes and chocks'},{id:'o-claw',p:'bring',t:'The Claw Tie-downs',s:'If parking on dirt'},{id:'o-prop',p:'bring',t:'Prop Lock',s:'If the field isn’t secured'},{id:'o-bag',p:'bring',t:'Flight Bag'},{id:'o-lun',p:'bring',t:'Lunch'},{id:'o-cook',p:'bring',t:'Cookies'}];
 (()=>{'use strict';
-const VERSION='v0.11',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.12',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
 // trip = when the current trip started (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)

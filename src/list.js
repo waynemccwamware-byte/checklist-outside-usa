@@ -97,7 +97,7 @@ const ITEMS=[
 {id:'b-noise',p:'bind',ec:1,g:'Aircraft',rare:1,t:'Noise Certificate',d:'Stored in your cloud folder; no paper copy needed. Download it before you go, so it opens without a signal.'},
 {id:'f-out',p:'eve',t:'Print US eAPIS Outbound',s:'One confirmation email'},
 {id:'f-ret',p:'ret',t:'Print US eAPIS Return',s:'One confirmation email'},
-{id:'f-mx',p:'eve',ec:1,t:'Save Mexico eAPIS Emails',s:'All of them',when:['mx'],subs:[['out','Outbound'],['ret','Return']],d:'Save every email you get from Mexico eAPIS to your cloud folder. Download them before you go, so they open without a signal.'},
+{id:'f-mx',p:'eve',t:'Save Mexico eAPIS Emails',s:'Archive all in your email app',when:['mx'],subs:[['out','Outbound'],['ret','Return']],d:'Keep every email you get from Mexico eAPIS, for example in its own folder in your email app. Open them once before you go, and check that they still open in airplane mode.'},
 
 {id:'o-pp',p:'bring',t:'Passports',s:'For all travelers'},{id:'o-key',p:'bring',t:'Aircraft Keys',s:'And badge'},{id:'o-bind',p:'bring',t:'The Binder'},
 {id:'o-mxn',p:'bring',t:'Mexican Pesos',when:['mx'],go:['Order','https://order.ceifx.com/']},{id:'o-wal',p:'bring',t:'Wallet'},{id:'o-cush',p:'bring',t:'Seat Cushions'},{id:'o-hs',p:'bring',t:'Third Headset'},
