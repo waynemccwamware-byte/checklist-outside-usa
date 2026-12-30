@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.43',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.44',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
 // trip = when the first trip was last started over (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
@@ -30,9 +30,12 @@ const hidden=i=>!!val('h.'+i.id,0);
 const st=i=>{const v=subs(i).map(s=>chk(i,s[0])),done=v.every(x=>x>=rev(i)),stale=v.some(x=>x&&x<rev(i));return{done,stale,some:v.some(x=>x>=rev(i))}};
 const aoeCode=c=>{c=String(c||'').toUpperCase().trim();return/^[A-Z]{3}$/.test(c)?'K'+c:/^[A-Z0-9]{3,4}$/.test(c)?c:''};
 const alt=i=>{const x=alt0(i);return on('ca')&&(x.cd||x.need)?{...x,d:[x.d,x.cd].filter(Boolean).join(' '),rare:x.need?0:x.rare}:x};
-// BasicMed only matters to Mexico: on a Canada-only trip the binder asks for the medical certificate
-const alt0=i=>{if(i.aoe&&val('s.aoe','')){const c=val('s.aoe');return{...i,s:c+': phone or email',go:[c+' fact sheet',CBPFS+'?field_airport_code_value='+encodeURIComponent(c)]}}for(const k in i.alt||{})if(on(k)&&!(k==='bmed'&&on('ca')&&!on('mx')))return{...i,...i.alt[k]};return i};
-const all=()=>[...ITEMS.map(alt),...own()];
+const alt0=i=>{if(i.aoe&&val('s.aoe','')){const c=val('s.aoe');return{...i,s:c+': phone or email',go:[c+' fact sheet',CBPFS+'?field_airport_code_value='+encodeURIComponent(c)]}}for(const k in i.alt||{})if(on(k))return{...i,...i.alt[k]};return i};
+// BasicMed on and Canada only: the BasicMed line is out. FAA Medical Certificate (b-fmed) has its own check and date, so BasicMed's never pass for it.
+const all=()=>[...ITEMS.filter(i=>i.id!=='b-med'||!(on('bmed')&&on('ca')&&!on('mx'))).map(alt),...own()];
+// "Changes for Canada", at the top of the binder
+function caBox(l){const m=new Map();l.filter(i=>i.cn&&mine(i)).forEach(i=>m.set(i.cn,[...m.get(i.cn)||[],i]));
+  return!on('ca')||!m.size?'':`<div class="cabox"><p><b>Changes for Canada</b> <span>Tap one to open it.</span></p><ul>${[...m].map(([t,v])=>`<li>${v.map(i=>`<button type="button" class="lnk go" data-go="${E(i.id)}">${E(i.t)}</button>`).join(', ')}: ${E(t)}</li>`).join('')}</ul></div>`}
 // ---- dates: typed dd-mmm-yyyy (looser forms accepted), stored yyyy-mm-dd
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dmy=s=>{const[y,m,d]=s.split('-');return d+'-'+MON[m-1]+'-'+y},iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -73,7 +76,7 @@ let folderEdit=false,ready=false;
 const chev='<span class="chev" aria-hidden="true">▼</span>';
 function row(i,p){
   const s=st(i),na=!applies(i.when),hid=hidden(i),op=open.has(i.id),ss=subs(i),note=val('n.'+i.id,''),fresh=i.added&&Date.parse(i.added)>Math.max(trip0(),val('first',Date.now()));
-  const tags=[i.opt&&'<span class="tag">optional</span>',i.rare&&'<span class="tag" title="Should have it, but it’s rarely if ever asked for">rarely asked for</span>',i.ec&&'<span class="tag ec" title="No paper copy needed">stored in cloud folder</span>',i.own&&'<span class="tag">yours</span>',fresh&&'<span class="tag hot">New</span>',na&&`<span class="tag">only if: ${E((i.when||[]).filter(w=>!on(w)).map(w=>TOGGLES.find(x=>x[0]===w)[1]).join(', '))}</span>`,hid&&'<span class="tag">hidden</span>'].filter(Boolean).join('');
+  const tags=[on('ca')&&i.cn&&'<span class="tag can">Canada</span>',i.opt&&'<span class="tag">optional</span>',i.rare&&'<span class="tag" title="Should have it, but it’s rarely if ever asked for">rarely asked for</span>',i.ec&&'<span class="tag ec" title="No paper copy needed">stored in cloud folder</span>',i.own&&'<span class="tag">yours</span>',fresh&&'<span class="tag hot">New</span>',na&&`<span class="tag">only if: ${E((i.when||[]).filter(w=>!on(w)).map(w=>TOGGLES.find(x=>x[0]===w)[1]).join(', '))}</span>`,hid&&'<span class="tag">hidden</span>'].filter(Boolean).join('');
   const lk=g=>g&&g[1][0]==='#'?`<button type="button" class="go1 gb" data-form="${g[1].slice(1)}">${E(g[0])}</button>`:g?`<a class="go1" href="${E(g[1])}"${/^tel:/.test(g[1])?'':' target="_blank" rel="noopener"'}>${E(g[0])}</a>`:'',go=i.row?`<span class="gos">${lk(i.go)}${lk(i.go2)}</span>`:lk(i.go);
   return `<li class="it${s.done?' done':''}${s.stale||lapse(i)?' stale':''}${na||hid?' dim':''}" id="i-${E(i.id)}">
 <div class="ln"><label class="ck"><input type="checkbox" data-c="${E(i.id)}"${s.done?' checked':''}${!s.done&&s.some?' data-half="1"':''}><span class="tx${i.ec?' ecx':''}"><span class="ti"><b>${E(i.t)}</b>${desc(i)?'<i>:</i>':''}</span> ${desc(i)?`<span class="ds">${E(desc(i))}</span>`:''}${tags}</span></label>${go}<button type="button" class="more${i.d||i.ver||i.exp?'':' bare'}" data-o="${E(i.id)}" aria-expanded="${op}" aria-label="${op?'Close':'Open'} ${i.d||i.exp?'details':'note'}: ${E(i.t)}">${chev}</button></div>
@@ -111,7 +114,7 @@ function draw(){
     const its=L0.filter(i=>i.p===p.id),a=its.filter(mine),d=a.filter(i=>st(i).done).length,shown=view==='all'?its:view==='todo'?a.filter(i=>!st(i).done||open.has(i.id)||lapse(i)):a;
     const dd=due(p),late=dd&&d<a.length&&dd<today(),f=folded(p.id),x=p.keep?a.filter(lapse).length:0;let g='';
     return `<section class="step${f?' fold':''}" id="p-${p.id}"><button type="button" class="step-head" data-f="${p.id}" aria-expanded="${!f}">${p.keep?'<svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>':`<span class="step-num">${n+1}</span>`}${chev}<h2>${p.t}</h2><span class="step-sub">${dd?`<span class="${late?'am':''}">${p.id==='two'?'by ':''}${dmy(dd)}</span> · `:''}${d===a.length&&a.length?p.keep?'✓ all ready':'✓ all done':`${d} of ${a.length}${p.keep?' ready':''}`}${x?` · ${x} expiring`:''}</span>${p.keep&&f&&d<a.length?`<span class="cta${fold.bind===undefined?' pulse':''}">${d?'Open to continue':'Open to get started'}</span>`:''}</button>${p.keep?`<p class="lead">${f&&!d?'<b>Start here.</b> ':''}It’s all about the documents. Keep them in one cloud folder, and the paper copies flow from there.</p>`:''}
-<div class="bd">${p.keep?intro:''}${p.hint?`<p class="hint">${p.hint}</p>`:''}<ul class="items${p.two?' two':''}">${shown.map(i=>{const h=i.g&&i.g!==g?`<li class="grp"><h3>${g=i.g}</h3></li>`:'';return h+row(i,p)}).join('')||`<li class="nil">${view==='todo'?'Nothing left to do here.':'Nothing here.'}</li>`}</ul>
+<div class="bd">${p.keep?intro+caBox(its):''}${p.hint?`<p class="hint">${p.hint}</p>`:''}<ul class="items${p.two?' two':''}">${shown.map(i=>{const h=i.g&&i.g!==g?`<li class="grp"><h3>${g=i.g}</h3></li>`:'';return h+row(i,p)}).join('')||`<li class="nil">${view==='todo'?'Nothing left to do here.':'Nothing here.'}</li>`}</ul>
 <form class="addf" data-p="${p.id}"><input type="text" maxlength="120" placeholder="Add your own item" aria-label="Add your own item to ${p.t}"><button class="btn sm">Add</button></form></div></section>`});$('binder').innerHTML=html[0];$('phases').innerHTML=html.slice(1).join('');
   aoeField();
   document.querySelectorAll('[data-half]').forEach(x=>x.indeterminate=true);
