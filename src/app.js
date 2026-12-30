@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.33',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.34',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
 // trip = when the first trip was last started over (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
@@ -10,7 +10,7 @@ const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}
 let doc=lsGet('cfo.doc',{}),view=lsGet('cfo.view','mine'),fold=lsGet('cfo.fold',{}),open=new Set();
 let cur=lsGet('cfo.cur',null);   // the trip open on this device
 const BIND=new Set(ITEMS.filter(i=>i.p==='bind').map(i=>i.id)),inBind=id=>id.startsWith('u.')?doc[id]?.v?.p==='bind':BIND.has(id);
-const K=k=>{if(cur==='0'||/^(first$|trip$|[ehu]\.|tr\.|s\.folder$|s\.lopa\.)/.test(k))return k;const m=/^[cn]\.(u\.[a-z0-9]+|[^.]+)/.exec(k);return m&&inBind(m[1])?k:'t.'+cur+'.'+k};
+const K=k=>{if(cur==='0'||/^(first$|trip$|[ehu]\.|tr\.|s\.folder$|s\.(lopa|me|own)\.)/.test(k))return k;const m=/^[cn]\.(u\.[a-z0-9]+|[^.]+)/.exec(k);return m&&inBind(m[1])?k:'t.'+cur+'.'+k};
 const val=(k,d)=>{const e=doc[K(k)];return e?e.v:d};
 const trips=()=>{const l=Object.keys(doc).filter(k=>/^tr\./.test(k)&&k!=='tr.0'&&doc[k].v).map(k=>k.slice(3));if(!doc['tr.0']||doc['tr.0'].v!==null||!l.length)l.unshift('0');
   const D=t=>[of(t,'s.dep'),of(t,'s.ret')||of(t,'s.dep')],past=t=>{const e=D(t)[1];return!!e&&e<today()},w=t=>(past(t)?'2':D(t)[0]?'0'+D(t)[0]:'1');
@@ -74,7 +74,7 @@ const chev='<span class="chev" aria-hidden="true">▼</span>';
 function row(i,p){
   const s=st(i),na=!applies(i.when),hid=hidden(i),op=open.has(i.id),ss=subs(i),note=val('n.'+i.id,''),fresh=i.added&&Date.parse(i.added)>Math.max(trip0(),val('first',Date.now()));
   const tags=[i.opt&&'<span class="tag">optional</span>',i.rare&&'<span class="tag" title="Should have it, but it’s rarely if ever asked for">rarely asked for</span>',i.ec&&'<span class="tag ec" title="No paper copy needed">stored in cloud folder</span>',i.own&&'<span class="tag">yours</span>',fresh&&'<span class="tag hot">New</span>',na&&`<span class="tag">only if: ${E((i.when||[]).filter(w=>!on(w)).map(w=>TOGGLES.find(x=>x[0]===w)[1]).join(', '))}</span>`,hid&&'<span class="tag">hidden</span>'].filter(Boolean).join('');
-  const lk=g=>g&&g[1]==='#lopa'?`<button type="button" class="go1 gb" data-lopa="1">${E(g[0])}</button>`:g?`<a class="go1" href="${E(g[1])}"${/^tel:/.test(g[1])?'':' target="_blank" rel="noopener"'}>${E(g[0])}</a>`:'',go=i.row?`<span class="gos">${lk(i.go)}${lk(i.go2)}</span>`:lk(i.go);
+  const lk=g=>g&&g[1][0]==='#'?`<button type="button" class="go1 gb" data-form="${g[1].slice(1)}">${E(g[0])}</button>`:g?`<a class="go1" href="${E(g[1])}"${/^tel:/.test(g[1])?'':' target="_blank" rel="noopener"'}>${E(g[0])}</a>`:'',go=i.row?`<span class="gos">${lk(i.go)}${lk(i.go2)}</span>`:lk(i.go);
   return `<li class="it${s.done?' done':''}${s.stale||lapse(i)?' stale':''}${na||hid?' dim':''}" id="i-${E(i.id)}">
 <div class="ln"><label class="ck"><input type="checkbox" data-c="${E(i.id)}"${s.done?' checked':''}${!s.done&&s.some?' data-half="1"':''}><span class="tx${i.ec?' ecx':''}"><span class="ti"><b>${E(i.t)}</b>${desc(i)?'<i>:</i>':''}</span> ${desc(i)?`<span class="ds">${E(desc(i))}</span>`:''}${tags}</span></label>${go}<button type="button" class="more${i.d||i.ver||i.exp?'':' bare'}" data-o="${E(i.id)}" aria-expanded="${op}" aria-label="${op?'Close':'Open'} ${i.d||i.exp?'details':'note'}: ${E(i.t)}">${chev}</button></div>
 ${i.subs&&ss.length>1?`<div class="subs">${ss.map(x=>`<label class="sb"><input type="checkbox" data-c="${E(i.id)}" data-s="${x[0]}"${chk(i,x[0])>=rev(i)?' checked':''}><span>${E(x[1])}</span></label>`).join('')}</div>`:''}
@@ -139,7 +139,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.f){fold[d.f]=!folded(d.f);lsSet('cfo.fold',fold);if(d.f==='trip'||d.f==='acct')foldFixed();else redraw(`[data-f="${d.f}"]`)}
   if(d.trip&&d.trip!==cur){openTrip(d.trip);redraw(`[data-trip="${d.trip}"]`);say('Trip: '+tname(cur)+'.')}
   if(d.go){fold.bind=false;lsSet('cfo.fold',fold);open.add(d.go);draw();const x=document.getElementById('i-'+d.go);x?.scrollIntoView({behavior:'smooth',block:'center'});(x?.querySelector(`[data-date="${d.k}"]`)||x?.querySelector('[data-date]'))?.focus({preventScroll:true})}
-  if(d.lopa)lopaOpen();
+  if(d.form)formOpen(d.form);
   if(b.id==='fedit'){folderEdit=true;redraw('#folder')}
   if(d.t){set('s.'+d.t,on(d.t)?0:1);redraw(`[data-t="${d.t}"]`)}
   if(d.view){view=d.view;lsSet('cfo.view',view);redraw(`[data-view="${view}"]`)}
@@ -153,7 +153,7 @@ function dropTrip(t){const keep=structuredClone(doc),was=cur;set('tr.'+t,null);d
 $('newtrip').onclick=()=>{openTrip(cur);const was=cur,pre=cur==='0'?'':'t.'+cur+'.',sp='s.';
   if(!val('s.dep','')&&!val('s.ret','')&&!all().some(i=>!kept(i)&&subs(i).some(s=>chk(i,s[0])))){draw();$('dep').focus();return say('This trip is still blank. Add its dates to use it.')}
   if(trips().length>=30)return say('That’s 30 trips. Delete an old one first.');
-  const setup=Object.keys(doc).filter(k=>k.startsWith(pre+sp)).map(k=>k.slice(pre.length)).filter(k=>!/^s\.(dep|ret|folder|lopa\..*)$/.test(k)).map(k=>[k,doc[pre+k].v]),t=Date.now().toString(36);
+  const setup=Object.keys(doc).filter(k=>k.startsWith(pre+sp)).map(k=>k.slice(pre.length)).filter(k=>!/^s\.(dep|ret|folder|(lopa|me|own|cbp)\..*)$/.test(k)).map(k=>[k,doc[pre+k].v]),t=Date.now().toString(36);
   set('tr.'+t,Date.now());openTrip(t);setup.forEach(([k,v])=>set(k,v));fold.trip=false;lsSet('cfo.fold',fold);foldFixed();draw();
   say('New trip started. Your other trips are saved under Your trips.',()=>{dropTrip(t);openTrip(was);draw()})};
 $('deltrip').onclick=()=>{const n=tname(cur),t=cur;openTrip(cur);const undo=dropTrip(t);draw();say('Deleted: '+n+'. Your binder is untouched.',undo)};

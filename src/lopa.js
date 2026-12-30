@@ -26,5 +26,5 @@ function lopaOpen(){[...LF,'seats'].forEach(k=>$('lp-'+k).value=val('s.lopa.'+k,
 $('lp-x').onclick=()=>$('lopa').close();
 $('lp-pdf').onclick=()=>savePdf(lopaPdf,()=>'LOPA'+(lopaVal('reg')?'_'+lopaVal('reg').replace(/[^A-Z0-9-]/g,''):'')+'.pdf',m=>$('lp-m').textContent=m,lopaPrint);
 // iPhone and iPad: the share sheet has Print and Save to Files. Elsewhere the PDF is saved, then the print window opens.
-function lopaPrint(){$('lp-print').innerHTML='<h1>LOPA: Location of Passenger Accommodations</h1>'+LF.map(f=>`<p><span>${LL[f]}</span><b>${E(lopaVal(f))}&nbsp;</b></p>`).join('')+lopaSvg($('lp-seats').value);
-  document.body.classList.add('lpp');window.addEventListener('afterprint',()=>document.body.classList.remove('lpp'),{once:true});setTimeout(()=>window.print(),300)}
+function lopaPrint(){printPage('<h1>LOPA: Location of Passenger Accommodations</h1>'+LF.map(f=>`<p class="lr"><span>${LL[f]}</span><b>${E(lopaVal(f))}&nbsp;</b></p>`).join('')+lopaSvg($('lp-seats').value))}
+function printPage(h){$('lp-print').innerHTML=h;document.body.classList.add('lpp');window.addEventListener('afterprint',()=>document.body.classList.remove('lpp'),{once:true});setTimeout(()=>window.print(),300)}
