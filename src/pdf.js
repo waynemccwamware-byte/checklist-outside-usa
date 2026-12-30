@@ -32,9 +32,10 @@ function buildPdf(){
   return J;
 }
 const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-$('pdf').onclick=()=>{
-  if(!window.jspdf)return say('The PDF maker hasn’t loaded. Reload the page with a connection, then try again.');
-  try{const J=buildPdf(),name=pdfName();
+function savePdf(make,nm,tell,then){
+  if(!window.jspdf)return tell('The PDF maker hasn’t loaded. Reload the page with a connection, then try again.');
+  try{const J=make(),name=nm();
     if(iOS&&navigator.canShare){const f=new File([J.output('blob')],name,{type:'application/pdf'});
-      if(navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')say('The share sheet didn’t open. Tap the PDF button again.')});return}}
-    J.save(name);say('Saved '+name+'.')}catch(e){say('Couldn’t make the PDF: '+e.message)}};
+      if(navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')tell('The share sheet didn’t open. Tap the PDF button again.')});return}}
+    J.save(name);tell('Saved '+name+'.');then?.()}catch(e){tell('Couldn’t make the PDF: '+e.message)}}
+$('pdf').onclick=()=>savePdf(buildPdf,pdfName,say);

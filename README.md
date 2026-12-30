@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.33 (30-Dec-2026): LOPA maker in the app (`src/lopa.js`): 2 side by side, 2 tandem, 4, 6 forward, 6 club; PDF; fields sync as `s.lopa.*`, shared by all trips. Replaces the 4-seat Google example.
 - v0.32 (30-Dec-2026): the "no expiration date yet" line names the items; tapping one opens it at its date.
 - v0.31 (30-Dec-2026): a page left open checks for a newer version (at most every 10 minutes while in view), keeps it as the offline copy, and offers "New version: tap to load it".
 - v0.30 (30-Dec-2026): PDF keeps line breaks in notes (they printed as ?); the From Canada timing on Contact US CBP shows only with Canada on.

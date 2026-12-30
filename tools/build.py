@@ -4,7 +4,7 @@ import importlib.util,re,sys
 from pathlib import Path
 R=Path(__file__).resolve().parent.parent; r=lambda f:(R/'src'/f).read_text()
 ids=re.findall(r"\{id:'([^']+)',(?:p|cd|need):",r('list.js')); assert len(ids)==len(set(ids)),'duplicate item id'
-t=r('tpl.html').replace('/*APP*/',r('list.js')+r('app.js').replace('//MERGE',r('merge.js')).replace('//PDF',r('pdf.js')))
+t=r('tpl.html').replace('/*APP*/',r('list.js')+r('app.js').replace('//MERGE',r('merge.js')).replace('//PDF',r('pdf.js')).replace('//LOPA',r('lopa.js')))
 s=importlib.util.spec_from_file_location('f',sys.argv[1]); f=importlib.util.module_from_spec(s); s.loader.exec_module(f)
 w=f.render(dict(key='checklist-outside-usa',file='site/index.html',label='Checklist for Flying Outside the USA'))
 for k,rx in f.BLOCKS:
