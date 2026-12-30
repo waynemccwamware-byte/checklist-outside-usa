@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.26 (30-Dec-2026): On the Control Panel (v1.71, beta test): full All Apps nav, shared full-screen helper; the offline worker registers only on this app's own address.
 - v0.25 (30-Dec-2026): A binder check doesn't count for a trip the item won't last through (worked out per trip, nothing is erased). After a renewal, the item asks to be checked again.
 - v0.24 (30-Dec-2026): Passport Expiration in the binder, one date each for pilot and copilot.
 - v0.23 (30-Dec-2026): Saved trips: each keeps its own dates, buttons, checks and notes; the binder, hidden lines and own items are shared. Binder items that run out before the open trip ends are listed under its dates and emailed once to signed-in users (op=flags).

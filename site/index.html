@@ -74,7 +74,7 @@ input[type=text],input[type=email],textarea{color:var(--text-primary);width:100%
 @media print{:root{color-scheme:light}body,html{background:#fff!important;color:#000;padding:0;font-size:11pt}.step{background:none;border:0;padding:0;margin:0 0 8pt}.fold .bd{display:block}.ggp-nav-row,.barrow,.addf,.more,.ver,.purpose-line,.ggp-footer,.ggp-fab,#ggpFab,#toast,#p-acct,#p-trip .bd,.chev,.cta,.folder,.lead,.det .dates,.det .btn,.det .nl,.hint,.go1{display:none!important}
  .it{break-inside:avoid;border-color:#ccc;padding:0}.ck{min-height:0;padding:3pt 0}.done .ck .ti,.ds,.step-sub,.tag,.fine,.nt,.chg{color:#444}.step-num{color:#000;border-color:#000}.sb{min-height:0}.step-head{min-height:0;padding:4pt 0}.dim{opacity:1}a{color:#000}.step h2{break-after:avoid}}
 </style>
-<!-- GGP-FOOTER-CSS START v1.24 · 28-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER-CSS START v1.25 · 30-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
 <script>
 (function () {
   if (window.ggpCount) return;
@@ -108,7 +108,7 @@ input[type=text],input[type=email],textarea{color:var(--text-primary);width:100%
 
 (function () {
   if (window.ggpLang) return;
-  var KEY = 'ggp-lang', I18N = false, SITES = ['geezer-geek-pilot-control-panel','weather-history-probability','digital-autopilots-quiz','tec-route-lookup','atc-chair-fly-trainer','days-flight-schedule','fuel-to-add','clearance-delivery','piston-ga-stats','claude-foreflight-primer','airfield-kml-builder','emergency-airstrips-mexico','tracking-piston-ga-accidents','calibrating-plan-to-actual','fly-the-route','fly-the-approach-at-any-airport'];
+  var KEY = 'ggp-lang', I18N = false, SITES = ['geezer-geek-pilot-control-panel','weather-history-probability','digital-autopilots-quiz','tec-route-lookup','atc-chair-fly-trainer','days-flight-schedule','fuel-to-add','clearance-delivery','piston-ga-stats','claude-foreflight-primer','airfield-kml-builder','emergency-airstrips-mexico','tracking-piston-ga-accidents','calibrating-plan-to-actual','fly-the-route','fly-the-approach-at-any-airport','checklist-outside-usa'];
   var q = null, saved = null, lang, explicit = false;
   try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
   try { saved = localStorage.getItem(KEY); } catch (e) {}
@@ -303,7 +303,7 @@ input[type=text],input[type=email],textarea{color:var(--text-primary);width:100%
 </head>
 <body>
 <div class="rig">
-<div class="ggp-nav-row"><nav id="ggpNav" class="ggp-nav" data-ggp-nav="home" aria-label="GeezerGeek Pilot apps"></nav></div>
+<div class="ggp-nav-row"><nav id="ggpNav" class="ggp-nav" aria-label="GeezerGeek Pilot apps"></nav></div>
 <div class="title-row"><h1>Checklist for Flying Outside the USA</h1><span class="ver mono" id="ver"></span></div>
 <p class="purpose-line"><span class="purpose-label">Purpose:</span> Fly your own airplane to Mexico or Canada and back without missing a step. Set up your trip and see only what applies. See also <a href="https://docs.google.com/presentation/d/1PUEimCH8XLMnHYOlfKbU_GLZUTIuHcLb9-q6arYa_9Y/edit?usp=sharing" target="_blank" rel="noopener">International Flight Logistics</a> (slides) and <a href="https://youtu.be/3pKRJUqka3s" target="_blank" rel="noopener">Your 1st Flight to Mexico</a> (video).</p>
 <p class="warn">Government rules change often, sometimes without notice. Confirm with the authorities before every trip. <a href="#disc-box">Disclaimers</a> · List updated <span id="upd"></span>.</p>
@@ -327,7 +327,7 @@ input[type=text],input[type=email],textarea{color:var(--text-primary);width:100%
 <div id="sout" hidden><p style="margin:0 0 8px">Signed in as <span class="mono" id="who"></span></p><div class="btns" style="margin:0 0 8px"><button type="button" class="btn" id="snow">Sync now</button><button type="button" class="btn" id="sgo">Sign out on this device</button></div></div>
 <p id="smsg" role="status" style="margin:0 0 6px;color:var(--amber)"></p><p class="hint">Please don’t put passport, license or card numbers in your notes.</p></div></section>
 <section class="disc" id="disc-box"><h2>Before you rely on this</h2><ul id="disc"></ul></section>
-<!-- GGP-FOOTER START v1.24 · 28-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER START v1.25 · 30-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
 <footer class="ggp-footer" data-ggp-app="Checklist for Flying Outside the USA">
   <div class="ggp-back"><a href="https://geezer-geek-pilot-control-panel.netlify.app/" data-es="&larr; Volver a las apps de GeezerGeek Pilot">&larr; Back to GeezerGeek Pilot Apps</a></div>
   <div class="ggp-credit">Wayne McClelland (<a href="https://geezer-geek-pilot-control-panel.netlify.app/airports/" target="_blank" rel="noopener" data-es="aeropuertos visitados">airports visited</a>), <a href="https://youtube.com/@GeezerGeekPilot" target="_blank" rel="noopener">GeezerGeek Pilot</a>, <a href="https://geezer-geek-pilot-control-panel.netlify.app/reference" target="_blank" rel="noopener" data-es="Material de referencia">Reference Materials</a>, <a href="https://geezer-geek-pilot-control-panel.netlify.app/data-sources/" target="_blank" rel="noopener" data-es="Fuentes de datos">Data sources</a></div>
@@ -457,7 +457,7 @@ const ITEMS=[
 {id:'o-mxn',p:'bring',t:'Mexican Pesos',when:['mx'],go:['Order','https://order.ceifx.com/']},{id:'o-wal',p:'bring',t:'Wallet'},{id:'o-cush',p:'bring',t:'Seat Cushions'},{id:'o-hs',p:'bring',t:'Third Headset'},
 {id:'o-life',p:'bring',t:'Life Jackets',when:['water']},{id:'ca-surv',p:'bring',t:'Survival Kit',s:'Recommended for Canada',when:['ca']},{id:'o-tie',p:'bring',t:'Tie-downs',s:'Ropes and chocks'},{id:'o-claw',p:'bring',t:'The Claw Tie-downs',s:'If parking on dirt'},{id:'o-prop',p:'bring',t:'Prop Lock',s:'If the field isn’t secured'},{id:'o-bag',p:'bring',t:'Flight Bag'},{id:'o-lun',p:'bring',t:'Lunch'},{id:'o-cook',p:'bring',t:'Cookies'}];
 (()=>{'use strict';
-const VERSION='v0.25',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.26',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
 // trip = when the first trip was last started over (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
@@ -713,11 +713,12 @@ const sync=(()=>{
     if(cfg.session)run()}
   return{soon,boot,inn:()=>!!cfg.session}})();
 window.aoeReady=aoeField;foldFixed();draw();ready=true;sync.boot();
-if('serviceWorker'in navigator&&/\.netlify\.app$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&location.hostname==='checklist-outside-usa.netlify.app')navigator.serviceWorker.register('sw.js').catch(()=>{});
 fetch('https://tally.yuki.sh/counters/wamware/checklist-outside-usa',{method:'POST'}).catch(()=>{});
 })();
 </script>
-<!-- GGP-FOOTER-JS START v1.24 · 28-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
+<script src="https://geezer-geek-pilot-control-panel.netlify.app/ggp-fullscreen.js" defer></script>
+<!-- GGP-FOOTER-JS START v1.25 · 30-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
 <script>
 (() => {
   if (window.__ggpFooter) return;
