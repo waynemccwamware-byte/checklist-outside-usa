@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.39 (30-Dec-2026): AIU PDF contents: insurance binder in English, plus Spanish if you have it.
 - v0.38 (30-Dec-2026): Email AIU Application lists what goes in the PDF; the owner's letter and LOPA there open their makers.
 - v0.37 (30-Dec-2026): iPhone and iPad ignore an earliest date, so their finish-date calendar is given the start date to open on.
 - v0.36 (30-Dec-2026): the calendar for a finish date (return, letter's Good through) opens at its start date; earlier days can't be picked.

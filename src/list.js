@@ -19,7 +19,7 @@ const L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const AFAC='https://afac-airport-contacts.netlify.app/',FPDOC='https://docs.google.com/document/d/1kSFcgkQgupOKxaXpfuuMgzvEPCf_RJ19T1q_2541drI/edit?usp=sharing';
 // what goes in the one PDF attached to the AIU email; shown on both AIU lines
 const mk=(f,t)=>`<button type="button" class="inl" data-form="${f}">${t}</button>`;
-const AIUPDF=`pilot license, pilot medical, aircraft registration, airworthiness, ELT registration, insurance binder, ${mk('own','notarized owner’s letter')} (if the aircraft isn’t in your own name) and ${mk('lopa','LOPA')}`;
+const AIUPDF=`pilot license, pilot medical, aircraft registration, airworthiness, ELT registration, insurance binder (English, plus Spanish if you have it), ${mk('own','notarized owner’s letter')} (if the aircraft isn’t in your own name) and ${mk('lopa','LOPA')}`;
 const EAPIS=`File through ${L('https://flashpass.net','FlashPass')}, ${L('https://bajabushpilots.com','Baja Bush Pilots')} or ${L('https://eapis.cbp.dhs.gov','CBP eAPIS')}. Keep an e-copy of every email submitted on your behalf.`;
 // CBP's list of current fact sheets; ?field_airport_code_value=KSDM alone finds one airport (its other, blank search fields make it find nothing)
 const CBPFS='https://www.cbp.gov/newsroom/publications/general-aviation-airport-fact-sheets';
