@@ -14,7 +14,7 @@
 //  - rare:1 = rarely asked for. ec:1 = stored in cloud folder, no paper copy needed. The two are independent.
 //  - ver = date the requirement was last checked against src. Leave it out if it hasn't been.
 // Fields: p phase, t title, s description, sc {setup key: description}, d details (HTML), go [label,url], when (trip setup keys, all must be on), subs [[id,label,when?]], opt, rare
-const UPDATED='2026-12-29';
+const UPDATED='2026-12-30';
 const L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const AFAC='https://afac-airport-contacts.netlify.app/',FPDOC='https://docs.google.com/document/d/1kSFcgkQgupOKxaXpfuuMgzvEPCf_RJ19T1q_2541drI/edit?usp=sharing';
 const EAPIS=`File through ${L('https://flashpass.net','FlashPass')}, ${L('https://bajabushpilots.com','Baja Bush Pilots')} or ${L('https://eapis.cbp.dhs.gov','CBP eAPIS')}. Keep an e-copy of every email submitted on your behalf.`;
@@ -88,6 +88,7 @@ const ITEMS=[
 {id:'b-log',p:'bind',g:'Pilot',rare:1,t:'Logbook Summary',subs:PC},
 {id:'b-rop',need:1,sc:{ca:'Required in Canada; good for life'},cd:`Canada requires it (${TC}).`,p:'bind',g:'Pilot',rare:1,t:'Radio Operator Permit',s:'Good for life',go:['fcc.gov','https://www.fcc.gov'],d:'The FCC issues the Restricted Radiotelephone Operator Permit for the holder’s lifetime.',ver:'2026-12-29',src:['FCC','https://www.fcc.gov/wireless/bureau-divisions/mobility-division/commercial-radio-operator-license-program/commercial-0']},
 {id:'b-fr',p:'bind',exp:'subs',xl:'Good through',g:'Pilot',rare:1,t:'Flight Review',s:'Logbook entry; good 24 calendar months',subs:PC,d:'Enter the last good day, which is the end of a month: a review done on 10-Mar-2025 is good through 31-Mar-2027. If you have a recent IPC, you can bring that entry too, but 14 CFR 61.56 doesn’t list it as a substitute for the flight review.',ver:'2026-12-29',src:['14 CFR 61.56','https://www.law.cornell.edu/cfr/text/14/61.56']},
+{id:'b-pexp',p:'bind',exp:'subs',added:'2026-12-30',g:'Pilot',t:'Passport Expiration',s:'Valid through your return',subs:PC,d:'Enter just the expiration date. Please don’t put the passport number or other details here.'},
 {id:'b-pass',p:'bind',g:'Pilot',opt:1,t:'Passport Backup',s:'Hardcopy, plus a spare credit card',d:'In case your passport or wallet is stolen.'},
 {id:'b-llc',p:'bind',exp:1,g:'Aircraft',t:'Owner’s Permission Letter',s:'Notarized; check end date',when:['llc'],go:['Example','https://drive.google.com/file/d/16FId7ocHJBjvVL6KMjjHUWIUuVivEZu8/view?usp=sharing'],d:'Use the end date stated in the letter.'},
 {id:'b-reg',cd:`For Canada, carry the permanent certificate, not a temporary one (${L('https://www.aopa.org/go-fly/destinations/international-travel/canada','AOPA')}).`,p:'bind',exp:1,g:'Aircraft',t:'Registration',s:'Not expired'},
