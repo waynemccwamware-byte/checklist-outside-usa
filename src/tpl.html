@@ -65,6 +65,7 @@ input[type=text],input[type=email],textarea{color:var(--text-primary);width:100%
 .subs{display:flex;flex-wrap:wrap;gap:0 18px;margin:-4px 0 4px 30px}.sb{display:flex;gap:8px;align-items:center;min-height:36px;font-size:13px;cursor:pointer}
 .stale{border-left:3px solid var(--amber);padding-left:9px}.chg{color:var(--amber);font-size:13px;margin:0 0 6px 30px}.nt{margin:-2px 0 6px 30px;font-size:13px;color:var(--teal);white-space:pre-wrap;overflow-wrap:anywhere}
 .det{margin:0 0 10px 30px;max-width:78ch}.det p{margin:0 0 6px;font-size:13px;color:#b9bcc0}.det p.fine{font-size:11.5px;color:var(--text-muted)}.det b{font-weight:inherit}.nl{display:block;font-size:11.5px;color:var(--text-muted);margin-bottom:8px}.nl textarea{margin-top:3px;resize:vertical}
+.aoe>span{display:block;position:relative;max-width:220px;margin-top:3px}
 .addf{display:flex;gap:8px;margin-top:6px;max-width:460px}.nil{color:var(--text-muted);font-size:13px;padding:6px 0}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.row input{flex:1 1 200px;width:auto;max-width:320px}
 #toast{position:fixed;z-index:3000;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100vw - 32px);background:#2a323f;border:1px solid var(--amber-dim);border-radius:8px;padding:10px 14px;box-shadow:0 8px 24px #0008}#toast button{border:0;background:none;color:var(--amber);text-decoration:underline;padding:4px 6px}
@@ -104,6 +105,7 @@ input[type=text],input[type=email],textarea{color:var(--text-primary);width:100%
 </div>
 <div id="toast" role="status" hidden></div>
 <script src="jspdf-2.5.1.min.js"></script>
+<script src="https://geezer-geek-pilot-control-panel.netlify.app/ggp-airport.js?v=1" async onload="window.aoeReady&&aoeReady()"></script>
 <script>/*APP*/</script>
 <!-- GGP-FOOTER-JS START --><!-- GGP-FOOTER-JS END -->
 </body></html>

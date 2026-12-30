@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.9',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.10',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
 // trip = when the current trip started (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
@@ -16,7 +16,8 @@ const own=()=>Object.keys(doc).filter(k=>k.startsWith('u.')&&doc[k].v).map(k=>({
 const desc=i=>{for(const k in i.sc||{})if(on(k))return i.sc[k];return i.s||''};
 const hidden=i=>!!val('h.'+i.id,0);
 const st=i=>{const v=subs(i).map(s=>chk(i,s[0])),done=v.every(x=>x>=rev(i)),stale=v.some(x=>x&&x<rev(i));return{done,stale,some:v.some(x=>x>=rev(i))}};
-const alt=i=>{for(const k in i.alt||{})if(on(k))return{...i,...i.alt[k]};return i};
+const aoeCode=c=>{c=String(c||'').toUpperCase().trim();return/^[A-Z]{3}$/.test(c)?'K'+c:/^[A-Z0-9]{3,4}$/.test(c)?c:''};
+const alt=i=>{if(i.aoe&&val('s.aoe','')){const c=val('s.aoe');return{...i,s:c+': phone or email',go:[c+' fact sheet',CBPFS+'?field_airport_code_value='+encodeURIComponent(c)]}}for(const k in i.alt||{})if(on(k))return{...i,...i.alt[k]};return i};
 const all=()=>[...ITEMS.map(alt),...own()];
 // ---- dates: typed dd-mmm-yyyy (looser forms accepted), stored yyyy-mm-dd
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -58,6 +59,7 @@ ${exps(i).filter(x=>x.v).map(x=>`<p class="${x.bad?'chg':'exd'}">${x.l?x.l+': ':
 ${!op&&note?`<p class="nt">${E(note)}</p>`:''}
 ${op?`<div class="det">${i.d?`<p>${i.d}</p>`:''}${i.ver?`<p class="fine">Checked against ${L(E(i.src[1]),E(i.src[0]))} on ${dmy(i.ver)}.</p>`:''}
 ${i.exp?`<div class="dates">${exps(i).map(x=>dateF(x.k,x.v,(i.xl||'Expires')+(x.l?' ('+x.l+')':''))).join('')}</div>`:''}
+${i.aoe?`<label class="nl aoe">Your US AOE, for its fact sheet link<span><input type="text" id="usaoe" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="US arrival airport" value="${E(val('s.aoe',''))}"></span></label>`:''}
 <label class="nl">Your note<textarea data-n="${E(i.id)}" rows="2" maxlength="500">${E(note)}</textarea></label>
 <button type="button" class="btn sm" ${i.own?`data-del="${E(i.id)}">Delete this item`:`data-h="${E(i.id)}">${hid?'Put back on my list':'Hide from my list'}`}</button></div>`:''}</li>`;
 }
@@ -81,9 +83,13 @@ function draw(){
     return `<section class="step${f?' fold':''}" id="p-${p.id}"><button type="button" class="step-head" data-f="${p.id}" aria-expanded="${!f}">${p.keep?'<svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>':`<span class="step-num">${n+1}</span>`}${chev}<h2>${p.t}</h2><span class="step-sub">${dd?`<span class="${late?'am':''}">${p.id==='two'?'by ':''}${dmy(dd)}</span> · `:''}${d===a.length&&a.length?p.keep?'✓ all ready':'✓ all done':`${d} of ${a.length}${p.keep?' ready':''}`}${x?` · ${x} expiring`:''}</span>${p.keep&&f&&d<a.length?`<span class="cta${fold.bind===undefined?' pulse':''}">${d?'Open to continue':'Open to get started'}</span>`:''}</button>${p.keep?`<p class="lead">${f&&!d?'<b>Start here.</b> ':''}It’s all about the documents. Keep them in one cloud folder, and the paper copies flow from there.</p>`:''}
 <div class="bd">${p.keep?intro:''}${p.hint?`<p class="hint">${p.hint}</p>`:''}<ul class="items${p.two?' two':''}">${shown.map(i=>{const h=i.g&&i.g!==g?`<li class="grp"><h3>${g=i.g}</h3></li>`:'';return h+row(i,p)}).join('')||`<li class="nil">${view==='todo'?'Nothing left to do here.':'Nothing here.'}</li>`}</ul>
 <form class="addf" data-p="${p.id}"><input type="text" maxlength="120" placeholder="Add your own item" aria-label="Add your own item to ${p.t}"><button class="btn sm">Add</button></form></div></section>`});$('binder').innerHTML=html[0];$('phases').innerHTML=html.slice(1).join('');
+  aoeField();
   document.querySelectorAll('[data-half]').forEach(x=>x.indeterminate=true);
 }
 const folded=k=>fold[k]??k==='bind';   // the binder starts folded to its bar
+// the shared airport field (App Conventions §3j); without it (offline), a typed code still works
+const setAoe=c=>{c=aoeCode(c);if(c!==val('s.aoe','')){set('s.aoe',c);later(calm)}};
+function aoeField(){const x=$('usaoe');if(x&&window.GGPAirport&&!x.dataset.on){x.dataset.on=1;GGPAirport.attach(x,{label:'US arrival airport',get:()=>val('s.aoe',''),set:c=>setAoe(c),filter:r=>r.country==='US',afac:false})}}
 function redraw(sel){draw();if(sel)document.querySelector(sel)?.focus({preventScroll:true})}
 let tm;const say=(t,undo)=>{$('toast').innerHTML=E(t)+(undo?' <button type="button" id="undo">Undo</button>':'');$('toast').hidden=false;if(undo)$('undo').onclick=()=>{undo();$('toast').hidden=true};clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,undo?8000:3000)};
 document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
@@ -91,6 +97,7 @@ document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
   if(d.n)set('n.'+d.n,x.value.trim());
   if(d.cal){if(x.value){set(d.cal,x.value);draw()}}
   if(d.date){const v=parseDay(x.value);x.closest('.df').querySelector('.err').textContent=v===null?'Type a date like 09-Jan-2027':'';if(v!==null){set(d.date,v);x.value=v?dmy(v):'';later(calm)}}
+  if(x.id==='usaoe'&&!x.dataset.on){x.value=aoeCode(x.value);setAoe(x.value)}
   if(x.id==='folder'){const v=x.value.trim(),ok=!v||/^https:\/\/[^\s"'<>]+\.[^\s"'<>]+$/i.test(v);$('ferr').textContent=ok?'':'Paste the whole link, starting with https://';if(ok){set('s.folder',v);folderEdit=false;x.blur();later(calm)}}
 });
 document.addEventListener('pointerdown',e=>{const d=e.target;if(d.dataset?.cal)d.value=val(d.dataset.cal,'')});
@@ -162,7 +169,7 @@ const sync=(()=>{
     const p=pd();if(p){if(cfg.session||Date.now()>p.exp)lsSet(PK,null);else{$('em').value=p.email;$('otpr').hidden=false;msg('Waiting for you to tap the link in the email sent to '+p.email+' (or type the code here). This page signs itself in.');start();check()}}
     if(cfg.session)run()}
   return{soon,boot}})();
-foldFixed();draw();sync.boot();
+window.aoeReady=aoeField;foldFixed();draw();sync.boot();
 if('serviceWorker'in navigator&&/\.netlify\.app$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 fetch('https://tally.yuki.sh/counters/wamware/checklist-outside-usa',{method:'POST'}).catch(()=>{});
 })();

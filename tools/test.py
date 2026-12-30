@@ -71,6 +71,8 @@ try:
     ok('no sideways scroll',a.evaluate('document.documentElement.scrollWidth<=innerWidth'))
     q=page();q.click('[data-view="all"]');[q.click(f'[data-t="{k}"]') for k in('ca','cop','bmed','exp','water','dog')]
     bad=q.evaluate("[...document.querySelectorAll('.ds,.ti')].filter(e=>e.getBoundingClientRect().height>24).map(e=>e.textContent)");ok('titles and descriptions fit one line on iPhone '+str(bad),not bad)
+    q.click('[data-o="cbp"]');q.fill('#usaoe','sdm');q.press('#usaoe','Tab');q.click('h1')
+    ok('US AOE sets the fact sheet link',wait(lambda:q.get_attribute('#i-cbp .gos a','href').endswith('?field_airport_code_value=KSDM') and q.inner_text('#i-cbp .gos')=='KSDM fact sheet'))
     ok('Canada changes the CBP line','2 to 23 hours' in q.inner_text('#i-cbp'));ok('gray chevron only without details',q.locator('#i-o-cook .bare').count()==1 and q.locator('#i-aiu .bare').count()==0)
     ok('cloud folder tag on five items, apart from rarely asked for',q.locator('.it .tag.ec').count()==5 and 'rarely' not in q.inner_text('#i-b-bmed'))
     ok('ELT has an expiration date',q.evaluate("document.querySelector('[data-o=\"b-elt\"]').click(),!!document.querySelector('[data-date=\"e.b-elt.x\"]')"))
