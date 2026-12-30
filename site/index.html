@@ -22,7 +22,7 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#171d
 a{color:var(--teal);text-underline-offset:3px}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .title-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 4px}
-.title-row h1{font-size:19px;font-weight:600;margin:0}.ver{font-size:11px;color:var(--text-muted);white-space:nowrap}
+.title-row h1{font-size:19px;font-weight:600;margin:0}.ver{font-size:11px;color:var(--text-muted);white-space:nowrap}#upg{border:1px solid var(--amber-dim);border-radius:8px;background:transparent;padding:8px 12px;margin:6px 0;min-height:40px;font-size:13px}
 .purpose-line{font-size:12.5px;color:var(--teal);margin:4px 4px 8px;line-height:1.5}.purpose-label{color:var(--text-primary)}
 .flags p{margin:0 0 6px;font-size:13px}.flags ul{margin:0 0 6px;padding-left:18px;font-size:13px}.flags b{font-weight:600}.flags.hot{border:1px solid var(--amber-dim);border-radius:8px;padding:9px 12px 4px;margin:8px 0 10px}#trips{margin-bottom:12px}.am{color:var(--amber)}#stop.so{color:var(--amber);border-color:var(--amber);font-weight:500}
 .warn{font-size:12.5px;color:var(--amber);margin:0 4px 6px}.warn a{color:inherit}
@@ -458,7 +458,7 @@ const ITEMS=[
 {id:'o-mxn',p:'bring',t:'Mexican Pesos',when:['mx'],go:['Order','https://order.ceifx.com/']},{id:'o-wal',p:'bring',t:'Wallet'},{id:'o-cush',p:'bring',t:'Seat Cushions'},{id:'o-hs',p:'bring',t:'Third Headset'},
 {id:'o-life',p:'bring',t:'Life Jackets',when:['water']},{id:'ca-surv',p:'bring',t:'Survival Kit',s:'Recommended for Canada',when:['ca']},{id:'o-tie',p:'bring',t:'Tie-downs',s:'Ropes and chocks'},{id:'o-claw',p:'bring',t:'The Claw Tie-downs',s:'If parking on dirt'},{id:'o-prop',p:'bring',t:'Prop Lock',s:'If the field isn’t secured'},{id:'o-bag',p:'bring',t:'Flight Bag'},{id:'o-lun',p:'bring',t:'Lunch'},{id:'o-cook',p:'bring',t:'Cookies'}];
 (()=>{'use strict';
-const VERSION='v0.30',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.31',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
 // trip = when the first trip was last started over (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
@@ -714,7 +714,15 @@ const sync=(()=>{
     if(cfg.session)run()}
   return{soon,boot,inn:()=>!!cfg.session}})();
 window.aoeReady=aoeField;foldFixed();draw();ready=true;sync.boot();
-if('serviceWorker'in navigator&&location.hostname==='checklist-outside-usa.netlify.app')navigator.serviceWorker.register('sw.js').catch(()=>{});
+// A page left open (or restored by Safari) never loads again by itself: check for a newer version, keep it as the offline copy, and offer it.
+const OWN=location.hostname==='checklist-outside-usa.netlify.app';let vt=0;
+async function newer(){if(document.visibilityState!=='visible'||Date.now()-vt<6e5)return;vt=Date.now();
+  try{const r=await fetch(location.pathname,{cache:'no-store'}),c=r.clone(),m=/VERSION='v(\d+)\.(\d+)'/.exec(await r.text());if(!r.ok||r.redirected||!m)throw 0;
+    if(OWN&&'caches'in window)await(await caches.open('cfo-1')).put('/',c);
+    const h=/v(\d+)\.(\d+)/.exec(VERSION);if(m[1]*1e4+ +m[2]>h[1]*1e4+ +h[2]&&!$('upg')){const b=document.createElement('button');b.id='upg';b.type='button';b.className='am';b.textContent=`New version v${m[1]}.${m[2]}: tap to load it`;b.onclick=()=>location.reload();$('ver').closest('.title-row').after(b)}
+  }catch{vt=0}}
+document.addEventListener('visibilitychange',newer);window.addEventListener('pageshow',newer);window.addEventListener('online',newer);newer();
+if('serviceWorker'in navigator&&OWN)navigator.serviceWorker.register('sw.js').catch(()=>{});
 fetch('https://tally.yuki.sh/counters/wamware/checklist-outside-usa',{method:'POST'}).catch(()=>{});
 })();
 </script>

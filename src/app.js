@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.30',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.31',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
 // trip = when the first trip was last started over (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
@@ -214,6 +214,14 @@ const sync=(()=>{
     if(cfg.session)run()}
   return{soon,boot,inn:()=>!!cfg.session}})();
 window.aoeReady=aoeField;foldFixed();draw();ready=true;sync.boot();
-if('serviceWorker'in navigator&&location.hostname==='checklist-outside-usa.netlify.app')navigator.serviceWorker.register('sw.js').catch(()=>{});
+// A page left open (or restored by Safari) never loads again by itself: check for a newer version, keep it as the offline copy, and offer it.
+const OWN=location.hostname==='checklist-outside-usa.netlify.app';let vt=0;
+async function newer(){if(document.visibilityState!=='visible'||Date.now()-vt<6e5)return;vt=Date.now();
+  try{const r=await fetch(location.pathname,{cache:'no-store'}),c=r.clone(),m=/VERSION='v(\d+)\.(\d+)'/.exec(await r.text());if(!r.ok||r.redirected||!m)throw 0;
+    if(OWN&&'caches'in window)await(await caches.open('cfo-1')).put('/',c);
+    const h=/v(\d+)\.(\d+)/.exec(VERSION);if(m[1]*1e4+ +m[2]>h[1]*1e4+ +h[2]&&!$('upg')){const b=document.createElement('button');b.id='upg';b.type='button';b.className='am';b.textContent=`New version v${m[1]}.${m[2]}: tap to load it`;b.onclick=()=>location.reload();$('ver').closest('.title-row').after(b)}
+  }catch{vt=0}}
+document.addEventListener('visibilitychange',newer);window.addEventListener('pageshow',newer);window.addEventListener('online',newer);newer();
+if('serviceWorker'in navigator&&OWN)navigator.serviceWorker.register('sw.js').catch(()=>{});
 fetch('https://tally.yuki.sh/counters/wamware/checklist-outside-usa',{method:'POST'}).catch(()=>{});
 })();

@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.31 (30-Dec-2026): a page left open checks for a newer version (at most every 10 minutes while in view), keeps it as the offline copy, and offers "New version: tap to load it".
 - v0.30 (30-Dec-2026): PDF keeps line breaks in notes (they printed as ?); the From Canada timing on Contact US CBP shows only with Canada on.
 - v0.29 (30-Dec-2026): Get Dog Certificate names Mexico as the government.
 - v0.28 (30-Dec-2026): Dog lines corrected from USDA's live pages: a SENASICA-authorized private vet (MVRA) can sign the certificate for the return, with the official list linked; the exam before Mexico links USDA's form.
