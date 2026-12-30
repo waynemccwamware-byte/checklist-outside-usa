@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.46 (30-Dec-2026): a line between the trip pills and the action buttons. CBSA dropped its general aviation page (404): hours now link to its office directory, the reporting rules to Memorandum D2-5-12. All other links opened and checked.
 - v0.45 (30-Dec-2026): Close all / Open all button beside To do, My list, Everything.
 - v0.44 (30-Dec-2026): Binder for Canada: "Changes for Canada" box and Canada tags (`cn`); new lines FAA Medical Certificate (b-fmed, with BasicMed on), Child Consent Letter (b-kid), Canada Validation Form (b-cval); insurance minimums from CAR 606.02; Weight and Balance and Flight Manual lose "rarely asked for" with Canada on. The BasicMed line drops out on a Canada-only trip, so its check and date never count for Canada.
 - v0.43 (30-Dec-2026): Show Distant Traffic is in Day before departing the US too, after Activate DVFR Outbound (id distant-out).
