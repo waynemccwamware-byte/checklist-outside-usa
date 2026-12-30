@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.14',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.15',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
 // trip = when the current trip started (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
@@ -17,7 +17,9 @@ const desc=i=>{for(const k in i.sc||{})if(on(k))return i.sc[k];return i.s||''};
 const hidden=i=>!!val('h.'+i.id,0);
 const st=i=>{const v=subs(i).map(s=>chk(i,s[0])),done=v.every(x=>x>=rev(i)),stale=v.some(x=>x&&x<rev(i));return{done,stale,some:v.some(x=>x>=rev(i))}};
 const aoeCode=c=>{c=String(c||'').toUpperCase().trim();return/^[A-Z]{3}$/.test(c)?'K'+c:/^[A-Z0-9]{3,4}$/.test(c)?c:''};
-const alt=i=>{if(i.aoe&&val('s.aoe','')){const c=val('s.aoe');return{...i,s:c+': phone or email',go:[c+' fact sheet',CBPFS+'?field_airport_code_value='+encodeURIComponent(c)]}}for(const k in i.alt||{})if(on(k))return{...i,...i.alt[k]};return i};
+const alt=i=>{const x=alt0(i);return on('ca')&&(x.cd||x.need)?{...x,d:[x.d,x.cd].filter(Boolean).join(' '),rare:x.need?0:x.rare}:x};
+// BasicMed only matters to Mexico: on a Canada-only trip the binder asks for the medical certificate
+const alt0=i=>{if(i.aoe&&val('s.aoe','')){const c=val('s.aoe');return{...i,s:c+': phone or email',go:[c+' fact sheet',CBPFS+'?field_airport_code_value='+encodeURIComponent(c)]}}for(const k in i.alt||{})if(on(k)&&!(k==='bmed'&&on('ca')&&!on('mx')))return{...i,...i.alt[k]};return i};
 const all=()=>[...ITEMS.map(alt),...own()];
 // ---- dates: typed dd-mmm-yyyy (looser forms accepted), stored yyyy-mm-dd
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -72,8 +74,9 @@ function draw(){
   const D=['dep','ret'].map(k=>val('s.'+k,'')),setup=[D.filter(Boolean).map(dmy).join(' to ')||'no dates yet',TOGGLES.filter(t=>on(t[0])).map(t=>t[1]).join(', ')].filter(Boolean).join(' · ');
   $('tripsub').textContent=setup;
   ['dep','ret'].forEach((k,n)=>{if(document.activeElement!==$(k))$(k).value=D[n]?dmy(D[n]):''});
+  $('cwarn').hidden=!(on('ca')&&on('bmed'));
   $('dwarn').textContent=D[0]&&D[1]&&D[1]<D[0]?'Your return is before your departure.':'';
-  const F=val('s.folder',''),intro=`<p class="hint">Everything flows from these files: the paper copies, your AIU application and both AFAC packages. Your checks here stay when you start a new trip.</p>
+  const F=val('s.folder',''),intro=`<p class="hint">Everything flows from these files: the paper copies${on('mx')?', your AIU application and both AFAC packages':''}. Your checks here stay when you start a new trip.</p>
 <p class="hint">Print everything except the items marked <span class="tag ec" style="margin:0">stored in cloud folder</span>. Download those to your phone or iPad before you go, so they open without a signal.</p>
 <div class="folder">${F&&!folderEdit?`<a class="btn primary" href="${E(F)}" target="_blank" rel="noopener">Open my cloud folder</a><button type="button" class="btn" id="fedit">Change</button>`:`<label class="nl">Your cloud folder’s link (Google Drive, iCloud, Dropbox…)<input type="text" id="folder" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" maxlength="480" placeholder="https://…" value="${E(F)}"></label><span class="err" id="ferr" role="status"></span>`}</div>
 <p class="hint">Name files like <span class="mono">McClelland-medical</span> or <span class="mono">N211WP-airworthiness</span>. Keep the folder private, not open to anyone with the link.</p>`;
