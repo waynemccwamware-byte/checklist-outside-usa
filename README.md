@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.55 (30-Dec-2026): sticky's arrows are numbered 1, 2, 3 and follow the top bar as the page scrolls; no enlarged text in iPhone landscape.
 - v0.54 (30-Dec-2026): `?new` opens a practice copy: a brand-new user every time, in memory only, sign-in off. For testing and demos.
 - v0.53 (30-Dec-2026): sticky 20% smaller and laid over the page from 820 px wide (pills make room for it); its first arrow points at the Your trip title when that section is closed.
 - v0.52 (30-Dec-2026): the sticky sits over the page only from 1160 px wide; at 1024 it covered the Dog pill.
