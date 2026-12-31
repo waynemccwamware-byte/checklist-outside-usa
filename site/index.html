@@ -10,7 +10,7 @@
 <meta property="og:description" content="Fly your own airplane to Mexico or Canada and back without missing a step. A GeezerGeek Pilot app.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2310141a'/%3E%3Cpath d='M8 16.5l5.5 5.5L24.500 10' fill='none' stroke='%23f5a623' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg-deep:#10141a;--bg-panel:#1b222c;--bezel:#2a323f;--bezel-hi:#3a4454;--amber:#f5a623;--amber-dim:#7a5a1e;--text-primary:#e7e4dc;--text-muted:#8b93a1;--teal:#3fa7a0;--alert:#e0705f;--slate:#1a2b42;--slate-hi:#38557a;--ok:#5fd39a;
  box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);color-scheme:dark}
@@ -29,7 +29,7 @@ a{color:var(--teal);text-underline-offset:3px}button,input,textarea{font:inherit
 .disc{border:1px solid var(--amber-dim);border-radius:10px;padding:10px 14px;margin:10px 0}.disc h2{font-size:13.5px;margin:0 0 4px;color:var(--amber)}.disc ul{margin:0;padding-left:18px;font-size:12.5px;color:var(--text-muted)}.disc li{margin:3px 0}.disc b{color:var(--text-primary);font-weight:600}
 .barrow{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 4px;margin-bottom:4px;background:var(--bg-deep);border-bottom:1px solid var(--bezel)}
 .bar{flex:1 1 120px;height:6px;border-radius:3px;background:var(--bezel);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);transition:width .2s}
-.grp .gd{color:var(--text-muted);font-weight:400}.grp h3 span{margin-left:4px;font-size:13px}.acts{border-top:1px solid var(--bezel-hi);margin-top:14px;padding-top:14px}#tapwhat b{color:var(--text-primary);font-weight:600}#foldall{min-height:38px;white-space:nowrap}.seg{display:inline-flex;border:1px solid var(--bezel-hi);border-radius:6px;overflow:hidden}
+.grp .gd{color:var(--text-muted);font-weight:400}.grp h3 span{margin-left:4px;font-size:13px}.acts{border-top:1px solid var(--bezel-hi);margin-top:14px;padding-top:14px}.rig{position:relative}#gs{position:relative;z-index:21;width:min(300px,86%);margin:34px auto 34px;background:linear-gradient(175deg,#fff0a3,#ffe27a 60%,#f9d75d);color:#2b2408;padding:16px 14px 12px;transform:rotate(-1.6deg);box-shadow:0 1px 1px #0006,0 16px 20px -8px #000c;border-radius:1px 1px 26px 2px/1px 1px 7px 2px;font-family:Kalam,cursive}#gs[hidden]{display:none}#gs::before{content:"";position:absolute;top:-9px;left:50%;width:74px;height:17px;margin-left:-37px;background:#fff8;transform:rotate(1.5deg);box-shadow:0 1px 2px #0003}#gs .gt{display:block;font:700 21px/1.2 Kalam,cursive;margin:0 26px 5px 0}#gs button{font:400 15px/1.25 Kalam,cursive;color:#2b2408;background:none;border:0;cursor:pointer}#gs [data-gs]{display:flex;gap:8px;width:100%;text-align:left;padding:6px 0;min-height:40px;align-items:flex-start}#gs [data-gs]:hover span{text-decoration:underline}#gs i{flex:none;font:700 15px/1.25 Kalam,cursive;width:15px}#gs .dn span{text-decoration:line-through;opacity:.6}#gs .dn i{color:#1d6b3c}#gs #gs-x{position:absolute;right:2px;top:2px;width:40px;height:40px;font-size:20px}#gs :focus-visible{outline:2px solid #2b2408;outline-offset:1px}#gs.off{transition:transform .85s ease-in,opacity .85s ease-in;transform:translate(60px,260px) rotate(24deg);opacity:0;pointer-events:none}#gsa{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:22}#gsa path{fill:none;stroke:#ffe27a;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}#gsa .h{stroke:#10141ae0;stroke-width:7.5}@media(min-width:1000px){#gs{position:absolute;right:-22px;width:232px;margin:0;transform:rotate(1.4deg)}}@media(prefers-reduced-motion:reduce){#gs.off{transition:none}}@media print{#gs,#gsa{display:none!important}}#tapwhat b{color:var(--text-primary);font-weight:600}#foldall{min-height:38px;white-space:nowrap}.seg{display:inline-flex;border:1px solid var(--bezel-hi);border-radius:6px;overflow:hidden}
 .seg button{border:0;border-left:1px solid var(--bezel-hi);background:transparent;color:var(--text-muted);padding:6px 11px;min-height:36px;font-size:13px}.seg button:first-child{border-left:0}
 .seg [aria-pressed=true]{background:rgba(245,166,35,.14);color:var(--amber);font-weight:500}
 .inl{border:0;background:none;padding:0;font:inherit;color:var(--teal);text-decoration:underline;text-underline-offset:3px;text-align:left}.gb{border:0;background:none;color:var(--teal);text-decoration:underline;text-underline-offset:3px;min-height:40px}#lp-print{display:none}.sg{border-bottom:1px solid #333;width:240px;margin:48px 0 6px!important}#lopa,.fm{width:min(760px,100vw - 16px);max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:hidden;background:var(--bg-panel);color:var(--text-primary);border:1px solid var(--bezel-hi);border-radius:10px;padding:0}#lopa[open],.fm[open]{display:flex;flex-direction:column}.dsc{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px}.dft{flex:none;padding:10px 14px;border-top:1px solid var(--bezel-hi)}.dft .btns{margin:0}#lopa::backdrop,.fm::backdrop{background:#000a}#lopa h2,.fm h2{font-size:16px;margin:0 0 2px}.lpf{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 12px;margin:10px 0}.lpf select{display:block;width:100%;margin-top:3px;min-height:42px;font:16px 'IBM Plex Sans',system-ui,sans-serif;color:var(--text-primary);background:var(--bg-deep);border:1px solid var(--bezel-hi);border-radius:6px;padding:7px 9px}.lpf .nl{margin:0}#lp-d{background:#fff;border-radius:8px;padding:10px}#lp-d svg{display:block;width:100%;height:auto}.lpf .df{width:auto}.lpf .df label{display:block;font-size:11.5px;color:var(--text-muted)}.lpf input[data-fk]{display:block;width:100%;min-height:42px;margin-top:3px;font-size:16px;font-family:inherit;color:var(--text-primary);background:var(--bg-deep);border:1px solid var(--bezel-hi);border-radius:6px;padding:7px 9px;-webkit-appearance:none;appearance:none;text-align:left}.pap{background:#fff;color:#000;border-radius:8px;padding:16px;overflow-wrap:anywhere;font-size:14px}.pap mark{background:#ffe2a8;color:#000;border-radius:3px;padding:0 3px}#cbp-v{white-space:pre-wrap}#own-v{font:15px/1.5 Georgia,serif}#own-v .ltr p{margin:0 0 12px}#own-v .ltr+.ltr{border-top:2px dashed #999;margin-top:20px;padding-top:20px}#own-p{margin:0 0 10px}#lp-reg{text-transform:uppercase}#lp-reg::placeholder{text-transform:none}.lnk.go{font-size:13px;color:var(--teal)!important;text-align:left}.lnk{border:0;background:none;padding:6px 0;color:var(--text-muted);font-size:12px;text-decoration:underline dotted;text-underline-offset:3px}
@@ -310,6 +310,7 @@ input[type=text],input[type=email],textarea{color:var(--text-primary);width:100%
 <div class="barrow"><span id="cnt" role="status"></span><span class="bar"><i id="barf"></i></span>
 <span class="seg" role="group" aria-label="Show"><button type="button" data-view="todo">To do</button><button type="button" data-view="mine">My list</button><button type="button" data-view="all">Everything</button></span><button type="button" class="btn sm" id="foldall">Close all</button>
 <span><span id="dot" class="dot"></span><button type="button" class="lnk" id="stop"></button></span></div>
+<aside id="gs" aria-label="Getting started" hidden><button type="button" id="gs-x" aria-label="Close this note">×</button><b class="gt">Getting Started!!</b><button type="button" data-gs="trip"><i>1</i><span>Set your dates for a trip, real or practice</span></button><button type="button" data-gs="bind"><i>2</i><span>Open your Binder to get started on the e-paperwork</span></button><button type="button" data-gs="acct"><i>3</i><span>Want the Checklist on all your devices? Sign in</span></button></aside>
 <div id="binder"></div>
 <section class="step" id="p-trip"><button type="button" class="step-head" data-f="trip" aria-expanded="true"><span class="step-num">1</span><span class="chev" aria-hidden="true">▼</span><h2>Your trip</h2><span class="step-sub" id="tripsub"></span></button>
 <div class="bd"><div id="trips" hidden><p class="hint">Your trips. Tap one to open it; each keeps its own dates, buttons, checks and notes.</p><div class="pills" id="triplist"></div></div><div class="dates">
@@ -319,7 +320,7 @@ input[type=text],input[type=email],textarea{color:var(--text-primary);width:100%
 <div id="flags" class="flags"></div>
 <p class="hint"><span id="tapwhat">Tap what applies. The list below adjusts.</span></p><div class="pills" id="tg"></div><p id="cwarn" class="am" role="status" style="margin:8px 0 0;font-size:13px" hidden>Canada doesn’t accept BasicMed. You’ll need an FAA medical certificate, third class or higher.</p>
 <div class="btns acts"><button type="button" class="btn" id="newtrip">Start a new trip</button><button type="button" class="btn" id="deltrip" hidden>Delete this trip</button><button type="button" class="btn primary" id="pdf">PDF for your paper binder</button></div></div></section>
-<div id="phases"></div>
+<div id="phases"></div><svg id="gsa" aria-hidden="true"></svg>
 <section class="step" id="p-acct"><button type="button" class="step-head" data-f="acct" aria-expanded="true"><span class="step-num">7</span><span class="chev" aria-hidden="true">▼</span><h2>Always have it with you</h2><span class="step-sub"><span id="dot2" class="dot"></span><span id="sst"></span></span></button>
 <div class="bd"><div id="sin"><p class="hint">Sign in with your email on each device and they all share one checklist. We email you a link and a 6-digit code; use either one. If something in your binder runs out before a trip ends, we’ll email you that too.</p>
 <form class="row" id="f-em"><input type="email" id="em" maxlength="200" placeholder="you@example.com" autocomplete="email" autocapitalize="off" spellcheck="false" aria-label="Email address"><button class="btn primary" id="send">Email me a sign-in code</button></form>
@@ -476,7 +477,7 @@ const ITEMS=[
 {id:'o-mxn',p:'bring',t:'Mexican Pesos',when:['mx'],go:['Order','https://order.ceifx.com/']},{id:'o-wal',p:'bring',t:'Wallet'},{id:'o-cush',p:'bring',t:'Seat Cushions'},{id:'o-hs',p:'bring',t:'Third Headset'},
 {id:'o-life',p:'bring',t:'Life Jackets',when:['water']},{id:'ca-surv',p:'bring',t:'Survival Kit',s:'Recommended for Canada',when:['ca']},{id:'o-tie',p:'bring',t:'Tie-downs',s:'Ropes and chocks'},{id:'o-claw',p:'bring',t:'The Claw Tie-downs',s:'If parking on dirt'},{id:'o-prop',p:'bring',t:'Prop Lock',s:'If the field isn’t secured'},{id:'o-bag',p:'bring',t:'Flight Bag'},{id:'o-lun',p:'bring',t:'Lunch'},{id:'o-cook',p:'bring',t:'Cookies'}];
 (()=>{'use strict';
-const VERSION='v0.50',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.51',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
 // trip = when the first trip was last started over (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
@@ -571,7 +572,9 @@ ${i.aoe?`<label class="nl aoe">Your US AOE, for its fact sheet link<span><input 
 <button type="button" class="btn sm" ${i.own?`data-del="${E(i.id)}">Delete this item`:`data-h="${E(i.id)}">${hid?'Put back on my list':'Hide from my list'}`}</button></div>`:''}</li>`;
 }
 const mine=i=>applies(i.when)&&!hidden(i);
+let gsReady=false;
 function draw(){
+  if(gsReady)setTimeout(gsDraw,0);   // the Getting Started note
   fixCur();
   const L0=all(),B=L0.filter(i=>mine(i)&&kept(i)),bd=B.filter(i=>st(i).done).length,bx=B.filter(lapse).length,m=L0.filter(i=>mine(i)&&!kept(i)),dn=m.filter(i=>st(i).done).length,re=L0.filter(i=>mine(i)&&st(i).stale).length;
   $('cnt').innerHTML=`Trip <b>${dn} of ${m.length}</b> · Binder <b>${bd} of ${B.length}</b>${bx?` · <b class="am">${bx} expiring</b>`:''}${re?` · <b class="am">${re} to recheck</b>`:''}`;$('barf').style.width=(m.length?100*dn/m.length:0)+'%';
@@ -775,6 +778,31 @@ for(const k in FM){const D=$('f-'+k);
 $('cbp-c').onclick=async()=>{try{await navigator.clipboard.writeText(pl(cbpSubj()+'\n\n'+cbpBody()));$('cbp-m').textContent='Copied: the subject line, then the message.'}catch{$('cbp-m').textContent='Couldn’t copy. Select the text above instead.'}};
 $('cbp-o').onclick=()=>{location.href=`mailto:${encodeURIComponent(val('s.cbp.to','')).replace(/%40/g,'@')}?subject=${encodeURIComponent(pl(cbpSubj()))}&body=${encodeURIComponent(pl(cbpBody()).replace(/\n/g,'\r\n'))}`};
 $('own-s').onclick=()=>savePdf(ownPdf,()=>'Owner_Permission_Letter'+(val('s.lopa.reg','')?'_'+val('s.lopa.reg').replace(/[^A-Z0-9-]/g,''):'')+'.pdf',m=>$('own-m').textContent=m,()=>printPage(ownHtml(s=>E(line(s)))));
+// ---- Getting Started: a sticky note for a first visit, with arrows to the three places. It comes off once a date is set and the binder has been opened (or with its ×).
+// cfo.gs per device: {b:1} = binder opened, {x:1} = note gone for good. Never shown to someone who already has dates and a binder underway.
+let gs=lsGet('cfo.gs',{});
+const gsDate=()=>Object.keys(doc).some(k=>/^(t\.[^.]+\.)?s\.dep$/.test(k)&&doc[k].v),gsBind=()=>!!gs.b||Object.keys(doc).some(k=>/^[ce]\.b-/.test(k)&&doc[k].v),gsIn=()=>!!lsGet('cfo.sync',{}).session;
+function gsDraw(){const n=$('gs');
+  if(!folded('bind')&&!gs.b){gs.b=1;lsSet('cfo.gs',gs)}
+  const d=[gsDate(),gsBind(),gsIn()];
+  if(gs.x)return gsArrows();
+  if(d[0]&&d[1]){gs.x=1;lsSet('cfo.gs',gs);if(n.hidden)return;n.classList.add('off');gsArrows();setTimeout(()=>{n.hidden=true;gsArrows()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:900);return}
+  n.hidden=false;n.querySelectorAll('[data-gs]').forEach((b,i)=>{b.classList.toggle('dn',d[i]);b.querySelector('i').textContent=d[i]?'✓':i+1});gsArrows()}
+// arrows: measured from the page each time, so they follow the layout; hand-drawn look, no clicks caught
+function gsArrows(){const v=$('gsa'),n=$('gs');if(n.hidden||n.classList.contains('off')){v.innerHTML='';return}
+  const R=document.querySelector('.rig').getBoundingClientRect(),wide=matchMedia('(min-width:1000px)').matches,box=e=>{const r=e.getBoundingClientRect();return{l:r.left-R.left,r:r.right-R.left,t:r.top-R.top,b:r.bottom-R.top,x:(r.left+r.right)/2-R.left,y:(r.top+r.bottom)/2-R.top}};
+  if(wide)n.style.top=box($('p-trip')).t+4+'px';else n.style.top='';
+  const N=box(n),D=box($('ret').closest('.df')),d0=box($('dep').closest('.df')),B=box(document.querySelector('#p-bind .cta')||document.querySelector('#p-bind .step-head')),H=box($('p-bind')),S=box($('stop')),st=[...n.querySelectorAll('[data-gs]')].map(box),dn=[...n.querySelectorAll('[data-gs]')].map(b=>b.classList.contains('dn'));
+  const go=wide?[[[N.l-2,st[0].y],[N.l-60,st[0].y-34],[D.r+90,D.y-26],[D.r+10,D.y]],[[N.x-34,N.t-2],[N.x-62,N.t-16],[B.x-58,B.b+34],[B.x-30,B.b+7]],[[N.r-6,N.t+30],[N.r+34,N.t-30],[N.r+30,S.b+46],[S.r-26,S.b+6]]]
+    :[[[N.l+4,N.b-34],[-9,N.b],[-9,d0.y-90],[d0.l-3,d0.y+4]],[[N.r-90,N.b-4],[N.r-92,N.b+22],[H.r-62,N.b-2],[H.r-58,H.t-3]],[[N.r-34,N.t+3],[N.r+2,N.t-6],[S.r-6,S.b+20],[S.r-40,S.b+3]]];
+  v.innerHTML=go.map(([a,b,c,e],i)=>{if(dn[i])return'';const t=Math.atan2(e[1]-c[1],e[0]-c[0]),h=(q,L)=>`${(e[0]-L*Math.cos(t+q)).toFixed(1)} ${(e[1]-L*Math.sin(t+q)).toFixed(1)}`,p=i||wide?`M${a}C${b} ${c} ${e}M`:`M${a}C${b} ${[-6,N.b+20]} ${[-6,N.b+60]}L${[-6,d0.y-50]}C${[-6,d0.y-14]} ${[2,d0.y+4]} ${e}M`;const p2=p+`${h(.5,15)}L${e}L${h(-.62,13)}`;return`<path class="h" d="${p2}"/><path d="${p2}"/>`}).join('')}
+document.querySelectorAll('[data-gs]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.gs;
+  if(k==='trip'){fold.trip=false;foldFixed();draw();$('dep').scrollIntoView({behavior:'smooth',block:'center'});$('dep').focus({preventScroll:true})}
+  else if(k==='bind'){fold.bind=false;lsSet('cfo.fold',fold);draw();$('p-bind').scrollIntoView({behavior:'smooth',block:'start'})}
+  else $('stop').click()}));
+$('gs-x').onclick=()=>{gs.x=1;lsSet('cfo.gs',gs);$('gs').hidden=true;gsArrows()};
+new ResizeObserver(gsArrows).observe(document.querySelector('.rig'));document.fonts?.ready.then(gsArrows);
+document.addEventListener('change',()=>setTimeout(gsDraw,0));   // the page waits to redraw while someone is still in the date boxes; the note doesn't
 
 // one button for all eight sections: Close all while any is open, else Open all. Line details are left as they are.
 const SECS=()=>['trip',...PHASES.map(p=>p.id),'acct'],foldLbl=()=>{const o=SECS().some(k=>!folded(k));$('foldall').textContent=o?'Close all':'Open all';$('foldall').setAttribute('aria-label',(o?'Close':'Open')+' all sections')};
@@ -835,7 +863,7 @@ const sync=(()=>{
     const p=pd();if(p){if(cfg.session||Date.now()>p.exp)lsSet(PK,null);else{$('em').value=p.email;$('otpr').hidden=false;msg('Waiting for you to tap the link in the email sent to '+p.email+' (or type the code here). This page signs itself in.');start();check()}}
     if(cfg.session)run()}
   return{soon,boot,inn:()=>!!cfg.session}})();
-window.aoeReady=aoeField;foldFixed();draw();ready=true;sync.boot();
+window.aoeReady=aoeField;foldFixed();draw();gsReady=true;gsDraw();ready=true;sync.boot();
 // A page left open (or restored by Safari) never loads again by itself: check for a newer version, keep it as the offline copy, and offer it.
 const OWN=location.hostname==='checklist-outside-usa.netlify.app';let vt=0;
 async function newer(){if(document.visibilityState!=='visible'||Date.now()-vt<6e5)return;vt=Date.now();
