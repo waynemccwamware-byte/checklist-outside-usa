@@ -148,7 +148,7 @@ try:
     dl.value.save_as('/tmp/print.pdf');ok('PDF name',dl.value.suggested_filename=='Checklist_Outside_USA_09-Jan-2027.pdf')
     tx=subprocess.run(['pdftotext','-layout','/tmp/print.pdf','-'],capture_output=True,text=True).stdout;ok('PDF keeps note lines, no stray ?','21-Jan-2027\n' in tx and 'second line' in tx and '?' not in tx and 'From Canada' not in tx)
     ok('no new-version line when current',z.locator('#upg').count()==0)
-    nv=page();body=open('site/index.html').read().replace("VERSION='v0.62'","VERSION='v0.99'");nv.route('**/*',lambda rt:rt.fulfill(body=body,content_type='text/html') if rt.request.resource_type=='fetch' and rt.request.url.rstrip('/').count('/')==2 else rt.fallback());nv.evaluate("0");nv.reload()
+    nv=page();body=open('site/index.html').read().replace("VERSION='v0.63'","VERSION='v0.99'");nv.route('**/*',lambda rt:rt.fulfill(body=body,content_type='text/html') if rt.request.resource_type=='fetch' and rt.request.url.rstrip('/').count('/')==2 else rt.fallback());nv.evaluate("0");nv.reload()
     ok('new version offered',wait(lambda:nv.locator('#upg').count()==1) and 'v0.99' in nv.inner_text('#upg'));nv.screenshot(path='/tmp/upg.png')
     nd=page();nd.click('[data-t="dog"]');nd.click('[data-t="cop"]');nd.fill('#dep','08-Mar-2027');nd.press('#dep','Tab');nd.fill('#ret','18-Mar-2027');nd.press('#ret','Tab');nd.click('h1')
     ok('items without a date are named',wait(lambda:'Dog Vaccination Records' in nd.inner_text('#flags') and 'AIU Paperwork' in nd.inner_text('#flags') and 'Passport Expiration (Copilot)' in nd.inner_text('#flags')));nd.locator('#p-trip').screenshot(path='/tmp/nd.png')
@@ -261,6 +261,16 @@ try:
     for k,B in(('own','own-s'),('cbp','cbp-o')):
         go(k);y=lambda:x.evaluate("([k,B])=>{const b=document.getElementById(B).getBoundingClientRect(),d=document.getElementById('f-'+k).getBoundingClientRect(),v=document.getElementById(k+'-v').getBoundingClientRect();return[b.top<d.bottom,b.bottom<=d.bottom,b.top>v.bottom]}",[k,B])
         ok(f'{k}: actions start out of view, after the text',y()[0]==False and y()[2]);x.evaluate("k=>{document.querySelector('#f-'+k+' .dsc').scrollTop=99999}",k);ok(f'{k}: actions reached at the end',wait(lambda:y()==[True,True,True]));x.keyboard.press('Escape')
+    for w in(402,1280):
+      for ca in(0,1):
+        x=b.new_context(viewport={'width':w,'height':900}).new_page();x.route(re.compile(r'^https://'),lambda r:r.abort());x.goto(H)
+        if ca:x.click('[data-t="ca"]')
+        x.evaluate("[...document.querySelectorAll('.seg button')].find(b=>b.textContent=='Everything').click()");x.wait_for_timeout(150)
+        if x.inner_text('#foldall')=='Close all':x.click('#foldall')
+        x.click('#foldall');x.wait_for_timeout(250);plex(x)
+        z=x.evaluate("[...document.querySelectorAll('.gos')].filter(g=>g.offsetWidth).map(g=>[...g.querySelectorAll('.go1')].map(e=>{const r=document.createRange();r.selectNodeContents(e);const q=r.getBoundingClientRect();return[e.textContent,q.top,q.height]}))");bad=[l for l in z if any(abs(a[1]-l[0][1])>.6 and abs(a[1]-l[0][1])<15 for a in l)]
+        ok(f'paired links level {w} {ca} of {len(z)} {bad}',len(z)>0 and not bad)
+        if w==402 and not ca:x.evaluate("document.getElementById('i-cbp').scrollIntoView({block:'center'})");x.locator('#i-cbp').screenshot(path='/tmp/gos.png')
     ok('no page errors '+str(errs),not errs);b.close()
 finally: srv.kill()
 print('failures:',n)
