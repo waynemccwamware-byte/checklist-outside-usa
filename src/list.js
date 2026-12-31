@@ -46,8 +46,8 @@ const PHASES=[
  {id:'bind',t:'Start or Refresh Your Binder',pdf:'Binder',two:1,keep:1},
  {id:'prep',t:'Weeks before'},
  {id:'two',t:'Two or more days before',off:['dep',-2]},
- {id:'eve',t:'Before you depart the US',off:['dep',-1],days:['The day before','Departure day']},
- {id:'ret',t:'Before you return to the US',off:['ret',-1],days:['The day before','Return day']},
+ {id:'eve',t:'Departing the US',off:['dep',-1],days:['The day before','Departure day']},
+ {id:'ret',t:'Returning to the US',off:['ret',-1],days:['The day before','Return day']},
  {id:'bring',t:'Bring onboard',two:1,hint:'Wayne’s personal list. Hide what you don’t need and add your own.'}];
 const ITEMS=[
 {id:'gps',p:'prep',t:'Check GPS Coverage',s:'Panel data for countries you’ll visit',d:'Navigation, approach and airport data. For Garmin you’ll want the “Americas” subscription.'},
