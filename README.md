@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.52 (30-Dec-2026): the sticky sits over the page only from 1160 px wide; at 1024 it covered the Dog pill.
 - v0.51 (30-Dec-2026): Getting Started sticky note with arrows for a first visit (`src/gs.js`): dates, Binder, sign-in. Comes off once a departure date is set and the Binder has been opened, or with its ×.
 - v0.50 (30-Dec-2026): until something is set or checked, the Binder bar and Your trip tell a newcomer to set up the trip first.
 - v0.49 (30-Dec-2026): a first visit opens with only Your trip open. Anyone who has opened or closed a section keeps what they had.

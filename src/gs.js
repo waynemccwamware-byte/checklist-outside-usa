@@ -10,7 +10,7 @@ function gsDraw(){const n=$('gs');
   n.hidden=false;n.querySelectorAll('[data-gs]').forEach((b,i)=>{b.classList.toggle('dn',d[i]);b.querySelector('i').textContent=d[i]?'✓':i+1});gsArrows()}
 // arrows: measured from the page each time, so they follow the layout; hand-drawn look, no clicks caught
 function gsArrows(){const v=$('gsa'),n=$('gs');if(n.hidden||n.classList.contains('off')){v.innerHTML='';return}
-  const R=document.querySelector('.rig').getBoundingClientRect(),wide=matchMedia('(min-width:1000px)').matches,box=e=>{const r=e.getBoundingClientRect();return{l:r.left-R.left,r:r.right-R.left,t:r.top-R.top,b:r.bottom-R.top,x:(r.left+r.right)/2-R.left,y:(r.top+r.bottom)/2-R.top}};
+  const R=document.querySelector('.rig').getBoundingClientRect(),wide=matchMedia('(min-width:1160px)').matches,box=e=>{const r=e.getBoundingClientRect();return{l:r.left-R.left,r:r.right-R.left,t:r.top-R.top,b:r.bottom-R.top,x:(r.left+r.right)/2-R.left,y:(r.top+r.bottom)/2-R.top}};
   if(wide)n.style.top=box($('p-trip')).t+4+'px';else n.style.top='';
   const N=box(n),D=box($('ret').closest('.df')),d0=box($('dep').closest('.df')),B=box(document.querySelector('#p-bind .cta')||document.querySelector('#p-bind .step-head')),H=box($('p-bind')),S=box($('stop')),st=[...n.querySelectorAll('[data-gs]')].map(box),dn=[...n.querySelectorAll('[data-gs]')].map(b=>b.classList.contains('dn'));
   const go=wide?[[[N.l-2,st[0].y],[N.l-60,st[0].y-34],[D.r+90,D.y-26],[D.r+10,D.y]],[[N.x-34,N.t-2],[N.x-62,N.t-16],[B.x-58,B.b+34],[B.x-30,B.b+7]],[[N.r-6,N.t+30],[N.r+34,N.t-30],[N.r+30,S.b+46],[S.r-26,S.b+6]]]
