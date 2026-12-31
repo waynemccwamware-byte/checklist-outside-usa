@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.50 (30-Dec-2026): until something is set or checked, the Binder bar and Your trip tell a newcomer to set up the trip first.
 - v0.49 (30-Dec-2026): a first visit opens with only Your trip open. Anyone who has opened or closed a section keeps what they had.
 - v0.48 (30-Dec-2026): sections 4 and 5 are Departing the US and Returning to the US.
 - v0.47 (30-Dec-2026): sections 4 and 5 are split by day (`day`): The day before / Departure day or Return day. Section 4 is now Before you depart the US. Report Canada Arrival, Activate DVFR and Show Distant Traffic are same-day lines.
