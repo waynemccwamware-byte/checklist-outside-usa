@@ -25,7 +25,7 @@ try:
     b=pw.chromium.launch();errs=[]
     def page(ctx=None,w=390,h=844):
         c=ctx or b.new_context(viewport={'width':w,'height':h});c.route(re.compile(r'^https://'),lambda r:r.abort())
-        p=c.new_page();p.on('pageerror',lambda e:errs.append(str(e)));p.goto(H);p.click('[data-f="bind"]');return p
+        p=c.new_page();p.on('pageerror',lambda e:errs.append(str(e)));p.goto(H);[p.click('#foldall') for _ in range(2)];return p   # close all, then open all
     f=b.new_page();f.goto(H);ok('binder starts folded, trip in view',not f.locator('#i-b-lic').is_visible() and f.locator('#dep').is_visible() and 'Open to get started' in f.inner_text('#p-bind'));f.click('#p-bind .step-head');ok('bar opens the binder',f.locator('#i-b-lic').is_visible() and f.locator('.cta').count()==0)
     a=page()
     ok('Mexico on, Canada hidden',a.locator('#i-aiu').count()==1 and a.locator('#i-ca-call').count()==0)
@@ -141,7 +141,7 @@ try:
     dl.value.save_as('/tmp/print.pdf');ok('PDF name',dl.value.suggested_filename=='Checklist_Outside_USA_09-Jan-2027.pdf')
     tx=subprocess.run(['pdftotext','-layout','/tmp/print.pdf','-'],capture_output=True,text=True).stdout;ok('PDF keeps note lines, no stray ?','21-Jan-2027\n' in tx and 'second line' in tx and '?' not in tx and 'From Canada' not in tx)
     ok('no new-version line when current',z.locator('#upg').count()==0)
-    nv=page();body=open('site/index.html').read().replace("VERSION='v0.48'","VERSION='v0.99'");nv.route('**/*',lambda rt:rt.fulfill(body=body,content_type='text/html') if rt.request.resource_type=='fetch' and rt.request.url.rstrip('/').count('/')==2 else rt.fallback());nv.evaluate("0");nv.reload()
+    nv=page();body=open('site/index.html').read().replace("VERSION='v0.49'","VERSION='v0.99'");nv.route('**/*',lambda rt:rt.fulfill(body=body,content_type='text/html') if rt.request.resource_type=='fetch' and rt.request.url.rstrip('/').count('/')==2 else rt.fallback());nv.evaluate("0");nv.reload()
     ok('new version offered',wait(lambda:nv.locator('#upg').count()==1) and 'v0.99' in nv.inner_text('#upg'));nv.screenshot(path='/tmp/upg.png')
     nd=page();nd.click('[data-t="dog"]');nd.click('[data-t="cop"]');nd.fill('#dep','08-Mar-2027');nd.press('#dep','Tab');nd.fill('#ret','18-Mar-2027');nd.press('#ret','Tab');nd.click('h1')
     ok('items without a date are named',wait(lambda:'Dog Vaccination Records' in nd.inner_text('#flags') and 'AIU Paperwork' in nd.inner_text('#flags') and 'Passport Expiration (Copilot)' in nd.inner_text('#flags')));nd.locator('#p-trip').screenshot(path='/tmp/nd.png')
@@ -205,6 +205,10 @@ try:
     with dy.expect_download() as dl:dy.click('#pdf')
     dl.value.save_as('/tmp/dy.pdf');tx=subprocess.run(['pdftotext','-layout','/tmp/dy.pdf','-'],capture_output=True,text=True).stdout;ok('PDF split by day too',all(w in tx for w in('The day before · 12-Apr-2027','Departure day · 13-Apr-2027','Return day · 20-Apr-2027')))
     dy.evaluate("(()=>{const D=Date,n=new D('2027-04-13T09:00').getTime();window.Date=class extends D{constructor(...a){a.length?super(...a):super(n)}static now(){return n}}})()");dy.click('[data-c="pax"]');ok('departure morning: only the day before is late',wait(lambda:dy.locator('#p-eve .grp .am').count()==1 and dy.locator('#p-eve .grp .am').inner_text()=='12-Apr-2027'))
+    OP="[...document.querySelectorAll('.step-head[aria-expanded=true]')].map(e=>e.dataset.f).join()"
+    fv=b.new_context(viewport={'width':390,'height':844}).new_page();fv.route(re.compile(r'^https://'),lambda r:r.abort());fv.goto(H);ok('first visit: only Your trip open',fv.evaluate(OP)=='trip' and fv.inner_text('#foldall')=='Close all' and fv.locator('.cta').is_visible());fv.screenshot(path='/tmp/fv.png',full_page=True)
+    fv.click('[data-f="prep"]');fv.reload();ok('later visit keeps the choice',fv.evaluate(OP)=='trip,prep');fv.click('[data-f="acct"]');ok('sign-in section opens',fv.locator('#em').is_visible())
+    ov=b.new_context(viewport={'width':390,'height':844}).new_page();ov.route(re.compile(r'^https://'),lambda r:r.abort());ov.goto(H);ov.evaluate("localStorage.setItem('cfo.fold',JSON.stringify({two:true}))");ov.reload();ok('earlier user keeps the old layout',ov.evaluate(OP)=='trip,prep,eve,ret,bring,acct')
     ok('no page errors '+str(errs),not errs);b.close()
 finally: srv.kill()
 print('failures:',n)

@@ -476,7 +476,7 @@ const ITEMS=[
 {id:'o-mxn',p:'bring',t:'Mexican Pesos',when:['mx'],go:['Order','https://order.ceifx.com/']},{id:'o-wal',p:'bring',t:'Wallet'},{id:'o-cush',p:'bring',t:'Seat Cushions'},{id:'o-hs',p:'bring',t:'Third Headset'},
 {id:'o-life',p:'bring',t:'Life Jackets',when:['water']},{id:'ca-surv',p:'bring',t:'Survival Kit',s:'Recommended for Canada',when:['ca']},{id:'o-tie',p:'bring',t:'Tie-downs',s:'Ropes and chocks'},{id:'o-claw',p:'bring',t:'The Claw Tie-downs',s:'If parking on dirt'},{id:'o-prop',p:'bring',t:'Prop Lock',s:'If the field isn’t secured'},{id:'o-bag',p:'bring',t:'Flight Bag'},{id:'o-lun',p:'bring',t:'Lunch'},{id:'o-cook',p:'bring',t:'Cookies'}];
 (()=>{'use strict';
-const VERSION='v0.48',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.49',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
 // trip = when the first trip was last started over (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
@@ -599,7 +599,9 @@ function draw(){
   aoeField();
   document.querySelectorAll('[data-half]').forEach(x=>x.indeterminate=true);
 }
-const folded=k=>fold[k]??k==='bind';   // the binder starts folded to its bar
+const folded=k=>fold[k]??k!=='trip';   // first visit: only Your trip is open, because the list depends on it
+// before v0.49 only the binder started closed: someone who had already opened or closed a section keeps the rest open
+if(Object.keys(fold).length&&!fold.v)['trip','prep','two','eve','ret','bring','acct'].forEach(k=>fold[k]??=false);fold.v=1;
 // the shared airport field (App Conventions §3j); without it (offline), a typed code still works
 const setAoe=c=>{c=aoeCode(c);if(c!==val('s.aoe','')){set('s.aoe',c);later(calm)}};
 function aoeField(){const x=$('usaoe');if(x&&window.GGPAirport&&!x.dataset.on){x.dataset.on=1;GGPAirport.attach(x,{label:'US arrival airport',get:()=>val('s.aoe',''),set:c=>setAoe(c),filter:r=>r.country==='US',afac:false})}}
@@ -774,7 +776,7 @@ $('own-s').onclick=()=>savePdf(ownPdf,()=>'Owner_Permission_Letter'+(val('s.lopa
 // one button for all eight sections: Close all while any is open, else Open all. Line details are left as they are.
 const SECS=()=>['trip',...PHASES.map(p=>p.id),'acct'],foldLbl=()=>{const o=SECS().some(k=>!folded(k));$('foldall').textContent=o?'Close all':'Open all';$('foldall').setAttribute('aria-label',(o?'Close':'Open')+' all sections')};
 $('foldall').onclick=()=>{const c=SECS().some(k=>!folded(k));SECS().forEach(k=>fold[k]=c);lsSet('cfo.fold',fold);foldFixed();draw()};
-function foldFixed(){foldLbl();['trip','acct'].forEach(k=>{const s=$('p-'+k);s.classList.toggle('fold',!!fold[k]);s.querySelector('[data-f]').setAttribute('aria-expanded',!fold[k])})}
+function foldFixed(){foldLbl();['trip','acct'].forEach(k=>{const s=$('p-'+k);s.classList.toggle('fold',folded(k));s.querySelector('[data-f]').setAttribute('aria-expanded',!folded(k))})}
 $('disc').innerHTML=DISC.map(x=>`<li>${x}</li>`).join('');$('upd').textContent=dmy(UPDATED);$('ver').textContent=VERSION+' beta';
 
 // ---- email sign-in and sync: App Conventions §8d, from Day's Flight Schedule V7.2 (request kept in localStorage,
