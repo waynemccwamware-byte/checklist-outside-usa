@@ -1,6 +1,8 @@
 (()=>{'use strict';
-const VERSION='v0.53',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const VERSION='v0.54',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ?new = practice copy: starts as a brand-new user every time, kept in memory only, with sign-in off, so the real checklist here and online is never read or changed
+const FRESH=/[?&]new(=|&|$)/.test(location.search),mem={},LS=FRESH?{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v},removeItem:k=>{delete mem[k]}}:null,store=()=>LS||localStorage;
+const lsGet=(k,d)=>{try{const v=JSON.parse(store().getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?store().removeItem(k):store().setItem(k,JSON.stringify(v))}catch{}};
 // ---- the user's own layer: key -> {v,t}. Newest wins, key by key, so two devices can change different items.
 // trip = when the first trip was last started over (older check marks don't count, except in the binder) · e.<item>.<sub> = expires yyyy-mm-dd · s.folder = cloud folder link · first = first use (oldest wins)
 // Trips: the first one uses the plain keys below; every later one keeps its own setup, dates, checks and notes under t.<trip>.<key>.
@@ -209,17 +211,17 @@ const sync=(()=>{
   async function flagRun(){if(!cfg.session)return;const a=document.activeElement;if(a?.dataset?.date)return flagSoon();const f=flags(),c0=cur;if(!f||!f.list.length||mailed(f))return;
     try{await call('flags',{trip:cur,dep:f.dep,ret:f.ret,items:f.list.map(({k,n,d,due})=>({k,n,d,due})),none:f.none.map(x=>x.n)});const m=lsGet('cfo.flag',{});m[c0]=f.sig;lsSet('cfo.flag',m);calm()}catch{}}   // tried again after the next change or reload
   const when=t=>{const d=new Date(t),h=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return iso(d)===today()?h:dmy(iso(d))+' '+h};
-  function show(){const inn=!!cfg.session,s=inn?(busy?'Syncing…':err?`Not synced (${err}); saved here`:cfg.last?'Synced '+when(cfg.last):'Signed in'):'Saved on this device only';
+  function show(){const inn=!!cfg.session,s=inn?(busy?'Syncing…':err?`Not synced (${err}); saved here`:cfg.last?'Synced '+when(cfg.last):'Signed in'):FRESH?'Practice copy, not saved':'Saved on this device only';
     $('dot').className=$('dot2').className='dot'+(inn?err?' err':' on':' err');$('sst').textContent=s;$('stop').classList.toggle('so',!inn);$('stop').textContent=inn?s:s+' · Sign in to access across devices';
     $('who').textContent=inn?cfg.email:'';$('sin').hidden=inn;$('sout').hidden=!inn;if(inn)$('otpr').hidden=true;if(inn!==was){was=inn;if(ready)calm()}}
   async function signedIn(j){stop();lsSet(PK,null);cfg.session=j.session;cfg.email=j.email;cfg.dirty=1;err='';save();show();const ok=await run();msg('Signed in as '+cfg.email+(ok?'. Your checklist now follows you to every device you sign in on.':', but the server couldn’t be reached yet. It will retry.'))}
-  async function send(){const email=$('em').value.trim();if(!email){msg('Enter your email address.');return $('em').focus()}
+  async function send(){if(FRESH)return msg('Sign-in is off in the practice copy, so your real checklist stays as it is.');const email=$('em').value.trim();if(!email){msg('Enter your email address.');return $('em').focus()}
     $('send').disabled=true;try{const j=await call('signin',{email});$('otpr').hidden=false;$('otp').focus();msg('Sent to '+email+'. Tap the link in the email, or type the code here. This page signs itself in either way.');lsSet(PK,{rid:j.rid,email,exp:Date.now()+(j.minutes||30)*6e4});start()}catch(e){msg(e.status?e.message:'Couldn’t reach the server. Check your connection and try again.')}$('send').disabled=false}
   async function check(){if(adopt())return;const p=pd();if(!p||cfg.session){stop();return}
     if(document.visibilityState!=='visible'||checking)return;
     if(Date.now()>p.exp){stop();lsSet(PK,null);return msg('That sign-in email has expired. Send a new one.')}
     checking=true;try{const j=await call('waiting',{rid:p.rid});if(j.session)await signedIn(j)}catch(e){if(e.status===410||e.status===400){stop();lsSet(PK,null);msg(e.message)}}finally{checking=false}}
-  async function verify(){try{await signedIn(await call('verify',{email:$('em').value.trim(),otp:$('otp').value}))}catch(e){msg(e.message)}}
+  async function verify(){if(FRESH)return;try{await signedIn(await call('verify',{email:$('em').value.trim(),otp:$('otp').value}))}catch(e){msg(e.message)}}
   $('f-em').onsubmit=e=>{e.preventDefault();send()};$('f-otp').onsubmit=e=>{e.preventDefault();verify()};
   $('snow').onclick=run;
   $('sgo').onclick=async()=>{try{await call('signout')}catch{}cfg={email:cfg.email};save();err='';$('em').value=cfg.email||'';show();msg('Signed out on this device. Your checklist stays here.')};
@@ -236,7 +238,7 @@ const sync=(()=>{
     const p=pd();if(p){if(cfg.session||Date.now()>p.exp)lsSet(PK,null);else{$('em').value=p.email;$('otpr').hidden=false;msg('Waiting for you to tap the link in the email sent to '+p.email+' (or type the code here). This page signs itself in.');start();check()}}
     if(cfg.session)run()}
   return{soon,boot,inn:()=>!!cfg.session}})();
-window.aoeReady=aoeField;foldFixed();draw();gsReady=true;gsDraw();ready=true;sync.boot();
+$('fresh').hidden=!FRESH;$('fresh').querySelector('a').href=location.pathname;window.aoeReady=aoeField;foldFixed();draw();gsReady=true;gsDraw();ready=true;sync.boot();
 // A page left open (or restored by Safari) never loads again by itself: check for a newer version, keep it as the offline copy, and offer it.
 const OWN=location.hostname==='checklist-outside-usa.netlify.app';let vt=0;
 async function newer(){if(document.visibilityState!=='visible'||Date.now()-vt<6e5)return;vt=Date.now();
