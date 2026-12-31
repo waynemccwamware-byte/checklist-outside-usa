@@ -148,7 +148,7 @@ try:
     dl.value.save_as('/tmp/print.pdf');ok('PDF name',dl.value.suggested_filename=='Checklist_Outside_USA_09-Jan-2027.pdf')
     tx=subprocess.run(['pdftotext','-layout','/tmp/print.pdf','-'],capture_output=True,text=True).stdout;ok('PDF keeps note lines, no stray ?','21-Jan-2027\n' in tx and 'second line' in tx and '?' not in tx and 'From Canada' not in tx)
     ok('no new-version line when current',z.locator('#upg').count()==0)
-    nv=page();body=open('site/index.html').read().replace("VERSION='v0.57'","VERSION='v0.99'");nv.route('**/*',lambda rt:rt.fulfill(body=body,content_type='text/html') if rt.request.resource_type=='fetch' and rt.request.url.rstrip('/').count('/')==2 else rt.fallback());nv.evaluate("0");nv.reload()
+    nv=page();body=open('site/index.html').read().replace("VERSION='v0.58'","VERSION='v0.99'");nv.route('**/*',lambda rt:rt.fulfill(body=body,content_type='text/html') if rt.request.resource_type=='fetch' and rt.request.url.rstrip('/').count('/')==2 else rt.fallback());nv.evaluate("0");nv.reload()
     ok('new version offered',wait(lambda:nv.locator('#upg').count()==1) and 'v0.99' in nv.inner_text('#upg'));nv.screenshot(path='/tmp/upg.png')
     nd=page();nd.click('[data-t="dog"]');nd.click('[data-t="cop"]');nd.fill('#dep','08-Mar-2027');nd.press('#dep','Tab');nd.fill('#ret','18-Mar-2027');nd.press('#ret','Tab');nd.click('h1')
     ok('items without a date are named',wait(lambda:'Dog Vaccination Records' in nd.inner_text('#flags') and 'AIU Paperwork' in nd.inner_text('#flags') and 'Passport Expiration (Copilot)' in nd.inner_text('#flags')));nd.locator('#p-trip').screenshot(path='/tmp/nd.png')
@@ -237,6 +237,13 @@ try:
     pc.goto(H.rstrip('/')+'/?new');ok('practice copy starts new',pc.locator('#fresh').is_visible() and pc.locator('#gs').is_visible() and pc.input_value('#dep')=='');pc.screenshot(path='/tmp/pc.png')
     pc.fill('#dep','01-May-2027');pc.press('#dep','Tab');pc.click('[data-gs="bind"]');ok('sticky works there',wait(lambda:pc.locator('#gs').is_hidden()));pc.click('[data-f="acct"]');pc.fill('#em','a@example.com');pc.press('#em','Enter');pc.wait_for_timeout(300);ok('sign-in is off there',not calls and 'practice copy' in pc.inner_text('#p-acct'))
     ok('real checklist untouched',pc.evaluate("JSON.stringify(Object.entries(localStorage).filter(e=>e[0].startsWith('cfo')).sort())")==was);pc.reload();ok('new again after a reload',pc.input_value('#dep')=='' and pc.locator('#gs').is_visible());pc.click('#fresh a');ok('back to the real one',wait(lambda:pc.input_value('#dep')=='08-Mar-2027') and '?' not in pc.url)
+    for w,h in((390,664),(844,390),(1280,800)):
+        x=b.new_context(viewport={'width':w,'height':h}).new_page();x.on('pageerror',lambda e:errs.append(str(e)));x.route(re.compile(r'^https://'),lambda r:r.abort());x.goto(H)
+        for k,d,i in(('lopa','lopa','lp-x'),('cbp','f-cbp','cbp-x'),('own','f-own','own-x')):
+            go=lambda:x.evaluate("k=>document.querySelector(`[data-form=${k}]`).click()",k);go();x.evaluate("d=>{const s=document.querySelector('#'+d+' .dsc');s.scrollTop=9999}",d)
+            ok(f'pop-up x in view after scrolling {k} {w}',x.evaluate("([d,i])=>{const r=document.getElementById(i).getBoundingClientRect(),D=document.getElementById(d).getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e?.id==i&&r.width>=44&&r.height>=44&&D.right-r.right<8&&r.top-D.top<8&&r.top>=0}",[d,i]))
+            ok(f'pop-up bottom row is actions only {k}','Close' not in x.inner_text('#'+d+' .dft'));x.click('#'+i);ok(f'x closes {k}',not x.locator('#'+d).is_visible());go();x.keyboard.press('Escape');ok(f'Esc closes {k}',wait(lambda:not x.locator('#'+d).is_visible()))
+        go();x.evaluate("document.querySelector('#f-own .dsc').scrollTop=0");x.wait_for_timeout(150);x.screenshot(path=f'/tmp/dx{w}.png')
     ok('no page errors '+str(errs),not errs);b.close()
 finally: srv.kill()
 print('failures:',n)
