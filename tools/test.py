@@ -148,7 +148,7 @@ try:
     dl.value.save_as('/tmp/print.pdf');ok('PDF name',dl.value.suggested_filename=='Checklist_Outside_USA_09-Jan-2027.pdf')
     tx=subprocess.run(['pdftotext','-layout','/tmp/print.pdf','-'],capture_output=True,text=True).stdout;ok('PDF keeps note lines, no stray ?','21-Jan-2027\n' in tx and 'second line' in tx and '?' not in tx and 'From Canada' not in tx)
     ok('no new-version line when current',z.locator('#upg').count()==0)
-    nv=page();body=open('site/index.html').read().replace("VERSION='v0.60'","VERSION='v0.99'");nv.route('**/*',lambda rt:rt.fulfill(body=body,content_type='text/html') if rt.request.resource_type=='fetch' and rt.request.url.rstrip('/').count('/')==2 else rt.fallback());nv.evaluate("0");nv.reload()
+    nv=page();body=open('site/index.html').read().replace("VERSION='v0.61'","VERSION='v0.99'");nv.route('**/*',lambda rt:rt.fulfill(body=body,content_type='text/html') if rt.request.resource_type=='fetch' and rt.request.url.rstrip('/').count('/')==2 else rt.fallback());nv.evaluate("0");nv.reload()
     ok('new version offered',wait(lambda:nv.locator('#upg').count()==1) and 'v0.99' in nv.inner_text('#upg'));nv.screenshot(path='/tmp/upg.png')
     nd=page();nd.click('[data-t="dog"]');nd.click('[data-t="cop"]');nd.fill('#dep','08-Mar-2027');nd.press('#dep','Tab');nd.fill('#ret','18-Mar-2027');nd.press('#ret','Tab');nd.click('h1')
     ok('items without a date are named',wait(lambda:'Dog Vaccination Records' in nd.inner_text('#flags') and 'AIU Paperwork' in nd.inner_text('#flags') and 'Passport Expiration (Copilot)' in nd.inner_text('#flags')));nd.locator('#p-trip').screenshot(path='/tmp/nd.png')
@@ -258,6 +258,9 @@ try:
         D='#f-'+k;go(k);ok(f'{k}: more below shows',wait(lambda:x.locator(D+' .mb').is_visible() and x.locator(D+' .hasmore').count()==1));x.click(D+' .mb');ok(f'{k}: it scrolls and goes',wait(lambda:x.evaluate("d=>document.querySelector(d+' .dsc').scrollTop",D)>100 and not x.locator(D+' .mb').is_visible()))
         x.evaluate("d=>{document.querySelector(d+' .dsc').scrollTop=99999}",D);ok(f'{k}: no fade at the end',wait(lambda:x.locator(D+' .hasmore').count()==0));x.keyboard.press('Escape');go(k);ok(f'{k}: hint back next time',wait(lambda:x.locator(D+' .mb').is_visible()));x.keyboard.press('Escape')
     go('lopa');x.wait_for_timeout(200);ok('LOPA fits, no hint',not x.locator('#lopa .mb').is_visible());ok('pairs share a line',x.locator('#lp-mfr').bounding_box()['y']==x.locator('#lp-typ').bounding_box()['y'])
+    for k,B in(('own','own-s'),('cbp','cbp-o')):
+        go(k);y=lambda:x.evaluate("([k,B])=>{const b=document.getElementById(B).getBoundingClientRect(),d=document.getElementById('f-'+k).getBoundingClientRect(),v=document.getElementById(k+'-v').getBoundingClientRect();return[b.top<d.bottom,b.bottom<=d.bottom,b.top>v.bottom]}",[k,B])
+        ok(f'{k}: actions start out of view, after the text',y()[0]==False and y()[2]);x.evaluate("k=>{document.querySelector('#f-'+k+' .dsc').scrollTop=99999}",k);ok(f'{k}: actions reached at the end',wait(lambda:y()==[True,True,True]));x.keyboard.press('Escape')
     ok('no page errors '+str(errs),not errs);b.close()
 finally: srv.kill()
 print('failures:',n)

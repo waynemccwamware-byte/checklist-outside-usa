@@ -51,8 +51,8 @@ for(const k in FM){const D=$('f-'+k);
 $('cbp-c').onclick=async()=>{try{await navigator.clipboard.writeText(pl(cbpSubj()+'\n\n'+cbpBody()));$('cbp-m').textContent='Copied: the subject line, then the message.'}catch{$('cbp-m').textContent='Couldn’t copy. Select the text above instead.'}};
 $('cbp-o').onclick=()=>{location.href=`mailto:${encodeURIComponent(val('s.cbp.to','')).replace(/%40/g,'@')}?subject=${encodeURIComponent(pl(cbpSubj()))}&body=${encodeURIComponent(pl(cbpBody()).replace(/\n/g,'\r\n'))}`};
 $('own-s').onclick=()=>savePdf(ownPdf,()=>'Owner_Permission_Letter'+(val('s.lopa.reg','')?'_'+val('s.lopa.reg').replace(/[^A-Z0-9-]/g,''):'')+'.pdf',m=>$('own-m').textContent=m,()=>printPage(ownHtml(s=>E(line(s)))));
-// More to see below: a fade over the bottom row while there is more, and a "More below" button until the first scroll
-document.querySelectorAll('dialog .dsc').forEach(S=>{const f=S.nextElementSibling,m=document.createElement('button');m.type='button';m.className='mb';m.textContent='More below ↓';f.prepend(m);let seen=0;
+// More to see below: a fade at the bottom edge while there is more, and a "More below" button until the first scroll
+document.querySelectorAll('dialog .dsc').forEach(S=>{const f=document.createElement('div'),m=document.createElement('button');f.className='dmore';S.after(f);m.type='button';m.className='mb';m.textContent='More below ↓';f.prepend(m);let seen=0;
   const up=()=>{const left=S.scrollHeight-S.scrollTop-S.clientHeight>12;if(S.scrollTop>16)seen=1;f.classList.toggle('hasmore',left);m.hidden=!left||!!seen};
   S.addEventListener('scroll',up,{passive:true});new ResizeObserver(()=>{if(!S.closest('dialog').open)return;up()}).observe(S);S.hint=()=>{S.scrollTop=0;seen=0;up();requestAnimationFrame(()=>{if(S.scrollTop<=16)seen=0;up()})};
   m.onclick=()=>S.scrollBy({top:S.clientHeight*.8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
