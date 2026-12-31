@@ -6,7 +6,7 @@ const pkSlots=()=>[['lic','Pilot license','Both sides'],['med','Pilot medical',o
   ...(on('llc')?[['own','Owner’s letter','The signed, notarized copy','b-llc','','own']]:[]),['lopa','LOPA','','','','lopa'],['more','Anything else','Optional']];
 let pkF=[],pkOut=null,pkBusy='',pkInto='';
 // file name -> slot. The first match wins, so ELT registration is tested before registration
-const pkGuess=name=>{const n=' '+name.replace(/\.[a-z0-9]+$/i,'').replace(/([a-z])([A-Z])/g,'$1 $2').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ')+' ',two=on('cop')&&/ co ?pilot| sic /.test(n)?'2':'';
+const pkGuess=name=>{const n=' '+name.replace(/\.[a-z0-9]+$/i,'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/(\d)([a-z])/gi,'$1 $2').replace(/([a-z])(\d)/gi,'$1 $2').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ')+' ',two=on('cop')&&/ co ?pilot| sic /.test(n)?'2':'';
   const r=[['elt',/ elt | 406 |beacon| noaa /],['med',/medical| basic ?med| bmed | cmec |medico/],['lopa',/ lopa |seating|cabin layout/],['aw',/airworth|aeronaveg/],['',/full policy|complete policy|passport|pasaporte|radio|driver/],['ins',/insur|seguro|policy|coverage| binder /],['own',/ owners? |permission|notar| carta /],['reg',/registration|matricula| reg /],['lic',/licen[sc]|licencia|airman|pilot cert/]].find(x=>x[1].test(n));
   const k=r&&r[0]?r[0]+(/^(lic|med)$/.test(r[0])?two:''):'';return pkSlots().some(s=>s[0]===k)?k:''};
 const pkLib={};const pkLoad=u=>pkLib[u]??=new Promise((y,n)=>{const s=document.createElement('script');s.src=u;s.onload=y;s.onerror=()=>{delete pkLib[u];s.remove();n(Error('The PDF maker didn’t load. Check your connection and try again.'))};document.head.append(s)});
@@ -41,7 +41,7 @@ function pkDraw(){const S=pkSlots(),known=s=>S.some(z=>z[0]===s),opt=x=>`<select
   const loose=pkF.filter(x=>x.err||!known(x.slot)),un=loose.filter(x=>!x.err).length;
   $('pkg-l').innerHTML=(loose.length?`<li class="pkl"><b class="am">${un?'Tell me which document '+(un===1?'this is':'these are'):'Not added'}</b>${loose.map(file).join('')}</li>`:'')+S.map(s=>{
     const g=pkGood(s[0]),made=s[0]==='lopa'&&pkMade(),i=s[3]&&all().find(z=>z.id===s[3]),x=i&&exps(i).find(z=>z.s===(s[4]||'x')),ok=g.length||made;
-    return`<li><div class="pkh"><span class="pkc${ok?' y':''}" aria-hidden="true">${ok?'✓':'○'}</span><span><b>${s[1]}</b>${s[2]?` <small>${s[2]}</small>`:''}${x&&x.v?` <small class="${x.bad?'am':''}">${E(x.m)}</small>`:''}${made?' <small>Made from your LOPA details here</small>':''}</span><span class="pkb">${s[5]&&!g.length?`<button type="button" class="inl" data-form="${s[5]}">${made?'Edit':'Make yours'}</button>`:''}<button type="button" class="inl" data-pka="${s[0]}" aria-label="Add a file: ${s[1]}">Add</button></span></div>${g.map(file).join('')}</li>`}).join('');
+    return`<li><div class="pkh"><span class="pkc${ok?' y':''}" aria-hidden="true">${ok?'✓':'○'}</span><span><b>${s[1]}</b>${s[2]?` <small>${s[2]}</small>`:''}${x&&x.v?` <small class="${x.bad?'am':''}">${s[2]?'· ':''}${E(x.m)}</small>`:''}${made?' <small>Made from your LOPA details here</small>':''}</span><span class="pkb">${s[5]&&!g.length?`<button type="button" class="inl" data-form="${s[5]}">${made?'Edit':'Make yours'}</button>`:''}<button type="button" class="inl" data-pka="${s[0]}" aria-label="Add a file: ${s[1]}">Add</button></span></div>${g.map(file).join('')}</li>`}).join('');
   const m=pkMiss(),any=pkF.some(x=>!x.err&&known(x.slot))||pkMade();
   $('pkg-s').innerHTML=pkBusy?E(pkBusy):(m.length?`<span class="am">Still missing: ${m.map(s=>s[1]).join(', ')}.</span>`:'<b>All documents are in.</b>')+(un?` <span class="am">${un===1?'1 file isn’t':un+' files aren’t'} placed yet and will be left out.</span>`:'');
   $('pkg-go').disabled=!!pkBusy||!any;$('pkg-pick').disabled=!!pkBusy;$('pkg-go').textContent=m.length&&any?'Make the PDF anyway':'Make the PDF';$('pkg-go').hidden=!!pkOut;$('pkg-clr').hidden=!pkF.length;
@@ -61,7 +61,7 @@ async function pkMake(){pkBusy='Making the PDF…';$('pkg-m').textContent='';pkD
 function pkOpen(){pkOut=null;$('pkg-m').textContent='';pkDraw();$('f-pkg').showModal();$('f-pkg').querySelector('.dsc').hint();pkLoad('pdf-lib-1.17.1.min.js').catch(()=>{})}
 if(TEST){
   const D=$('f-pkg'),I=$('pkg-in');ITEMS.filter(i=>/^(b-)?aiu$/.test(i.id)).forEach(i=>Object.assign(i,{row:1,go2:i.go,go:['Build the PDF','#pkg']}));
-  $('testb').hidden=false;$('testb').querySelector('a').href=location.pathname;$('pkg-x').onclick=()=>D.close();
+  $('testb').hidden=false;if(FRESH)$('testreal').hidden=true;$('testb').querySelector('a').href=location.pathname;$('pkg-x').onclick=()=>D.close();
   const pick=s=>{pkInto=s;I.value='';I.click()};$('pkg-pick').onclick=()=>pick('');I.onchange=()=>{if(I.files.length)pkAdd(I.files,pkInto)};
   $('pkg-go').onclick=pkMake;$('pkg-clr').onclick=()=>{pkF=[];pkOut=null;$('pkg-m').textContent='';pkDraw()};
   D.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||pkBusy)return;if(b.dataset.pka)pick(b.dataset.pka);if(b.dataset.pkx){pkF=pkF.filter(x=>x.id!==b.dataset.pkx);pkOut=null;pkDraw()}
