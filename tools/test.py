@@ -2,6 +2,11 @@
 import json,re,subprocess,time,urllib.request
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+import base64 as _b
+from pathlib import Path as _P
+# the app's real font: the substitute on a test machine runs wider and wraps lines that fit on a phone
+_css=''.join("@font-face{font-family:'IBM Plex Sans';font-weight:%d;src:url(data:font/woff2;base64,%s)}"%(w,_b.b64encode((_P(__file__).parent/f'fonts/ibm-plex-sans-latin-{w}-normal.woff2').read_bytes()).decode()) for w in(400,600))
+def plex(g):g.add_style_tag(content=_css);g.evaluate("Promise.all([400,600].map(w=>document.fonts.load(w+' 14px \"IBM Plex Sans\"')))");g.wait_for_timeout(150)
 R=Path(__file__).resolve().parent.parent;H='http://localhost:8899/';srv=subprocess.Popen(['node',str(R/'tools/dev-server.mjs'),'8899']);time.sleep(1)
 t=lambda q='':json.loads(urllib.request.urlopen(H+'_t?'+q).read())
 n=0
@@ -89,6 +94,7 @@ try:
     a.click('[data-go="b-reg"]');ok('tap a flagged item to open it',a.locator('[data-date="e.b-reg.x"]').is_visible());a.wait_for_timeout(11000);ok('no repeat emails',len(fm())==n2)
     ok('no sideways scroll',a.evaluate('document.documentElement.scrollWidth<=innerWidth'))
     q=page();q.click('[data-view="all"]');[q.click(f'[data-t="{k}"]') for k in('ca','cop','bmed','exp','water','dog')]
+    plex(q)
     bad=q.evaluate("[...document.querySelectorAll('.ds,.ti')].filter(e=>e.getBoundingClientRect().height>24&&!e.closest('#i-vigente')).map(e=>e.textContent)");ok('emergency strips checkbox','Emergency strips' in q.inner_text('#i-vigente'));ok('emergency strips link',q.locator('#i-vigente .go1').nth(1).get_attribute('href')=='https://emergency-airstrips-mexico.netlify.app/');ok('titles and descriptions fit one line on iPhone '+str(bad),not bad)
     q.click('[data-o="cbp"]');q.fill('#usaoe','sdm');q.press('#usaoe','Tab');q.click('h1')
     ok('US AOE sets the fact sheet link',wait(lambda:q.get_attribute('#i-cbp .gos a','href').endswith('?field_airport_code_value=KSDM') and q.inner_text('#i-cbp .gos a')=='KSDM fact sheet' and 'Write the email' in q.inner_text('#i-cbp .gos')))
@@ -109,6 +115,7 @@ try:
     ca.click('[data-t="ca"]');ca.click('[data-t="bmed"]');ok('Canada + BasicMed warns',ca.locator('#cwarn').is_visible() and ca.locator('#p-prep #i-ca-med').count()==1 and 'next action' in ca.inner_text('#i-b-med') and ca.locator('#i-b-fmed').count()==1)
     ca.click('[data-t="mx"]');ok('Canada only: medical certificate, radio papers required, no Mexico lines','3 copies' in ca.inner_text('#i-b-fmed') and 'Required in Canada' in ca.inner_text('#i-b-rsl') and 'rarely' not in ca.inner_text('#i-b-rop') and ca.locator('#i-aiu,#i-adsb1090,#i-o-mxn').count()==0 and 'the paper copies. ' in ca.inner_text('#p-bind'))
     ok('schedule shows for Canada only, both ways',ca.locator('#p-eve #i-sched').count()==1 and ca.locator('#p-ret #i-sched-ret').count()==1)
+    plex(ca)
     ca.click('[data-t="exp"]');ca.click('[data-t="dog"]');bad=ca.evaluate("[...document.querySelectorAll('.ds,.ti')].filter(e=>e.getBoundingClientRect().height>24).map(e=>e.textContent)");ok('Canada lines fit iPhone '+str(bad),not bad)
     ca.screenshot(path='/tmp/ca.png',full_page=True)
     ok('schedule before each flight',q.evaluate("document.querySelector('#p-eve .it').id")=='i-sched' and q.evaluate("document.querySelector('#p-ret .it').id")=='i-sched-ret' and 'Returning to the US' in q.inner_text('#p-ret h2'))
@@ -192,6 +199,7 @@ try:
     cb.click('[data-t="bmed"]');cb.click('[data-t="exp"]');cb.click('[data-t="dog"]');cb.click('[data-t="ca"]');cb.click('[data-t="mx"]');bx=cb.inner_text('.cabox')
     ok('Canada box',all(w in bx for w in('FAA Medical Certificate: BasicMed isn’t accepted','Insurance Binder','Child Consent Letter','Canada Validation Form','rabies','Owner’s Permission Letter')) and 'Radio Operator Permit, Operating Limitations, Radio Station License, Flight Manual: required' in bx);print(bx)
     ok('Canada only: no BasicMed line',cb.locator('#i-b-med').count()==0 and cb.locator('#i-b-bmed').count()==0);ok('Canada tags',cb.locator('#p-bind .tag.can').count()==13)
+    plex(cb)
     ok('Canada lines are one line on iPhone',cb.evaluate("[...document.querySelectorAll('.ds,.ti')].filter(e=>e.getBoundingClientRect().height>24).map(e=>e.textContent).join()")=='');ok('no sideways scroll with Canada',cb.evaluate('document.documentElement.scrollWidth<=innerWidth'))
     cb.evaluate("scrollTo(0,document.querySelector('.cabox').getBoundingClientRect().top+scrollY-10)");cb.screenshot(path='/tmp/cb1.png');cb.click('.cabox [data-go="b-ins"]');ok('box opens the line, no Mexico text','$500,000 over 2,300' in cb.inner_text('#i-b-ins') and 'For Mexico' not in cb.inner_text('#i-b-ins'));cb.wait_for_timeout(300);cb.screenshot(path='/tmp/cb2.png')
     cb.click('[data-t="mx"]');ok('both countries: both medicals',cb.locator('#i-b-med').count()==1 and cb.locator('#i-b-fmed').count()==1)
