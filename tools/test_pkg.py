@@ -1,0 +1,61 @@
+# python3 tools/test_pkg.py : the AIU package maker (?test). Needs reportlab, pypdf, Pillow, qpdf, pdftotext, pdftoppm
+import re,subprocess,time
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from reportlab.pdfgen import canvas
+from PIL import Image,ImageDraw
+from pypdf import PdfReader
+T=Path('/tmp/pkgt');T.mkdir(exist_ok=True);R=Path(__file__).resolve().parent.parent;H='http://localhost:8898/'
+def pdf(n,pages,form=0):
+    c=canvas.Canvas(str(T/n),pagesize=(612,792))
+    for p in pages:
+        c.setFont('Helvetica',20);c.drawString(72,700,p)
+        if form:c.acroForm.textfield(name='own',x=72,y=600,width=300,height=30,value='FILLED-IN-VALUE')
+        c.showPage()
+    c.save()
+pdf('McClelland-license.pdf',['LICENSE front','LICENSE back']);pdf('N12345-registration.pdf',['REGISTRATION doc']);pdf('ELT registration.pdf',['ELT doc'],1);pdf('scan0042.pdf',['OWNER letter'])
+pdf('i.pdf',['INSURANCE p1','INSURANCE p2']);subprocess.run(['qpdf','--encrypt','','own','256','--',T/'i.pdf',T/'InsuranceBinder_2027.pdf'],check=True);subprocess.run(['qpdf','--encrypt','pw','own','256','--',T/'i.pdf',T/'locked-insurance.pdf'],check=True)
+(T/'broken-medical.pdf').write_bytes(b'%PDF-1.4 nothing here');(T/'notes.txt').write_text('x')
+im=Image.new('RGB',(3000,2000),'white');d=ImageDraw.Draw(im);d.rectangle((0,0,3000,300),fill='red');e=Image.Exif();e[274]=6;im.save(T/'Pat medical.jpg',exif=e);Image.new('RGBA',(400,300),(0,0,255,120)).save(T/'airworthiness.png')
+F=lambda *n:[str(T/x) for x in n];n=0
+def ok(name,v):
+    global n;print(('PASS ' if v else 'FAIL ')+name);n+=not v
+srv=subprocess.Popen(['node',str(R/'tools/dev-server.mjs'),'8898']);time.sleep(1)
+try:
+  with sync_playwright() as pw:
+    b=pw.chromium.launch();errs=[]
+    def page(q='?test',w=402,h=874):
+        p=b.new_context(viewport={'width':w,'height':h},accept_downloads=True).new_page();p.route(re.compile('^https://'),lambda r:r.abort());p.on('pageerror',lambda e:errs.append(str(e)));p.goto(H+q);return p
+    x=page('');ok('hidden without ?test',not x.locator('#testb').is_visible() and x.locator('[data-form=pkg]').count()==0 and 'Email AFAC' in x.evaluate("document.getElementById('i-aiu').textContent"))
+    ok('no test libraries loaded',x.evaluate("performance.getEntriesByType('resource').every(r=>!/pdf-lib|pdfjs/.test(r.name))"))
+    for w,h in((402,874),(1280,900)):
+        p=page(w=w,h=h);reqs=[];p.on('request',lambda r:reqs.append((r.method,r.url)))
+        p.evaluate("localStorage.setItem('cfo.doc',JSON.stringify({'s.dep':{v:'2027-02-08',t:1},'s.ret':{v:'2027-02-15',t:1},'e.b-reg.x':{v:'2027-02-10',t:1},first:{v:1,t:1}}))");p.reload()
+        ok(f'banner {w}',p.locator('#testb').is_visible());p.evaluate("document.querySelector('#i-aiu [data-form=pkg]').click()")
+        ok('starts empty, button off',p.locator('#pkg-go').is_disabled() and 'Still missing: Pilot license' in p.inner_text('#pkg-s'))
+        p.set_input_files('#pkg-in',F('N12345-registration.pdf','McClelland-license.pdf','ELT registration.pdf','InsuranceBinder_2027.pdf','Pat medical.jpg','airworthiness.png','scan0042.pdf','locked-insurance.pdf','broken-medical.pdf','notes.txt'))
+        p.wait_for_function("document.querySelectorAll('.pkf').length===10&&!/Reading/.test(document.getElementById('pkg-s').textContent)",timeout=60000)
+        t=p.inner_text('#pkg-l');ok('locked, damaged and text files explained','needs a password' in t and 'can’t be read' in t and 'Only PDFs and pictures' in t)
+        ok('protected PDF goes in as pictures','2 pages, added as pictures' in t);ok('registration flagged',"Expires 10-Feb-2027, before you return" in t)
+        s=p.evaluate("Object.fromEntries([...document.querySelectorAll('.pkf')].filter(f=>f.querySelector('select')).map(f=>[f.querySelector('.pkn').firstChild.textContent,f.querySelector('select').value]))")
+        ok(f'sorted by name',s=={'N12345-registration.pdf':'reg','McClelland-license.pdf':'lic','ELT registration.pdf':'elt','InsuranceBinder_2027.pdf':'ins','Pat medical.jpg':'med','airworthiness.png':'aw','scan0042.pdf':''});
+        p.screenshot(path=f'/tmp/pk1_{w}.png')
+        p.locator('.pkf',has_text='scan0042').locator('select').select_option('own')
+        p.click('#pkg-l [data-form=lopa]');p.fill('#lp-own','Example Aviation LLC');p.fill('#lp-reg','n12345');p.press('#lp-reg','Tab');p.click('#lp-x')
+        p.wait_for_function("document.getElementById('pkg-s').textContent.includes('All documents are in')",timeout=5000);ok('LOPA made here counts',True)
+        p.click('#pkg-go');p.wait_for_selector('#pkg-save',timeout=30000)
+        p.locator('#pkg-r').scroll_into_view_if_needed();p.screenshot(path=f'/tmp/pk2_{w}.png');ok('no sideways scroll',p.evaluate("(()=>{const e=document.querySelector('#f-pkg .dsc');return e.scrollWidth<=e.clientWidth})()"))
+        with p.expect_download() as dl:p.click('#pkg-save')
+        o=T/f'out{w}.pdf';dl.value.save_as(o);r=PdfReader(o);ok('name',dl.value.suggested_filename=='AIU-Application_N12345_08-Feb-2027.pdf')
+        tx=[subprocess.run(['pdftotext','-f',str(i+1),'-l',str(i+1),o,'-'],capture_output=True,text=True).stdout for i in range(len(r.pages))]
+        ok(f'10 pages in order {len(tx)}',len(tx)==10 and 'front' in tx[0] and 'back' in tx[1] and 'REGISTRATION' in tx[3] and 'ELT' in tx[5] and 'OWNER' in tx[8] and 'N12345' in tx[9]);ok('form value kept as text','FILLED-IN-VALUE' in tx[5])
+        subprocess.run(['pdftoppm','-r','40','-png',o,str(T/f'o{w}')],check=True);subprocess.run(['qpdf','--check',o],check=True,capture_output=True)
+        ph=Image.open(T/f'o{w}-03.png').convert('RGB');W,Hh=ph.size;ok('phone photo upright',Hh>W and ph.getpixel((int(W*.85),Hh//2))[0]>200 and ph.getpixel((int(W*.85),Hh//2))[1]<80)
+        ok('protected page is not blank',min(Image.open(T/f'o{w}-07.png').convert('L').tobytes())<100)
+        ok('nothing sent out',not[q for q in reqs if q[0]!='GET' and 'tally' not in q[1]]);
+        ok('files not stored',p.evaluate("!JSON.stringify(localStorage).includes('license.pdf')"))
+        p.set_input_files('#pkg-in',F('McClelland-license.pdf'));p.wait_for_timeout(300);ok('same file twice is skipped','Already added' in p.inner_text('#pkg-m') and p.locator('#pkg-r').is_hidden())
+        p.locator('.pkf',has_text='N12345-reg').locator('[data-pkx]').click();ok('remove',p.locator('#pkg-go').inner_text()=='Make the PDF anyway' and 'Aircraft registration' in p.inner_text('#pkg-s'))
+    ok('no page errors '+str(errs),not errs);b.close()
+finally:srv.kill()
+print('failures:',n)

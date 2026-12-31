@@ -8,7 +8,11 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `netlify/functions/sync.mjs`: email sign-in and sync, dependency-free, copied from Day's Flight Schedule. Netlify Blobs store `checklist-outside-usa`. Env (Functions scope, secret): `RESEND_API_KEY`.
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
+## ?test: the AIU package (src/pkg.js)
+`?test` shows "Build the PDF" on both AIU lines: the pilot picks files, the app sorts them by name, merges them in order and names the PDF. All in the page; files are never uploaded or stored. `site/pdf-lib-1.17.1.min.js` (MIT) merges; `site/pdfjs-4.10.38*.js` (Apache-2.0, legacy build, .mjs renamed .js) is loaded only for protected PDFs or forms that can't be flattened. To release it: drop the TEST condition. Planned next: the Enhanced AFAC Flight Plan PDF = this PDF + updated passenger info + a flight plan for each leg.
+
 ## Versions
+- v0.65 (31-Dec-2026): `?test` turns on the AIU package maker. Nothing changes without it.
 - v0.64 (31-Dec-2026): sample values in empty boxes start with "e.g.", so they can't pass for real entries.
 - v0.63 (31-Dec-2026): links side by side on a checklist line sit on the same baseline.
 - v0.62 (31-Dec-2026): "More below" stays until about half a screen has been scrolled, not at the first nudge.

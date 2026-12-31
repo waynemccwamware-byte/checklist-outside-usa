@@ -148,7 +148,7 @@ try:
     dl.value.save_as('/tmp/print.pdf');ok('PDF name',dl.value.suggested_filename=='Checklist_Outside_USA_09-Jan-2027.pdf')
     tx=subprocess.run(['pdftotext','-layout','/tmp/print.pdf','-'],capture_output=True,text=True).stdout;ok('PDF keeps note lines, no stray ?','21-Jan-2027\n' in tx and 'second line' in tx and '?' not in tx and 'From Canada' not in tx)
     ok('no new-version line when current',z.locator('#upg').count()==0)
-    nv=page();body=open('site/index.html').read().replace("VERSION='v0.64'","VERSION='v0.99'");nv.route('**/*',lambda rt:rt.fulfill(body=body,content_type='text/html') if rt.request.resource_type=='fetch' and rt.request.url.rstrip('/').count('/')==2 else rt.fallback());nv.evaluate("0");nv.reload()
+    nv=page();body=open('site/index.html').read().replace("VERSION='"+z.inner_text('#ver').split()[0]+"'","VERSION='v0.99'");nv.route('**/*',lambda rt:rt.fulfill(body=body,content_type='text/html') if rt.request.resource_type=='fetch' and rt.request.url.rstrip('/').count('/')==2 else rt.fallback());nv.evaluate("0");nv.reload()
     ok('new version offered',wait(lambda:nv.locator('#upg').count()==1) and 'v0.99' in nv.inner_text('#upg'));nv.screenshot(path='/tmp/upg.png')
     nd=page();nd.click('[data-t="dog"]');nd.click('[data-t="cop"]');nd.fill('#dep','08-Mar-2027');nd.press('#dep','Tab');nd.fill('#ret','18-Mar-2027');nd.press('#ret','Tab');nd.click('h1')
     ok('items without a date are named',wait(lambda:'Dog Vaccination Records' in nd.inner_text('#flags') and 'AIU Paperwork' in nd.inner_text('#flags') and 'Passport Expiration (Copilot)' in nd.inner_text('#flags')));nd.locator('#p-trip').screenshot(path='/tmp/nd.png')

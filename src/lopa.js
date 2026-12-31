@@ -21,7 +21,8 @@ function lopaPdf(){
     let[a,b]=z.p;J.lines(z.s.map(s=>{const o=s.map((v,n)=>(v-(n%2?b:a))*k);[a,b]=s.slice(-2);return o}),X+z.p[0]*k,Y+z.p[1]*k,[1,1],'FD',true)});
   return J}
 const lopaDraw=()=>{$('lp-d').innerHTML=lopaSvg($('lp-seats').value)};
-function lopaOpen(){[...LF,'seats'].forEach(k=>$('lp-'+k).value=val('s.lopa.'+k,k==='seats'?'4':''));$('lp-m').textContent='';lopaDraw();$('lopa').showModal();$('lopa').querySelector('.dsc').hint()}
+const lopaFill=()=>[...LF,'seats'].forEach(k=>$('lp-'+k).value=val('s.lopa.'+k,k==='seats'?'4':''));
+function lopaOpen(){lopaFill();$('lp-m').textContent='';lopaDraw();$('lopa').showModal();$('lopa').querySelector('.dsc').hint()}
 [...LF,'seats'].forEach(k=>{$('lp-'+k).addEventListener('input',lopaDraw);$('lp-'+k).addEventListener('change',()=>set('s.lopa.'+k,k==='seats'?$('lp-seats').value:lopaVal(k)))});
 $('lp-x').onclick=()=>$('lopa').close();
 $('lp-pdf').onclick=()=>savePdf(lopaPdf,()=>'LOPA'+(lopaVal('reg')?'_'+lopaVal('reg').replace(/[^A-Z0-9-]/g,''):'')+'.pdf',m=>$('lp-m').textContent=m,lopaPrint);
