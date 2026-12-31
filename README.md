@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.62 (31-Dec-2026): "More below" stays until about half a screen has been scrolled, not at the first nudge.
 - v0.61 (31-Dec-2026): pop-ups scroll as one page under a fixed title row, with the action buttons at the end, after the letter or email.
 - v0.60 (31-Dec-2026): pop-ups on phones put short boxes two to a line, and show "More below" and a fade while there is more to scroll to.
 - v0.59 (31-Dec-2026): pop-ups stay clear of the iPhone clock and home bar when the app is opened from the Home Screen; the LOPA's Seats box lines up with the others.
