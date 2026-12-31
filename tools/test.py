@@ -148,7 +148,7 @@ try:
     dl.value.save_as('/tmp/print.pdf');ok('PDF name',dl.value.suggested_filename=='Checklist_Outside_USA_09-Jan-2027.pdf')
     tx=subprocess.run(['pdftotext','-layout','/tmp/print.pdf','-'],capture_output=True,text=True).stdout;ok('PDF keeps note lines, no stray ?','21-Jan-2027\n' in tx and 'second line' in tx and '?' not in tx and 'From Canada' not in tx)
     ok('no new-version line when current',z.locator('#upg').count()==0)
-    nv=page();body=open('site/index.html').read().replace("VERSION='v0.63'","VERSION='v0.99'");nv.route('**/*',lambda rt:rt.fulfill(body=body,content_type='text/html') if rt.request.resource_type=='fetch' and rt.request.url.rstrip('/').count('/')==2 else rt.fallback());nv.evaluate("0");nv.reload()
+    nv=page();body=open('site/index.html').read().replace("VERSION='v0.64'","VERSION='v0.99'");nv.route('**/*',lambda rt:rt.fulfill(body=body,content_type='text/html') if rt.request.resource_type=='fetch' and rt.request.url.rstrip('/').count('/')==2 else rt.fallback());nv.evaluate("0");nv.reload()
     ok('new version offered',wait(lambda:nv.locator('#upg').count()==1) and 'v0.99' in nv.inner_text('#upg'));nv.screenshot(path='/tmp/upg.png')
     nd=page();nd.click('[data-t="dog"]');nd.click('[data-t="cop"]');nd.fill('#dep','08-Mar-2027');nd.press('#dep','Tab');nd.fill('#ret','18-Mar-2027');nd.press('#ret','Tab');nd.click('h1')
     ok('items without a date are named',wait(lambda:'Dog Vaccination Records' in nd.inner_text('#flags') and 'AIU Paperwork' in nd.inner_text('#flags') and 'Passport Expiration (Copilot)' in nd.inner_text('#flags')));nd.locator('#p-trip').screenshot(path='/tmp/nd.png')
@@ -271,6 +271,15 @@ try:
         z=x.evaluate("[...document.querySelectorAll('.gos')].filter(g=>g.offsetWidth).map(g=>[...g.querySelectorAll('.go1')].map(e=>{const r=document.createRange();r.selectNodeContents(e);const q=r.getBoundingClientRect();return[e.textContent,q.top,q.height]}))");bad=[l for l in z if any(abs(a[1]-l[0][1])>.6 and abs(a[1]-l[0][1])<15 for a in l)]
         ok(f'paired links level {w} {ca} of {len(z)} {bad}',len(z)>0 and not bad)
         if w==402 and not ca:x.evaluate("document.getElementById('i-cbp').scrollIntoView({block:'center'})");x.locator('#i-cbp').screenshot(path='/tmp/gos.png')
+    for w in(375,402,1280):
+        x=b.new_context(viewport={'width':w,'height':874}).new_page();x.on('pageerror',lambda e:errs.append(str(e)));x.route(re.compile(r'^https://'),lambda r:r.abort());x.goto(H);plex(x)
+        N=[]
+        for k,d in(('lopa','lopa'),('cbp','f-cbp'),('own','f-own')):
+            x.evaluate("k=>document.querySelector(`[data-form=${k}]`).click()",k);x.wait_for_timeout(150)
+            z=x.evaluate("d=>[...document.querySelectorAll('#'+d+' input[placeholder]')].filter(e=>e.offsetWidth&&e.placeholder).map(e=>{const c=getComputedStyle(e),v=document.createElement('canvas').getContext('2d');v.font=c.fontWeight+' '+c.fontSize+' '+c.fontFamily;return[e.placeholder,Math.round(v.measureText(e.placeholder).width),e.clientWidth]})",d)
+            N+=[k+':'+p[0] for p in z if p[0].startswith('e.g. ')];bad=[p for p in z if p[1]>p[2]];ok(f'e.g. hints fit {k} {w} {bad}',not bad)
+            bare=[p[0] for p in z if not p[0].startswith('e.g. ') and re.search(r'\d|^[A-Z]{4}$',p[0])];ok(f'no bare sample values {k} {bare}',not bare);x.keyboard.press('Escape')
+        ok(f'12 e.g. hints {N}',len(N)==12)
     ok('no page errors '+str(errs),not errs);b.close()
 finally: srv.kill()
 print('failures:',n)

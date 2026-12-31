@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.64 (31-Dec-2026): sample values in empty boxes start with "e.g.", so they can't pass for real entries.
 - v0.63 (31-Dec-2026): links side by side on a checklist line sit on the same baseline.
 - v0.62 (31-Dec-2026): "More below" stays until about half a screen has been scrolled, not at the first nudge.
 - v0.61 (31-Dec-2026): pop-ups scroll as one page under a fixed title row, with the action buttons at the end, after the letter or email.
