@@ -12,6 +12,7 @@
 //  - alt:{setup key:{fields}} replaces those fields while that trip setup key is on.
 //  - cd = extra details shown only while Canada is on; need:1 = Canada requires it, so no "rarely asked for" tag while Canada is on.
 //  - cn = what Canada changes, in a few words: a Canada tag on the line and, for binder items, an entry in "Changes for Canada". Items with the same cn share an entry.
+//  - day = done on departure day or return day: listed under that subheading, in day order (1 before 2). Without it: the day before.
 //  - rare:1 = rarely asked for. ec:1 = stored in cloud folder, no paper copy needed. The two are independent.
 //  - ver = date the requirement was last checked against src. Leave it out if it hasn't been.
 // Fields: p phase, t title, s description, sc {setup key: description}, d details (HTML), go [label,url], when (trip setup keys, all must be on), subs [[id,label,when?]], opt, rare
@@ -45,8 +46,8 @@ const PHASES=[
  {id:'bind',t:'Start or Refresh Your Binder',pdf:'Binder',two:1,keep:1},
  {id:'prep',t:'Weeks before'},
  {id:'two',t:'Two or more days before',off:['dep',-2]},
- {id:'eve',t:'Day before departing the US',off:['dep',-1]},
- {id:'ret',t:'Before you return to the US',off:['ret',-1]},
+ {id:'eve',t:'Before you depart the US',off:['dep',-1],days:['The day before','Departure day']},
+ {id:'ret',t:'Before you return to the US',off:['ret',-1],days:['The day before','Return day']},
  {id:'bring',t:'Bring onboard',two:1,hint:'Wayne’s personal list. Hide what you don’t need and add your own.'}];
 const ITEMS=[
 {id:'gps',p:'prep',t:'Check GPS Coverage',s:'Panel data for countries you’ll visit',d:'Navigation, approach and airport data. For Garmin you’ll want the “Americas” subscription.'},
@@ -75,7 +76,7 @@ const ITEMS=[
 {id:'eapis-out',p:'eve',t:'File eAPIS Outbound',s:'60+ minutes before departure',subs:[['us','US'],['mx','Mexico','mx']],d:`<b>At least 60 minutes before you depart the US</b>; about a day ahead is better. ${EAPIS} Wait for CBP’s clearance before you depart.`,ver:'2026-12-29',src:['CBP guide','https://www.faasafety.gov/files/events/GL/GL15/2024/GL15129201/CBP_Private_Air_Guide_3_0_(Jan_2015).pdf']},
 {id:'fpl-out',p:'eve',t:'File Flight Plan Outbound',s:'IFR or DVFR',sc:{ca:'IFR, VFR or DVFR'},cd:`For Canada, every border crossing needs a flight plan, filed and activated. Talk to ATC and squawk your discrete code as you cross (${TC}).`,d:'File from your last US departure airport. ForeFlight takes it up to 27 days ahead; about a day is good. If IFR, don’t cancel until you’re across the border.'},
 {id:'ca-call',p:'eve',t:'Call Canada CBSA',s:'2 to 48 hours before arrival',when:['ca'],go:['888-226-7277','tel:+18882267277'],d:'Telephone Reporting Centre: at least 2 hours and no more than 48 hours before you arrive in Canada. Have ready: registration, ETA, airport of entry, purpose and length of stay, and each person’s full name, birth date, citizenship, residency and travel document number. Also declare what everyone is bringing: food, plants, animals, firearms or ammunition, any cannabis product, and CAN$10,000 or more in cash. Call again if any of it changes. If the 888 line is down: 905-679-2073.',ver:'2026-12-30',src:CBSAM},
-{id:'ca-arr',p:'eve',t:'Report Canada Arrival',s:'Stay aboard until cleared',when:['ca'],go:['888-226-7277','tel:+18882267277'],d:'Call as soon as you land. <b>Nobody leaves the aircraft until CBSA says so.</b> Get your report number and write it in the note below.',ver:'2026-12-30',src:CBSAM},
+{id:'ca-arr',day:2,p:'eve',t:'Report Canada Arrival',s:'Stay aboard until cleared',when:['ca'],go:['888-226-7277','tel:+18882267277'],d:'Call as soon as you land. <b>Nobody leaves the aircraft until CBSA says so.</b> Get your report number and write it in the note below.',ver:'2026-12-30',src:CBSAM},
 
 
 {id:'sched-ret',p:'ret',opt:1,t:'Day’s Flight Schedule',s:'Times, fuel and stops',go:['Open app','https://days-flight-schedule.netlify.app/'],d:`Build the day of your flight home in our Day’s Flight Schedule app and print it or save the PDF.`},
@@ -84,8 +85,8 @@ const ITEMS=[
 {id:'fpl-ret',p:'ret',t:'File Flight Plan Return',s:'IFR or DVFR, to your US AOE',sc:{ca:'IFR, VFR or DVFR, to your US AOE'},cd:`From Canada, every border crossing needs a flight plan, filed and activated. Talk to ATC and squawk your discrete code as you cross (${TC}).`,d:'ForeFlight takes it up to 27 days ahead; about a day is good.'},
 {id:'cbp',p:'ret',aoe:1,row:1,t:'Contact US CBP',cd:'From Canada: at least 2 hours, but less than 23 hours, before you arrive.',s:'Phone or email; varies by AOE',sc:{ca:'Canada: 2 to 23 hours ahead'},go:['AOE fact sheets',CBPFS],go2:['Write the email','#cbp'],subs:[['x','Contacted'],['perm','Permission received']],d:`Get permission to land before you depart. Each AOE sets its own method and lead time, from an hour to a business day; its CBP fact sheet has the phone, email and hours. If your ETA slips past their tolerance, often 15 or 30 minutes, contact them again.`,ver:'2026-12-29',src:['CBP fact sheets',CBPFS]},
 {id:'dogret',p:'ret',t:'Get Dog Certificate',s:'From a Mexican vet; within 5 days',when:['dog','mx'],go:['Vet list','https://www.gob.mx/senasica/documentos/directorio-de-mvra-en-clinicas-y-hospitales-veterinarios?state=published'],d:'The screwworm certificate for the US, with the inspection within 5 days before you return. It’s issued in Mexico, by a Mexican government vet or by a private vet authorized by SENASICA, Mexico’s animal health agency (an MVRA). Not every vet is, so find one on the list and book before you go.',ver:'2026-12-30',src:['USDA','https://www.aphis.usda.gov/pet-travel/another-country-to-us-import/dogs']},
-{id:'dvfr-ret',p:'ret',t:'Activate DVFR Return',alt:{ca:{t:'Activate VFR/DVFR Return'}},s:'If filed: just before departure',d:'Filing the plan alone isn’t enough; activate it too. If IFR, don’t cancel until you’re back in the US.'},
-{id:'distant',p:'ret',t:'Show Distant Traffic',s:'ForeFlight: Hide Distant Traffic off',d:DISTANT},
+{id:'dvfr-ret',day:1,p:'ret',t:'Activate DVFR Return',alt:{ca:{t:'Activate VFR/DVFR Return'}},s:'If filed: just before departure',d:'Filing the plan alone isn’t enough; activate it too. If IFR, don’t cancel until you’re back in the US.'},
+{id:'distant',day:1,p:'ret',t:'Show Distant Traffic',s:'ForeFlight: Hide Distant Traffic off',d:DISTANT},
 
 {id:'b-aiu',p:'bind',exp:1,g:'Pilot',t:'AIU Paperwork',s:'Application, or AIU and receipt',when:['mx'],go:['Email AFAC',AFAC],d:`Cover email plus one PDF with e-copies of your ${AIUPDF}.`},
 {id:'b-lic',cn:'no student, recreational or sport pilot certificates',cd:`Canada doesn’t accept student, recreational or sport pilot certificates (${TC}).`,p:'bind',g:'Pilot',t:'Pilot License',s:'Both sides, 3 copies',subs:PC},
@@ -118,8 +119,8 @@ const ITEMS=[
 {id:'f-out',p:'eve',t:'Print US eAPIS Outbound',s:'One confirmation email'},
 {id:'f-ret',p:'ret',t:'Print US eAPIS Return',s:'One confirmation email'},
 {id:'f-mx',p:'eve',t:'Save Mexico eAPIS Emails',s:'Archive all in your email app',when:['mx'],subs:[['out','Outbound'],['ret','Return']],d:'Keep every email you get from Mexico eAPIS, for example in its own folder in your email app. Open them once before you go, and check that they still open in airplane mode.'},
-{id:'dvfr-out',p:'eve',t:'Activate DVFR Outbound',alt:{ca:{t:'Activate VFR/DVFR Outbound'}},s:'If filed: just before departure',d:'Filing the plan alone isn’t enough; activate it too, on departure day.'},
-{id:'distant-out',p:'eve',t:'Show Distant Traffic',s:'ForeFlight: Hide Distant Traffic off',d:DISTANT},
+{id:'dvfr-out',day:1,p:'eve',t:'Activate DVFR Outbound',alt:{ca:{t:'Activate VFR/DVFR Outbound'}},s:'If filed: just before departure',d:'Filing the plan alone isn’t enough; activate it too, on departure day.'},
+{id:'distant-out',day:1,p:'eve',t:'Show Distant Traffic',s:'ForeFlight: Hide Distant Traffic off',d:DISTANT},
 
 {id:'o-pp',p:'bring',t:'Passports',s:'For all travelers'},{id:'o-key',p:'bring',t:'Aircraft Keys',s:'And badge'},{id:'o-bind',p:'bring',t:'The Binder'},
 {id:'o-mxn',p:'bring',t:'Mexican Pesos',when:['mx'],go:['Order','https://order.ceifx.com/']},{id:'o-wal',p:'bring',t:'Wallet'},{id:'o-cush',p:'bring',t:'Seat Cushions'},{id:'o-hs',p:'bring',t:'Third Headset'},

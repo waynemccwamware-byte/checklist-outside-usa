@@ -16,9 +16,9 @@ function buildPdf(){
       F(9);sr.forEach(w=>{w.forEach(([k,l,x])=>{tick(px+17+x,q-7,7,chk(i,k)>=rev(i));J.text(l,px+28+x,q)});q+=14});
       F(9,'bold');cg.forEach(l=>{J.text(l,px+17,q);q+=11});ex.forEach(([l,b])=>{F(9,b?'bold':'normal');J.text(l,px+17,q);q+=11});F(8.5,'',80);dl.forEach(l=>{J.text(l,px+17,q);q+=10.2});F(9,'italic');nl.forEach(l=>{J.text(l,px+17,q);q+=11})}}};
   const room=h=>{if(y+h>BOT){J.addPage();y=TOP;return true}};
-  PHASES.forEach(p=>{const a=its.filter(i=>i.p===p.id);if(!a.length)return;const dd=due(p),n=p.two?2:1,gap=18,ww=(w-gap*(n-1))/n;
-    const groups=[];a.forEach(i=>{const g=i.g||(i.own&&groups.length?'Your own items':'');let G=groups.find(z=>z.g===g);if(!G)groups.push(G={g,l:[]});G.l.push(cell(i,ww))});
-    if(!p.two){const flat=groups.flatMap(g=>g.l);groups.length=0;groups.push({g:'',l:flat})}
+  PHASES.forEach(p=>{const a=its.filter(i=>i.p===p.id);if(!a.length)return;const d0=due(p),dd=p.days&&d0?add(d0,1):d0,n=p.two?2:1,gap=18,ww=(w-gap*(n-1))/n;
+    const groups=[];a.forEach(i=>{const y=p.days&&dayOf(i,p),g=y?y.t+(y.d?' · '+dmy(y.d):''):i.g||(i.own&&groups.length?'Your own items':'');let G=groups.find(z=>z.g===g);if(!G)groups.push(G={g,l:[]});G.l.push(cell(i,ww))});
+    if(!p.two&&!p.days){const flat=groups.flatMap(g=>g.l);groups.length=0;groups.push({g:'',l:flat})}
     const head=G=>G.g?15:0,rows=l=>{const r=[];for(let k=0;k<l.length;k+=n)r.push(l.slice(k,k+n));return r};
     y+=10;room(24+head(groups[0])+Math.max(...rows(groups[0].l)[0].map(c=>c.h)));
     J.setFillColor(232);J.rect(X0,y,w,16,'F');F(11,'bold');J.text(safe(p.pdf||p.t),X0+5,y+11.5);if(dd){F(9.5);J.text((p.id==='two'?'by ':'')+dmy(dd),X1-5,y+11.5,{align:'right'})}y+=22;
