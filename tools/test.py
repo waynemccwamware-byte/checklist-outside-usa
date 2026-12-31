@@ -148,7 +148,7 @@ try:
     dl.value.save_as('/tmp/print.pdf');ok('PDF name',dl.value.suggested_filename=='Checklist_Outside_USA_09-Jan-2027.pdf')
     tx=subprocess.run(['pdftotext','-layout','/tmp/print.pdf','-'],capture_output=True,text=True).stdout;ok('PDF keeps note lines, no stray ?','21-Jan-2027\n' in tx and 'second line' in tx and '?' not in tx and 'From Canada' not in tx)
     ok('no new-version line when current',z.locator('#upg').count()==0)
-    nv=page();body=open('site/index.html').read().replace("VERSION='v0.58'","VERSION='v0.99'");nv.route('**/*',lambda rt:rt.fulfill(body=body,content_type='text/html') if rt.request.resource_type=='fetch' and rt.request.url.rstrip('/').count('/')==2 else rt.fallback());nv.evaluate("0");nv.reload()
+    nv=page();body=open('site/index.html').read().replace("VERSION='v0.59'","VERSION='v0.99'");nv.route('**/*',lambda rt:rt.fulfill(body=body,content_type='text/html') if rt.request.resource_type=='fetch' and rt.request.url.rstrip('/').count('/')==2 else rt.fallback());nv.evaluate("0");nv.reload()
     ok('new version offered',wait(lambda:nv.locator('#upg').count()==1) and 'v0.99' in nv.inner_text('#upg'));nv.screenshot(path='/tmp/upg.png')
     nd=page();nd.click('[data-t="dog"]');nd.click('[data-t="cop"]');nd.fill('#dep','08-Mar-2027');nd.press('#dep','Tab');nd.fill('#ret','18-Mar-2027');nd.press('#ret','Tab');nd.click('h1')
     ok('items without a date are named',wait(lambda:'Dog Vaccination Records' in nd.inner_text('#flags') and 'AIU Paperwork' in nd.inner_text('#flags') and 'Passport Expiration (Copilot)' in nd.inner_text('#flags')));nd.locator('#p-trip').screenshot(path='/tmp/nd.png')
@@ -244,6 +244,14 @@ try:
             ok(f'pop-up x in view after scrolling {k} {w}',x.evaluate("([d,i])=>{const r=document.getElementById(i).getBoundingClientRect(),D=document.getElementById(d).getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e?.id==i&&r.width>=44&&r.height>=44&&D.right-r.right<8&&r.top-D.top<8&&r.top>=0}",[d,i]))
             ok(f'pop-up bottom row is actions only {k}','Close' not in x.inner_text('#'+d+' .dft'));x.click('#'+i);ok(f'x closes {k}',not x.locator('#'+d).is_visible());go();x.keyboard.press('Escape');ok(f'Esc closes {k}',wait(lambda:not x.locator('#'+d).is_visible()))
         go();x.evaluate("document.querySelector('#f-own .dsc').scrollTop=0");x.wait_for_timeout(150);x.screenshot(path=f'/tmp/dx{w}.png')
+    for w,h,I in((402,874,(62,34,0,0)),(874,402,(0,21,62,62))):
+        c=b.new_context(viewport={'width':w,'height':h});x=c.new_page();x.on('pageerror',lambda e:errs.append(str(e)));x.route(re.compile(r'^https://'),lambda r:r.abort());x.goto(H)
+        c.new_cdp_session(x).send('Emulation.setSafeAreaInsetsOverride',{'insets':dict(zip(('top','bottom','left','right'),I))});x.wait_for_timeout(100)
+        for k,d in(('lopa','lopa'),('cbp','f-cbp'),('own','f-own')):
+            x.evaluate("k=>document.querySelector(`[data-form=${k}]`).click()",k)
+            if k=='lopa' and w>800:ok('Seats box level with Type',abs(x.locator('#lp-seats').bounding_box()['y']-x.locator('#lp-typ').bounding_box()['y'])<.6)
+            ok(f'label gaps alike {k}',len(set(x.evaluate("d=>[...document.querySelectorAll('#'+d+' .lpf label')].map(l=>{const c=l.querySelector('.datef')||l.querySelector('input,select');return Math.round(c.getBoundingClientRect().top-l.getBoundingClientRect().top)})",d)))==1);B=x.locator('#'+d).bounding_box();x.wait_for_timeout(100);x.screenshot(path=f'/tmp/hs-{k}-{w}.png')
+            ok(f'pop-up clear of clock and home bar {k} {w} {B}',B['y']>=I[0]+8 and B['y']+B['height']<=h-I[1]-8 and B['x']>=I[2]+7 and B['x']+B['width']<=w-I[3]-7);x.keyboard.press('Escape')
     ok('no page errors '+str(errs),not errs);b.close()
 finally: srv.kill()
 print('failures:',n)

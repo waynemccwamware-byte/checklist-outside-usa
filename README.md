@@ -9,6 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## Versions
+- v0.59 (31-Dec-2026): pop-ups stay clear of the iPhone clock and home bar when the app is opened from the Home Screen; the LOPA's Seats box lines up with the others.
 - v0.58 (31-Dec-2026): pop-ups close with an × at the upper right (App Conventions 3w); the bottom row holds only actions.
 - v0.57 (31-Dec-2026): look matched to the established apps (App Conventions 3a to 3d, 4; measured against Mexican Airstrips, GA Accident Stats, Weather, Fuel, TEC and Emergency Airstrips): 36 px fields and buttons, palette greys only, checklist lines and disclaimers on the type scale, amber arrows, full-height pull-downs in Safari, line spacing. The Getting Started sticky keeps its own look. On phones the checklist lines are 14 px with 13.5 px descriptions (Wayne found 12.5 px small).
 - v0.56 (30-Dec-2026): larger numbers on the sticky and its arrows; shorter sticky.
