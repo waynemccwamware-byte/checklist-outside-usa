@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.69',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.70',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ?new = practice copy: starts as a brand-new user every time, kept in memory only, with sign-in off, so the real checklist here and online is never read or changed
 const FRESH=/[?&]new(=|&|$)/.test(location.search),mem={},LS=FRESH?{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v},removeItem:k=>{delete mem[k]}}:null,store=()=>LS||localStorage;
 const lsGet=(k,d)=>{try{const v=JSON.parse(store().getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?store().removeItem(k):store().setItem(k,JSON.stringify(v))}catch{}};
@@ -117,7 +117,7 @@ function draw(){
   $('dwarn').textContent=D[0]&&D[1]&&D[1]<D[0]?'Your return is before your departure.':'';
   const F=val('s.folder',''),intro=`<p class="hint">Everything flows from these files: the paper copies${on('mx')?', your AIU application and both AFAC packages':''}. Your checks here carry over to each new trip, except for anything that runs out before that trip ends.</p>
 <p class="hint">Print everything except the items marked <span class="tag ec" style="margin:0">stored in cloud folder</span>. Download those to your phone or iPad, or make them available offline, before you go, so they open without a signal.</p>
-<div class="folder">${F&&!folderEdit?`<a class="btn primary" href="${E(F)}" target="_blank" rel="noopener">Open my cloud folder</a><button type="button" class="btn" id="fedit">Change</button>`:`<label class="nl">Your cloud folder’s link (Google Drive, iCloud, Dropbox…)<input type="text" id="folder" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" maxlength="480" placeholder="https://…" value="${E(F)}"></label><span class="err" id="ferr" role="status"></span>`}</div>
+${pkFolderUi(`<div class="folder">${F&&!folderEdit?`<a class="btn primary" href="${E(F)}" target="_blank" rel="noopener">${TEST&&pkCan?'Open it online':'Open my cloud folder'}</a><button type="button" class="btn" id="fedit">Change</button>`:`<label class="nl">Your cloud folder’s link (Google Drive, iCloud, Dropbox…)<input type="text" id="folder" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" maxlength="480" placeholder="https://…" value="${E(F)}"></label><span class="err" id="ferr" role="status"></span>`}</div>`)}
 <p class="hint">Name files like <span class="mono">McClelland-medical</span> or <span class="mono">N211WP-airworthiness</span>. Keep the folder private, not open to anyone with the link.</p>`;
   const html=PHASES.map((p,n)=>{
     const its=L0.filter(i=>i.p===p.id),a=its.filter(mine),d=a.filter(i=>st(i).done).length,shown=view==='all'?its:view==='todo'?a.filter(i=>!st(i).done||open.has(i.id)||lapse(i)):a;
@@ -161,7 +161,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.f){fold[d.f]=!folded(d.f);lsSet('cfo.fold',fold);if(d.f==='trip'||d.f==='acct')foldFixed();else redraw(`[data-f="${d.f}"]`)}
   if(d.trip&&d.trip!==cur){openTrip(d.trip);redraw(`[data-trip="${d.trip}"]`);say('Trip: '+tname(cur)+'.')}
   if(d.go){fold.bind=false;lsSet('cfo.fold',fold);open.add(d.go);draw();const x=document.getElementById('i-'+d.go);x?.scrollIntoView({behavior:'smooth',block:'center'});(x?.querySelector(`[data-date="${d.k}"]`)||x?.querySelector('[data-date]'))?.focus({preventScroll:true})}
-  if(d.form)formOpen(d.form);
+  if(d.form)formOpen(d.form,b);
   if(b.id==='fedit'){folderEdit=true;redraw('#folder')}
   if(d.t){set('s.'+d.t,on(d.t)?0:1);redraw(`[data-t="${d.t}"]`)}
   if(d.view){view=d.view;lsSet('cfo.view',view);redraw(`[data-view="${view}"]`)}
