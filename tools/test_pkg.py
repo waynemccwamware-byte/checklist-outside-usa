@@ -1,4 +1,4 @@
-# python3 tools/test_pkg.py : the AIU package maker (?test). Needs reportlab, pypdf, Pillow, qpdf, pdftotext, pdftoppm
+# python3 tools/test_pkg.py : the AIU package maker . Needs reportlab, pypdf, Pillow, qpdf, pdftotext, pdftoppm
 import re,subprocess,time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -24,9 +24,9 @@ srv=subprocess.Popen(['node',str(R/'tools/dev-server.mjs'),'8898']);time.sleep(1
 try:
   with sync_playwright() as pw:
     b=pw.chromium.launch();errs=[]
-    def page(q='?test',w=402,h=874):
+    def page(q='',w=402,h=874):
         p=b.new_context(viewport={'width':w,'height':h},accept_downloads=True).new_page();p.route(re.compile('^https://'),lambda r:r.abort());p.on('pageerror',lambda e:errs.append(str(e)));p.goto(H+q);return p
-    x=page('');ok('hidden without ?test',not x.locator('#testb').is_visible() and x.locator('[data-form=pkg]').count()==0 and 'Email AFAC' in x.evaluate("document.getElementById('i-aiu').textContent"))
+    x=page('');ok('no test banner',x.locator('#testb').count()==0)
     ok('no test libraries loaded',x.evaluate("performance.getEntriesByType('resource').every(r=>!/pdf-lib|pdfjs/.test(r.name))"))
     for w in(402,1280):
         k=page(w=w);k.evaluate("localStorage.setItem('cfo.doc',JSON.stringify({'s.dep':{v:'2027-02-11',t:1},'s.ret':{v:'2027-02-18',t:1},'e.b-reg.x':{v:'2028-07-31',t:1},first:{v:1,t:1}}))");k.reload();(k.click('#p-bind .step-head'),k.click('#p-two .step-head'))
@@ -39,12 +39,11 @@ try:
         k.click('[data-o="b-reg"]');k.fill('[data-date="e.b-reg.x"]','31-Jul-2030');k.press('[data-date="e.b-reg.x"]','Tab');k.click('h1');ok('changed Binder date asks for a rebuild',k.wait_for_function("/has changed/.test(document.querySelector('.pkbox').textContent)",timeout=4000))
         ok('Mark as not built is behind the arrow',k.locator('#pkb-no').count()==0);k.click('.pkt');k.click('#pkb-no');ok('can be unmarked','Not built yet' in k.inner_text('.pkbox'));k.click('#undo');ok('undo','has changed' in k.inner_text('.pkbox'))
         k.click('#pkb-no');k.click('#pkb-have');ok('already have it','Marked as built' in k.inner_text('.pkbox'))
-        k.goto(H);ok('none of it without ?test',k.locator('.pkbox').count()==0 and 'AIU PDF' not in k.inner_text('#p-bind'))
     # the folder picker can't be driven by a test, so it hands over a real folder in the browser's private storage
     MK="window.__n='N211WP';window.showDirectoryPicker=async()=>{if(window.__abort){window.__abort=0;throw new DOMException('x','AbortError')}return(await navigator.storage.getDirectory()).getDirectoryHandle(window.__n,{create:true})}"
     ls="(async()=>{const d=await(await navigator.storage.getDirectory()).getDirectoryHandle('N211WP'),o={};for await(const[k,f]of d.entries())o[k]=(await f.getFile()).size;return o})()"
     for w,h in((402,874),(1280,900)):
-        q=b.new_context(viewport={'width':w,'height':h},accept_downloads=True).new_page();q.route(re.compile('^https://'),lambda r:r.abort());q.on('pageerror',lambda e:errs.append(str(e)));q.add_init_script(MK);q.goto(H+'?test')
+        q=b.new_context(viewport={'width':w,'height':h},accept_downloads=True).new_page();q.route(re.compile('^https://'),lambda r:r.abort());q.on('pageerror',lambda e:errs.append(str(e)));q.add_init_script(MK);q.goto(H)
         q.evaluate("localStorage.setItem('cfo.doc',JSON.stringify({'s.dep':{v:'2027-02-11',t:1},first:{v:1,t:1}}))");q.reload();(q.click('#p-bind .step-head'),q.click('#p-two .step-head'))
         def mk():q.locator('.pkbox [data-form=pkg]').click();q.set_input_files('#pkg-in',F('N12345-registration.pdf'));q.wait_for_selector('.pkf');q.click('#pkg-go');q.wait_for_selector('#pkg-dir')
         N='AIU-Application_11-Feb-2027.pdf';msg=lambda s:q.wait_for_function("s=>(document.getElementById('pkg-m').textContent+document.getElementById('pkg-r').textContent).includes(s)",arg=s,timeout=5000)
@@ -75,11 +74,11 @@ try:
         q.wait_for_function("document.querySelectorAll('#pkg-l>li>.pkf').length===2&&!document.getElementById('pkg-go').disabled",timeout=8000);ok('folder files loaded by themselves, own PDF and text file skipped',q.evaluate(st)=={'3-N1-registration.pdf':'reg','6-pilot-license.pdf':'lic','mystery.pdf':''} and '1 other file in your folder, left out' in q.inner_text('#pkg-l') and 'placed' not in q.inner_text('#pkg-s'));q.screenshot(path=f'/tmp/pk9_{w}.png')
         q.click('.pko summary');q.locator('.pko select').select_option('own');q.wait_for_function("document.querySelectorAll('#pkg-l>li>.pkf').length===3");ok('an unrecognized one can be placed',q.evaluate(st)['mystery.pdf']=='own');q.click('#pkg-go');q.wait_for_selector('#pkg-dir');ok('makes 4 pages','4 pages' in q.inner_text('#pkg-r'));q.click('#pkg-back')
         q.evaluate(put,[['3-N1-registration.pdf',B64('i.pdf')]]);q.locator('.pkbox [data-form=pkg]').click();q.wait_for_function("/2 pages/.test([...document.querySelectorAll('.pkf')].find(f=>/3-N1/.test(f.textContent))?.textContent||'')",timeout=6000);ok('a renewed file is picked up, and the old PDF dropped',q.locator('#pkg-r').is_hidden() and q.evaluate(st)['mystery.pdf']=='own')
-    f=b.new_context(viewport={'width':1280,'height':900},accept_downloads=True).new_page();f.add_init_script("delete window.showDirectoryPicker");f.route(re.compile('^https://'),lambda r:r.abort());f.goto(H+'?test');f.evaluate("document.querySelector('.pkbox [data-form=pkg]').click()");f.set_input_files('#pkg-in',F('N12345-registration.pdf'));f.wait_for_selector('.pkf');f.click('#pkg-go');f.wait_for_selector('#pkg-save');ok('Safari and Firefox: plain save',f.inner_text('#pkg-save')=='Save the PDF' and f.locator('#pkg-dir').count()==0)
+    f=b.new_context(viewport={'width':1280,'height':900},accept_downloads=True).new_page();f.add_init_script("delete window.showDirectoryPicker");f.route(re.compile('^https://'),lambda r:r.abort());f.goto(H);f.evaluate("document.querySelector('.pkbox [data-form=pkg]').click()");f.set_input_files('#pkg-in',F('N12345-registration.pdf'));f.wait_for_selector('.pkf');f.click('#pkg-go');f.wait_for_selector('#pkg-save');ok('Safari and Firefox: plain save',f.inner_text('#pkg-save')=='Save the PDF' and f.locator('#pkg-dir').count()==0)
     import datetime
     dd=lambda n:(datetime.date.today()+datetime.timedelta(n)).isoformat();dm=lambda n:(datetime.date.today()+datetime.timedelta(n)).strftime('%d-%b-%Y')
     for w in(402,1280):
-        a=b.new_context(viewport={'width':w,'height':900}).new_page();a.route(re.compile('^https://'),lambda r:r.abort());a.on('pageerror',lambda e:errs.append(str(e)));a.add_init_script(MK);a.goto(H+'?test')
+        a=b.new_context(viewport={'width':w,'height':900}).new_page();a.route(re.compile('^https://'),lambda r:r.abort());a.on('pageerror',lambda e:errs.append(str(e)));a.add_init_script(MK);a.goto(H)
         D=lambda **k:(a.evaluate("d=>{localStorage.clear();localStorage.setItem('cfo.doc',JSON.stringify(d))}",{**{'first':{'v':1,'t':1}},**{x.replace('__','.').replace('_','-'):{'v':v,'t':1} for x,v in k.items()}}),a.reload(),(a.click('#p-bind .step-head'),a.click('#p-two .step-head')))
         bx=lambda:a.inner_text('.pkbox');cnt=lambda:int(re.search(r'Binder (\d+) of (\d+)',a.inner_text('#cnt'))[1])
         D(s__dep=dd(40),s__ret=dd(47));ok(f'apply: no permit asked for {w}','AIU application PDF' in bx() and a.locator('#p-bind #i-b-aiu').count()==0);ok('no nagging for its date','AIU' not in a.inner_text('#flags'));c0=cnt()
@@ -97,15 +96,14 @@ try:
         a.click('#aiu-new');ok('and back to applying',a.locator('.pkbox').count()==1);a.click('#pkb-got')
         with a.expect_download() as dl:a.click('#pdf')
         dl.value.save_as('/tmp/pb.pdf');ok('paper binder PDF lists the originals','carry the originals' in subprocess.run(['pdftotext','-layout','/tmp/pb.pdf','-'],capture_output=True,text=True).stdout)
-        a.goto(H);ok('without ?test the old line is back',a.locator('#i-b-aiu').count()==1 and 'AIU Paperwork' in a.evaluate("document.getElementById('i-b-aiu').textContent"))
-    z=page();z.evaluate("localStorage.setItem('cfo.doc',JSON.stringify({'s.dep':{v:'2027-02-11',t:1},first:{v:1,t:1}}))");z.reload();z.click('#p-bind .step-head');ok('badge line once, and none without ?test',z.inner_text('.lgd').count('Goes in the PDF')==1 and 'Canada' not in z.inner_text('.lgd'));z.click('#fedit');z.fill('#folder','https://drive.example.com/x');z.press('#folder','Enter');z.click('h1');z.wait_for_selector('.pkfl a');ok('link added in the box',z.inner_text('#fedit')=='Change link' and z.locator('#folder').count()==0);z.goto(H);z.wait_for_selector('.lgd');ok('public: table without AFAC, link box as before',z.locator('.tag.af,.pkfo').count()==0 and z.locator('.lgd tr').count()==3 and z.locator('text=Open my cloud folder').count()==1)
+    z=page();z.evaluate("localStorage.setItem('cfo.doc',JSON.stringify({'s.dep':{v:'2027-02-11',t:1},first:{v:1,t:1}}))");z.reload();z.click('#p-bind .step-head');ok('badge line once',z.inner_text('.lgd').count('Goes in the PDF')==1 and 'Canada' not in z.inner_text('.lgd'));z.click('#fedit');z.fill('#folder','https://drive.example.com/x');z.press('#folder','Enter');z.click('h1');z.wait_for_selector('.pkfl a');ok('link added in the box',z.inner_text('#fedit')=='Change link' and z.locator('#folder').count()==0)
     g=page();g.evaluate("document.querySelector('.pkbox [data-form=pkg]').click()");W={'4a-N211WP-406ELT-registration-exp09Sep2027.pdf':'elt','3-N211WP-registration-exp-jul2028.pdf':'reg','4-N211WP-airworthiness.pdf':'aw','5-N211WP-insurance-mx-pg1-4-exp-04apr2027.pdf':'ins','5b-N211WP-incl-SAmerica-Notarized-Letter-on-Aircraft-Use-WAMware.pdf':'own','5c-N211WP-Insurance-Binder-exp-sep2027.pdf':'ins','6-McClelland-pilot-license-dlv.pdf':'lic','7-McClelland-BasicMed-Cert-Jul2025.pdf':'med','8-N211WP-LOPA - Location of Px Accommodation - W_B.pdf':'lopa'}
     g.set_input_files('#pkg-in',[{'name':k,'mimeType':'application/pdf','buffer':(T/'scan0042.pdf').read_bytes()} for k in W]);g.wait_for_function("document.querySelectorAll('.pkf select').length===9",timeout=30000)
     s=g.evaluate("Object.fromEntries([...document.querySelectorAll('.pkf')].map(f=>[f.querySelector('.pkn').firstChild.textContent,f.querySelector('select').value]))");ok('two insurance files pointed out',g.locator('.pk2').count()==1 and '2 files for this one' in g.inner_text('.pk2'));g.screenshot(path='/tmp/pk10.png');ok('real-style names sorted '+str({k:s[k] for k in W if s[k]!=W[k]}),s==W)
     for w,h in((402,874),(1280,900)):
         p=page(w=w,h=h);reqs=[];p.on('request',lambda r:reqs.append((r.method,r.url)))
         p.evaluate("localStorage.setItem('cfo.doc',JSON.stringify({'s.dep':{v:'2027-02-08',t:1},'s.ret':{v:'2027-02-15',t:1},'e.b-reg.x':{v:'2027-02-10',t:1},first:{v:1,t:1}}))");p.reload()
-        ok(f'banner {w}',p.locator('#testb').is_visible());p.evaluate("document.querySelector('.pkbox [data-form=pkg]').click()")
+        p.evaluate("document.querySelector('.pkbox [data-form=pkg]').click()")
         ok('starts empty, button off',p.locator('#pkg-go').is_disabled() and 'Still missing: Aircraft registration' in p.inner_text('#pkg-s'))
         p.set_input_files('#pkg-in',F('N12345-registration.pdf','McClelland-license.pdf','ELT registration.pdf','InsuranceBinder_2027.pdf','Pat medical.jpg','airworthiness.png','scan0042.pdf','locked-insurance.pdf','broken-medical.pdf','notes.txt'))
         p.wait_for_function("document.querySelectorAll('.pkf').length===10&&!/Reading/.test(document.getElementById('pkg-s').textContent)",timeout=60000)

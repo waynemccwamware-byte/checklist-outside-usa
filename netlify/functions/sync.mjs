@@ -224,7 +224,7 @@ export default async (req, context) => {
       const ids = Object.keys(f.trips); if (ids.length > 60) delete f.trips[ids[0]];
       await B.set('flags/' + id, f); await B.set('flags-limits', all);
       const when = dep && dep !== ret ? `${dmy(dep)} to ${dmy(ret)}` : dmy(ret), one = items.length === 1;
-      const r = await sendEmail(u.email, `${one ? '1 binder item runs' : items.length + ' binder items run'} out before your trip ends (${when})`,
+      const r = await sendEmail(u.email, `${one ? '1 e-Binder item runs' : items.length + ' e-Binder items run'} out before your trip ends (${when})`,
         `Your trip: ${when}\n\nThese run out before it ends:\n${items.sort((a, b) => a.d < b.d ? -1 : 1).map(x => `- ${x.n}: ${x.d < day ? (x.due ? 'was due' : 'expired') : (x.due ? 'due' : 'expires')} ${dmy(x.d)}`).join('\n')}\n${none.length ? `\nNot checked, because no expiration date is entered:\n${none.map(x => '- ' + x).join('\n')}\n` : ''}\nOpen your checklist: ${url.origin}/\n\nYou get this once for each item, when you set a trip's dates or change an expiration date.\n\n--\nChecklist for Flying Outside the USA (GeezerGeek Pilot)`);
       if (!r.ok) { f.trips[trip] = seen; await B.set('flags/' + id, f); return reply(502, { error: 'The email didn’t go out: ' + (r.why || 'HTTP ' + r.status) }); }
       return reply(200, { ok: true, sent: true });
