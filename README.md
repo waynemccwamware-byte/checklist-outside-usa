@@ -17,6 +17,7 @@ Files are never uploaded. On the computer only: the folder handle (IndexedDB `cf
 Tests: `tools/test_pkg.py`, then `tools/test_bind.py`, then `tools/test.py`; each ends with `failures: 0`.
 
 ## Versions
+- v0.81 (01-Jan-2027): The DGAC's 2011 letter on foreign insurance is served from `site/docs/` (its Drive link asked for a sign-in).
 - v0.80 (01-Jan-2027): After a drop, a list says what became of every file. The LOPA and the owner's letter are saved straight into the folder (the letter as UNSIGNED, not checked off). Add to my e-Binder copies Mexico's BasicMed policy letter, now served from `site/docs/`, into the folder. HEIC photos become JPEG when dropped; pictures that can't be read are refused at once. The drop box says how to name files.
 - v0.79 (01-Jan-2027): When files for one line show different expiration dates, all are listed to pick from. An insurance policy file goes to Full Insurance Policy unless it says binder or is Mexican-issued. A saved date shows at once after Tab. What the badges mean folds. Amber drop box. Checkmark wording; clearer heads-up about the browser's Save changes prompt.
 - v0.78 (01-Jan-2027): Clear checks and search again, at the bottom of the e-Binder: clears its checks for all trips and devices, then checks off what the folder holds (`s.bn.clr` makes other computers look afresh). Asks first; Undo.
