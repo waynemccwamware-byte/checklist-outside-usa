@@ -72,7 +72,7 @@ try:
     html=(R/'site/index.html').read_text();h2=html.replace("{id:'gps',p:'prep',t:'Check","{id:'gps',rev:2,revDate:'2027-01-02',revNote:'Test change.',p:'prep',t:'Check").replace("{id:'cards',p:'prep',opt:1,t:'Notify","{id:'cards',p:'bring',opt:1,t:'Do notify").replace("{id:'plates',","{id:'newone',p:'prep',added:'2099-01-01',t:'Brand new'},{id:'plates',")
     a.context.route(H,lambda r:r.fulfill(body=h2,content_type='text/html'));a.reload()
     ok('changed item asks for recheck',not box(a,'gps').is_checked() and 'Changed 02-Jan-2027: Test change. Please recheck.' in a.inner_text('#i-gps'))
-    ok('moved and reworded item stays checked',box(a,'cards').is_checked());ok('new item tagged','New' in a.inner_text('#i-newone'))
+    ok('moved and reworded item stays checked',box(a,'cards').is_checked());ok('new item tagged','New' in a.inner_text('#i-newone'));box(a,'newone').check();ok('tag gone once checked','New' not in a.inner_text('#i-newone').split());box(a,'newone').uncheck()
     tr=lambda p:p.eval_on_selector_all('#triplist .pill','l=>l.map(e=>e.textContent+(e.getAttribute("aria-pressed")==="true"?"*":""))')
     ok('one trip: no picker',not a.locator('#trips').is_visible() and not a.locator('#deltrip').is_visible())
     ok('list of what runs out, under the dates','1 binder item runs out before this trip ends' in a.inner_text('#flags') and 'Registration' in a.inner_text('#flags'))
