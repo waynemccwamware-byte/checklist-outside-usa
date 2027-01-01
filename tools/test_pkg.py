@@ -41,6 +41,25 @@ try:
         k.click('#pkb-no');ok('can be unmarked','not built yet' in k.inner_text('.pkbox'));k.click('#undo');ok('undo','has changed' in k.inner_text('.pkbox'))
         k.click('#pkb-no');k.click('#pkb-have');ok('already have it','marked as built' in k.inner_text('.pkbox'))
         k.goto(H);ok('none of it without ?test',k.locator('.pkbox').count()==0 and 'AIU PDF' not in k.inner_text('#p-bind'))
+    # the folder picker can't be driven by a test, so it hands over a real folder in the browser's private storage
+    MK="window.__n='N211WP';window.showDirectoryPicker=async()=>{if(window.__abort){window.__abort=0;throw new DOMException('x','AbortError')}return(await navigator.storage.getDirectory()).getDirectoryHandle(window.__n,{create:true})}"
+    ls="(async()=>{const d=await(await navigator.storage.getDirectory()).getDirectoryHandle('N211WP'),o={};for await(const[k,f]of d.entries())o[k]=(await f.getFile()).size;return o})()"
+    for w,h in((402,874),(1280,900)):
+        q=b.new_context(viewport={'width':w,'height':h},accept_downloads=True).new_page();q.route(re.compile('^https://'),lambda r:r.abort());q.on('pageerror',lambda e:errs.append(str(e)));q.add_init_script(MK);q.goto(H+'?test')
+        q.evaluate("localStorage.setItem('cfo.doc',JSON.stringify({'s.dep':{v:'2027-02-11',t:1},first:{v:1,t:1}}))");q.reload();q.click('#p-bind .step-head')
+        def mk():q.locator('.pkbox [data-form=pkg]').click();q.set_input_files('#pkg-in',F('N12345-registration.pdf'));q.wait_for_selector('.pkf');q.click('#pkg-go');q.wait_for_selector('#pkg-dir')
+        N='AIU-Application_11-Feb-2027.pdf';msg=lambda s:q.wait_for_function("s=>document.getElementById('pkg-m').textContent.includes(s)",arg=s,timeout=5000)
+        mk();ok(f'offers the folder first {w}',q.inner_text('#pkg-dir')=='Save to my documents folder' and q.locator('#pkg-as').count()==0);q.locator('#pkg-r').scroll_into_view_if_needed();q.screenshot(path=f'/tmp/pk5_{w}.png')
+        q.evaluate("window.__abort=1");q.click('#pkg-dir');msg('No folder was chosen');ok('cancelled: other ways offered, not marked built',q.locator('#pkg-as').is_visible() and 'not built yet' in q.evaluate("document.querySelector('.pkbox').textContent"))
+        q.click('#pkg-dir');msg('Saved in your N211WP folder');L=q.evaluate(ls);ok('file is in the folder',list(L)==[N] and L[N]>500)
+        q.click('#pkg-x');t=q.inner_text('.pkbox');ok('Binder names the folder','Saved in your N211WP folder as '+N in t and q.locator('#pkb-open').is_visible());q.locator('#p-bind').scroll_into_view_if_needed();q.screenshot(path=f'/tmp/pk6_{w}.png')
+        q.reload();q.wait_for_selector('#pkb-open',timeout=4000);ok('folder remembered after a reload',True)
+        with q.expect_popup() as pop:q.click('#pkb-open')
+        ok('opens the PDF',pop.value is not None);pop.value.close()
+        mk();ok('button names the folder',q.inner_text('#pkg-dir')=='Save to N211WP');q.click('#pkg-dir');q.wait_for_selector('#pkg-both');ok('asks before replacing',len(q.evaluate(ls))==1 and 'already has a file' in q.inner_text('#pkg-r'))
+        q.click('#pkg-both');msg('-2.pdf');ok('keep both',sorted(q.evaluate(ls))==sorted([N,N.replace('.pdf','-2.pdf')]));q.click('#pkg-dir');q.wait_for_selector('#pkg-rep');q.click('#pkg-rep');msg('folder as '+N);ok('replace',len(q.evaluate(ls))==2)
+        q.click('#pkg-x');q.evaluate("(async()=>{const d=await(await navigator.storage.getDirectory()).getDirectoryHandle('N211WP');await d.removeEntry('"+N+"')})()");q.click('#pkb-open');q.wait_for_function("/any more/.test(document.getElementById('toast').textContent)",timeout=4000);ok('says so when the file is gone',True)
+    f=b.new_context(viewport={'width':1280,'height':900},accept_downloads=True).new_page();f.add_init_script("delete window.showDirectoryPicker");f.route(re.compile('^https://'),lambda r:r.abort());f.goto(H+'?test');f.evaluate("document.querySelector('#i-aiu [data-form=pkg]').click()");f.set_input_files('#pkg-in',F('N12345-registration.pdf'));f.wait_for_selector('.pkf');f.click('#pkg-go');f.wait_for_selector('#pkg-save');ok('Safari and Firefox: plain save',f.inner_text('#pkg-save')=='Save the PDF' and f.locator('#pkg-dir').count()==0)
     g=page();g.evaluate("document.querySelector('#i-aiu [data-form=pkg]').click()");W={'4a-N211WP-406ELT-registration-exp09Sep2027.pdf':'elt','3-N211WP-registration-exp-jul2028.pdf':'reg','4-N211WP-airworthiness.pdf':'aw','5-N211WP-insurance-mx-pg1-4-exp-04apr2027.pdf':'ins','5b-N211WP-incl-SAmerica-Notarized-Letter-on-Aircraft-Use-WAMware.pdf':'own','5c-N211WP-Insurance-Binder-exp-sep2027.pdf':'ins','6-McClelland-pilot-license-dlv.pdf':'lic','7-McClelland-BasicMed-Cert-Jul2025.pdf':'med','8-N211WP-LOPA - Location of Px Accommodation - W_B.pdf':'lopa'}
     g.set_input_files('#pkg-in',[{'name':k,'mimeType':'application/pdf','buffer':(T/'scan0042.pdf').read_bytes()} for k in W]);g.wait_for_function("document.querySelectorAll('.pkf select').length===9",timeout=30000)
     s=g.evaluate("Object.fromEntries([...document.querySelectorAll('.pkf')].map(f=>[f.querySelector('.pkn').firstChild.textContent,f.querySelector('select').value]))");ok('real-style names sorted '+str({k:s[k] for k in W if s[k]!=W[k]}),s==W)
@@ -64,7 +83,7 @@ try:
         with p.expect_download() as dl:p.click('#pkg-save')
         o=T/f'out{w}.pdf';dl.value.save_as(o);r=PdfReader(o);ok('name',dl.value.suggested_filename=='AIU-Application_N12345_08-Feb-2027.pdf')
         tx=[subprocess.run(['pdftotext','-f',str(i+1),'-l',str(i+1),o,'-'],capture_output=True,text=True).stdout for i in range(len(r.pages))]
-        ok(f'10 pages in order {len(tx)}',len(tx)==10 and 'REGISTRATION' in tx[0] and 'ELT' in tx[2] and 'OWNER' in tx[5] and 'front' in tx[6] and 'back' in tx[7] and 'N12345' in tx[9]);ok('form value kept as text','FILLED-IN-VALUE' in tx[2])
+        ok('small PDF left alone',p.locator('#pkg-big').count()==0 and p.locator('#pkg-sm').count()==0);ok(f'10 pages in order {len(tx)}',len(tx)==10 and 'REGISTRATION' in tx[0] and 'ELT' in tx[2] and 'OWNER' in tx[5] and 'front' in tx[6] and 'back' in tx[7] and 'N12345' in tx[9]);ok('form value kept as text','FILLED-IN-VALUE' in tx[2])
         subprocess.run(['pdftoppm','-r','40','-png',o,str(T/f'o{w}')],check=True);subprocess.run(['qpdf','--check',o],check=True,capture_output=True)
         ph=Image.open(T/f'o{w}-09.png').convert('RGB');W,Hh=ph.size;ok('phone photo upright',Hh>W and ph.getpixel((int(W*.85),Hh//2))[0]>200 and ph.getpixel((int(W*.85),Hh//2))[1]<80)
         ok('protected page is not blank',min(Image.open(T/f'o{w}-04.png').convert('L').tobytes())<100)
@@ -82,14 +101,13 @@ try:
     c.save()
     for w,h in((402,874),(1280,900)):
         z=page(w=w,h=h);z.evaluate("document.querySelector('#i-aiu [data-form=pkg]').click()");z.set_input_files('#pkg-in',F('N1-insurance.pdf','big medical.jpg','McClelland-license.pdf'));z.wait_for_function("document.querySelectorAll('.pkf select').length===3",timeout=60000)
-        z.click('#pkg-go');z.wait_for_selector('#pkg-save');ok('large PDF offers it '+z.inner_text('#pkg-r p').split(chr(10))[-1],z.locator('#pkg-sm').is_visible() and 'too large to email' in z.inner_text('#pkg-r'))
-        t0=time.time();z.click('#pkg-sm');z.wait_for_selector('#pkg-big',timeout=120000);z.locator('#pkg-r').scroll_into_view_if_needed();z.screenshot(path=f'/tmp/pk3_{w}.png')
+        t0=time.time();z.click('#pkg-go');z.wait_for_selector('#pkg-big',timeout=120000);z.locator('#pkg-r').scroll_into_view_if_needed();z.screenshot(path=f'/tmp/pk3_{w}.png')
         with z.expect_download() as dl:z.click('#pkg-save')
         o=T/f'sm{w}.pdf';dl.value.save_as(o);r=PdfReader(o);a=o.stat().st_size;print('   shrunk to',round(a/1e6,1),'MB in',round(time.time()-t0),'s:',z.inner_text('#pkg-r p').split(chr(10))[-1])
         ok('under 10 MB, 9 pages',a<10e6 and len(r.pages)==9);tx=[subprocess.run(['pdftotext','-f',str(i+1),'-l',str(i+1),o,'-'],capture_output=True,text=True).stdout for i in range(9)]
         ok('text pages untouched, order kept','PLAIN TEXT' in tx[2] and 'front' in tx[6] and 'back' in tx[7]);subprocess.run(['pdftoppm','-r','30','-png',o,str(T/f's{w}')],check=True)
         pg=[Image.open(T/f's{w}-{i}.png').convert('RGB') for i in(1,2,4,6)];ok('scans the right way up, full page',all(p.getpixel((p.width//2,8))[1]>180 and p.getpixel((p.width//2,8))[0]<90 for p in pg))
-        z.click('#pkg-big');ok('back to full size',z.locator('#pkg-sm').is_visible() and z.locator('#pkg-big').count()==0)
+        z.click('#pkg-big');ok('full size on request, with the warning',z.locator('#pkg-sm').is_visible() and z.locator('#pkg-big').count()==0 and 'too large to email' in z.inner_text('#pkg-r'));z.click('#pkg-sm');z.wait_for_selector('#pkg-big',timeout=60000);ok('and smaller again',True)
     ok('no page errors '+str(errs),not errs);b.close()
 finally:srv.kill()
 print('failures:',n)
