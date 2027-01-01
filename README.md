@@ -9,7 +9,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 - `site/sw.js`: offline copy (network first). `site/jspdf-2.5.1.min.js` is served locally so the PDF works offline.
 
 ## The e-Binder (src/bind.js) and the AIU application PDF (src/pkg.js)
-A check in the e-Binder means the document is current and in the pilot's folder. In Chrome or Edge on a computer the pilot selects the folder; files are recognized by name (`BNG`), checked off and linked, and looked through again each time the e-Binder is opened. Dropped files are copied into the folder. Dates found are offered, never assumed. Elsewhere (phones, Safari, Firefox) the checks are made by hand.
+A check in the e-Binder means the document is current and in the pilot's folder. In Chrome or Edge on a computer the pilot selects the folder; files are recognized by name (`BNG`), checked off and linked, and looked through again each time the e-Binder is opened; a file that's gone unchecks its box. Dropped files are copied into the folder. Dates found are offered, never assumed. Elsewhere (phones, Safari, Firefox) the checks are made by hand.
 "Two or more days before" has the AIU application PDF: the folder's documents merged in Wayne's numbered order, made lighter if 5 MB or more, saved back to the folder.
 Files are never uploaded. On the computer only: the folder handle (IndexedDB `cfo-pkg`) and file names (`cfo.bn`, `cfo.bnm`, `cfo.bnk`). Synced: checks, dates and the PDF's status (`s.pkg.*`).
 `site/pdf-lib-1.17.1.min.js` (MIT) merges; `site/pdfjs-4.10.38*.js` (Apache-2.0, legacy build, .mjs renamed .js) is loaded only for protected PDFs, forms that can't be flattened, making scans lighter, and reading dates from PDFs with text. `site/heic-to-1.6.7.js` (LGPL-3.0, unmodified, from npm heic-to; license beside it) turns HEIC photos into JPEG, loaded only when needed. `site/sw.js` keeps all of them for offline use.
@@ -17,6 +17,7 @@ Files are never uploaded. On the computer only: the folder handle (IndexedDB `cf
 Tests: `tools/test_pkg.py`, then `tools/test_bind.py`, then `tools/test.py`; each ends with `failures: 0`.
 
 ## Versions
+- v0.83 (01-Jan-2027): A file deleted from the folder takes its checkmark with it at the next look (Update, or opening the e-Binder), listed with Undo. A folder that suddenly looks empty unchecks nothing.
 - v0.82 (01-Jan-2027): Move in the result list puts a file on another line and unchecks the wrong one. Logbooks: the pilot's or the airplane's by name; the bare word is asked about. The passport file's date is offered for Passport Expiration. A dropped Google Doc, Sheet or Slides file gets a link to its PDF. Insurance: the $300,000 in the DGAC's 2011 letter.
 - v0.81 (01-Jan-2027): The DGAC's 2011 letter on foreign insurance is served from `site/docs/` (its Drive link asked for a sign-in).
 - v0.80 (01-Jan-2027): After a drop, a list says what became of every file. The LOPA and the owner's letter are saved straight into the folder (the letter as UNSIGNED, not checked off). Add to my e-Binder copies Mexico's BasicMed policy letter, now served from `site/docs/`, into the folder. HEIC photos become JPEG when dropped; pictures that can't be read are refused at once. The drop box says how to name files.
