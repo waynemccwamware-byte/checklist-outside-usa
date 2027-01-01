@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Folder test</title>
+<style>body{margin:0;padding:max(20px,env(safe-area-inset-top)) 16px 40px;background:#10141a;color:#e7e4dc;font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:auto}h1{font-size:20px;margin:0 0 6px}p{margin:0 0 10px}.m{color:#9fabbd;font-size:14px}label{display:block;border:1px solid #f5a623;border-radius:8px;color:#f5a623;font-weight:600;text-align:center;padding:12px;margin:0 0 10px;cursor:pointer}input{position:absolute;opacity:0;width:1px;height:1px}label:focus-within{outline:2px solid #e7e4dc}#r{border:1px solid #3a4454;border-radius:8px;padding:10px 12px;margin-top:16px}#r:empty{display:none}ul{list-style:none;margin:8px 0 0;padding:0;font-size:14px}li{padding:3px 0;overflow-wrap:anywhere}.ok{color:#5fd39a}.am{color:#f5a623}</style></head><body>
+<h1>Folder test</h1><p class="m">For the Checklist for Flying Outside the USA. Nothing is uploaded or saved; the file names show only on this screen.</p>
+<label>1. Choose a folder<input type="file" id="d" webkitdirectory multiple></label><label>2. Choose files<input type="file" id="f" multiple></label>
+<p class="m">Try 1 first: pick your wayne-ebinder folder in Google Drive. If you can’t, try 2 and pick several files. Then send a screenshot of the result.</p><div id="r" role="status"></div>
+<script>
+const R=document.getElementById('r'),E=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),mb=n=>n>1e5?(n/1e6).toFixed(1)+' MB':Math.ceil(n/1e3)+' KB',sec=t=>((performance.now()-t)/1000).toFixed(1)+' s';let t0=0,t1=0;
+// t1 = when the page is touched or seen again after the picker; on an iPhone that may not fire, so the time since the tap shows too
+addEventListener('focus',()=>{t1=performance.now()});
+for(const id of['d','f']){const x=document.getElementById(id);x.addEventListener('click',()=>{t0=performance.now();t1=0;R.textContent='Waiting for your choice…'});
+ x.addEventListener('cancel',()=>{R.innerHTML='<b class="am">Nothing chosen.</b> The picker closed without a selection, '+sec(t0)+' after the tap.'});
+ x.addEventListener('change',async()=>{const F=[...x.files].sort((a,b)=>a.name.localeCompare(b.name)),got=sec(t0),back=t1?sec(t1):'';
+  if(!F.length){R.innerHTML='<b class="am">0 files came back.</b>';return}
+  const top=(F[0].webkitRelativePath||'').split('/')[0],head=`<b class="ok">${F.length} ${F.length===1?'file':'files'}</b>, ${mb(F.reduce((a,f)=>a+f.size,0))}${top?`, folder “${E(top)}”`:''}<br>Ready ${got} after the tap${back?`, ${back} after the picker closed`:''}.`;
+  R.innerHTML=head+'<br>Opening each file…';const t=performance.now();let bad=0;const L=[];
+  for(const f of F){let ok=true;try{const b=await f.slice(0,1024).arrayBuffer();ok=b.byteLength>0}catch{ok=false}if(!ok)bad++;L.push(`<li>${ok?'<span class="ok">✓</span>':'<span class="am">✗ can’t open</span>'} ${E(f.webkitRelativePath||f.name)} <span class="m">${mb(f.size)}</span></li>`)}
+  R.innerHTML=head+`<br>${bad?`<span class="am">${bad} couldn’t be opened.</span>`:'All of them open.'} Took ${sec(t)}.<ul>${L.join('')}</ul>`;x.value=''})}
+</script></body></html>
