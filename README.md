@@ -17,6 +17,7 @@ Files are never uploaded. On the computer only: the folder handle (IndexedDB `cf
 Tests: `tools/test_pkg.py`, then `tools/test_bind.py`, then `tools/test.py`; each ends with `failures: 0`.
 
 ## Versions
+- v0.86 (01-Jan-2027): A graphic in that help: documents travel through the cloud folder, checkmarks through the Checklist.
 - v0.85 (01-Jan-2027): Help on what the computer does and what a phone or iPad does, including adding or replacing a document on the trip (`#f-dev`). Folder list without dividing lines.
 - v0.84 (01-Jan-2027): Tighter result, dates and not-recognized boxes with a mouse; roomier on touch screens. A checkmark the pilot sets or removes by hand is left alone by Update and reopening (`s.bn.o.*`), until a new file is dropped in for it or the checkmarks are cleared.
 - v0.83 (01-Jan-2027): A file deleted from the folder takes its checkmark with it at the next look (Update, or opening the e-Binder), listed with Undo. A folder that suddenly looks empty unchecks nothing.
