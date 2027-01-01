@@ -76,6 +76,12 @@ function merge(a,b){const o={...a};for(const k in b){const x=o[k],y=b[k];if(!y||
 //MERGE-END
 // t.<trip>.<key> = a later trip's own keys; tr.<trip> = when it was made, null = deleted
 const KEY_RE = /^(first|trip|tr\.[a-z0-9]{1,12}|(t\.[a-z0-9]{6,12}\.)?[schne]\.[a-z0-9.-]{1,40}|u\.[a-z0-9]{6,20}|[chn]\.u\.[a-z0-9]{6,20}(\.x)?)$/;
+// the two values that are lists of e-Binder file names (src/add.js): s.bn.ls {t,f:[[name,line,box]]}, s.bn.add [[name,line,box,t]]
+const fileRow = n => x => Array.isArray(x) && x.length === n && x.slice(0, 3).every(s => typeof s === 'string') && (n < 4 || Number.isFinite(x[3])) ? [x[0].slice(0, 255), x[1].slice(0, 40), x[2].slice(0, 10), ...x.slice(3)] : null;
+function fileList(k, v) {
+  if (k === 's.bn.add') return Array.isArray(v) ? v.slice(0, 100).map(fileRow(4)).filter(Boolean) : null;
+  return Number.isFinite(v.t) && Array.isArray(v.f) ? { t: v.t, f: v.f.slice(0, 300).map(fileRow(3)).filter(Boolean) } : null;
+}
 function cleanDoc(d) {
   const out = {}, max = Date.now() + 5 * 60e3;
   if (!d || typeof d !== 'object') return out;
@@ -84,6 +90,7 @@ function cleanDoc(d) {
     if (!KEY_RE.test(k) || !x || typeof x.t !== 'number' || !isFinite(x.t)) continue;
     let v = x.v;
     if (typeof v === 'string') v = v.slice(0, 500);
+    else if (v && typeof v === 'object' && /^s\.bn\.(ls|add)$/.test(k)) { v = fileList(k, v); if (!v) continue; }
     else if (v && typeof v === 'object') { if (!k.startsWith('u.')) continue; v = { t: String(v.t || '').slice(0, 120), p: String(v.p || '').slice(0, 10) }; }
     else if (v !== null && typeof v !== 'number' && typeof v !== 'boolean') continue;
     out[k] = { v, t: Math.min(x.t, max) };

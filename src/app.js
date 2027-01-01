@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.91',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.92',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ?new = practice copy: starts as a brand-new user every time, kept in memory only, with sign-in off, so the real checklist here and online is never read or changed
 const FRESH=/[?&]new(=|&|$)/.test(location.search),mem={},LS=FRESH?{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v},removeItem:k=>{delete mem[k]}}:null,store=()=>LS||localStorage;
 const lsGet=(k,d)=>{try{const v=JSON.parse(store().getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?store().removeItem(k):store().setItem(k,JSON.stringify(v))}catch{}};

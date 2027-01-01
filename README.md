@@ -17,6 +17,7 @@ Files are never uploaded. On the computer only: the folder handle (IndexedDB `cf
 Tests: `tools/test_pkg.py`, then `tools/test_bind.py`, then `tools/test.py`; each ends with `failures: 0`.
 
 ## Versions
+- v0.92 (01-Jan-2027): Fixed: the e-Binder's file lists never left the device; the server dropped them (`fileList` in sync.mjs). tools/test_add.py now syncs two devices through the real function.
 - v0.91 (01-Jan-2027): Phones: the file name can be edited before saving; file names show under each line; a file renamed on its way is listed once, under its real name.
 - v0.90 (01-Jan-2027): Phones and iPads: Add a document on each e-Binder line (src/add.js): photos or PDFs become one named PDF, handed to the share sheet, then the line is checked off and dated. What's in your e-Binder lists the files the computer last saw (file names now sync). The help says to check that the folder isn't shared. Move is now Reassign: it changes a file's line, not its place.
 - v0.89 (01-Jan-2027): AIU Permit and Receipt always shows, in its own group above Pilot: a box for each scan, and its Valid through date decides whether it counts for the trip. "Permiso" alone in a file name is recognized. Selecting a folder asks whether the phone link still fits.
