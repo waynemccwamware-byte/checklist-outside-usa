@@ -198,7 +198,7 @@ try:
     cb=page();ok('no Canada box without Canada',cb.locator('.cabox').count()==0 and cb.locator('.tag.can').count()==0)
     cb.click('[data-t="bmed"]');cb.click('[data-t="exp"]');cb.click('[data-t="dog"]');cb.click('[data-t="ca"]');cb.click('[data-t="mx"]');bx=cb.inner_text('.cabox')
     ok('Canada box',all(w in bx for w in('FAA Medical Certificate: BasicMed isn’t accepted','Insurance Binder','Child Consent Letter','Canada Validation Form','rabies','Owner’s Permission Letter')) and 'Radio Operator Permit, Operating Limitations, Radio Station License, Flight Manual: required' in bx);print(bx)
-    ok('Canada only: no BasicMed line',cb.locator('#i-b-med').count()==0 and cb.locator('#i-b-bmed').count()==0);ok('Canada tags',cb.locator('#p-bind .tag.can').count()==13)
+    ok('Canada only: no BasicMed line',cb.locator('#i-b-med').count()==0 and cb.locator('#i-b-bmed').count()==0);ok('Canada tags',cb.locator('#p-bind .items .tag.can').count()==13 and 'Canada has its own rule' in cb.evaluate("document.querySelector('.lgd').textContent"))
     plex(cb)
     ok('Canada lines are one line on iPhone',cb.evaluate("[...document.querySelectorAll('.ds,.ti')].filter(e=>e.getBoundingClientRect().height>24).map(e=>e.textContent).join()")=='');ok('no sideways scroll with Canada',cb.evaluate('document.documentElement.scrollWidth<=innerWidth'))
     cb.evaluate("scrollTo(0,document.querySelector('.cabox').getBoundingClientRect().top+scrollY-10)");cb.screenshot(path='/tmp/cb1.png');cb.click('.cabox [data-go="b-ins"]');ok('box opens the line, no Mexico text','$500,000 over 2,300' in cb.inner_text('#i-b-ins') and 'For Mexico' not in cb.inner_text('#i-b-ins'));cb.wait_for_timeout(300);cb.screenshot(path='/tmp/cb2.png')
