@@ -17,6 +17,7 @@ Files are never uploaded. On the computer only: the folder handle (IndexedDB `cf
 Tests: `tools/test_pkg.py`, then `tools/test_bind.py`, then `tools/test.py`; each ends with `failures: 0`.
 
 ## Versions
+- v0.79 (01-Jan-2027): When files for one line show different expiration dates, all are listed to pick from. An insurance policy file goes to Full Insurance Policy unless it says binder or is Mexican-issued. A saved date shows at once after Tab. What the badges mean folds. Amber drop box. Checkmark wording; clearer heads-up about the browser's Save changes prompt.
 - v0.78 (01-Jan-2027): Clear checks and search again, at the bottom of the e-Binder: clears its checks for all trips and devices, then checks off what the folder holds (`s.bn.clr` makes other computers look afresh). Asks first; Undo.
 - v0.77 (01-Jan-2027): The e-Binder and the AIU application PDF are public; `?test` is no longer needed. New: a heads-up that the browser will ask before this site may view or edit the folder, a one-time note for earlier users about what a check means now, wording for phones, PDF makers kept for offline use.
 - v0.76 (01-Jan-2027): `?test` wording: the Binder is the e-Binder (Insurance Binder and the paper binder PDF keep their names); the badge "only in cloud", for which a paper copy is unlikely to be requested; the tagline "It's all about the documents" is back under the header.
