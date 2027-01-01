@@ -28,6 +28,19 @@ try:
         p=b.new_context(viewport={'width':w,'height':h},accept_downloads=True).new_page();p.route(re.compile('^https://'),lambda r:r.abort());p.on('pageerror',lambda e:errs.append(str(e)));p.goto(H+q);return p
     x=page('');ok('hidden without ?test',not x.locator('#testb').is_visible() and x.locator('[data-form=pkg]').count()==0 and 'Email AFAC' in x.evaluate("document.getElementById('i-aiu').textContent"))
     ok('no test libraries loaded',x.evaluate("performance.getEntriesByType('resource').every(r=>!/pdf-lib|pdfjs/.test(r.name))"))
+    for w in(402,1280):
+        k=page(w=w);k.evaluate("localStorage.setItem('cfo.doc',JSON.stringify({'s.dep':{v:'2027-02-11',t:1},'s.ret':{v:'2027-02-18',t:1},'e.b-reg.x':{v:'2028-07-31',t:1},first:{v:1,t:1}}))");k.reload();k.click('#p-bind .step-head')
+        ok(f'Binder says not built {w}','not built yet' in k.inner_text('.pkbox'));k.locator('.pkbox [data-form=pkg]').click();k.set_input_files('#pkg-in',F('N12345-registration.pdf'));k.wait_for_selector('.pkf');k.click('#pkg-go');k.wait_for_selector('#pkg-save')
+        ok('making alone is not enough','not built yet' in k.evaluate("document.querySelector('.pkbox').textContent"))
+        with k.expect_download():k.click('#pkg-save')
+        k.click('#pkg-x');t=k.inner_text('.pkbox');ok('built, with pages and name','AIU PDF built' in t and '1 page,' in t and 'AIU-Application_11-Feb-2027.pdf' in t and 'Next:' not in t);ok('bar says so','AIU PDF built' in k.inner_text('#p-bind .step-sub'))
+        k.check('#pkb-ok');t=k.inner_text('.pkbox');ok('checked, with the next step','built and checked' in t and 'by 09-Feb-2027' in t);k.reload();ok('kept after a reload','built and checked' in k.inner_text('.pkbox'));k.locator('#p-bind').scroll_into_view_if_needed();k.screenshot(path=f'/tmp/pk4_{w}.png')
+        k.click('#pkb-go');k.wait_for_timeout(700);ok('goes to the AIU line, which says so','built and checked' in k.inner_text('#i-aiu') and 'Rebuild' in k.inner_text('#i-aiu') and k.locator('#i-aiu').is_visible())
+        k.click('#newtrip');ok('new trip starts not built','not built yet' in k.inner_text('.pkbox'));k.click('#triplist .pill >> nth=0')
+        k.click('[data-o="b-reg"]');k.fill('[data-date="e.b-reg.x"]','31-Jul-2030');k.press('[data-date="e.b-reg.x"]','Tab');k.click('h1');ok('changed Binder date asks for a rebuild',k.wait_for_function("/has changed/.test(document.querySelector('.pkbox').textContent)",timeout=4000))
+        k.click('#pkb-no');ok('can be unmarked','not built yet' in k.inner_text('.pkbox'));k.click('#undo');ok('undo','has changed' in k.inner_text('.pkbox'))
+        k.click('#pkb-no');k.click('#pkb-have');ok('already have it','marked as built' in k.inner_text('.pkbox'))
+        k.goto(H);ok('none of it without ?test',k.locator('.pkbox').count()==0 and 'AIU PDF' not in k.inner_text('#p-bind'))
     g=page();g.evaluate("document.querySelector('#i-aiu [data-form=pkg]').click()");W={'4a-N211WP-406ELT-registration-exp09Sep2027.pdf':'elt','3-N211WP-registration-exp-jul2028.pdf':'reg','4-N211WP-airworthiness.pdf':'aw','5-N211WP-insurance-mx-pg1-4-exp-04apr2027.pdf':'ins','5b-N211WP-incl-SAmerica-Notarized-Letter-on-Aircraft-Use-WAMware.pdf':'own','5c-N211WP-Insurance-Binder-exp-sep2027.pdf':'ins','6-McClelland-pilot-license-dlv.pdf':'lic','7-McClelland-BasicMed-Cert-Jul2025.pdf':'med','8-N211WP-LOPA - Location of Px Accommodation - W_B.pdf':'lopa'}
     g.set_input_files('#pkg-in',[{'name':k,'mimeType':'application/pdf','buffer':(T/'scan0042.pdf').read_bytes()} for k in W]);g.wait_for_function("document.querySelectorAll('.pkf select').length===9",timeout=30000)
     s=g.evaluate("Object.fromEntries([...document.querySelectorAll('.pkf')].map(f=>[f.querySelector('.pkn').firstChild.textContent,f.querySelector('select').value]))");ok('real-style names sorted '+str({k:s[k] for k in W if s[k]!=W[k]}),s==W)

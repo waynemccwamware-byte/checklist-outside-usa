@@ -77,15 +77,33 @@ async function pkMake(){pkBusy='Making the PDF…';$('pkg-m').textContent='';pkD
   try{pkOut=await pkBuild()}
   catch(e){$('pkg-m').textContent='Couldn’t make the PDF: '+e.message}
   pkBusy='';pkDraw();if(pkOut)$('pkg-r').scrollIntoView({block:'nearest'})}
+// ---- what the checklist remembers about the PDF (never the file): this trip's s.pkg.on = day saved, s.pkg.d = pages|size|name|Binder dates then, s.pkg.ok = looked over. Synced like the checks
+const pkSig=()=>pkSlots().map(s=>{const i=s[3]&&all().find(z=>z.id===s[3]),x=i&&exps(i).find(z=>z.s===(s[4]||'x'));return x&&x.v||''}).join();
+function pkNote(o){set('s.pkg.on',today());set('s.pkg.d',[o?o.n:'',o?mb(o.blob.size):'',o?o.name:'',pkSig()].join('|'));set('s.pkg.ok',0);draw()}
+function pkState(){const on=val('s.pkg.on','');if(!on)return null;const[n,size,name,sig]=String(val('s.pkg.d','')).split('|');return{on,n:+n,size,name,ok:!!val('s.pkg.ok',0),old:sig!==pkSig()}}
+const pkHead=s=>(s.n?'built':'marked as built')+(s.ok?' and checked':'')+' '+dmy(s.on);
+const pkGo=['Build the PDF','#pkg'];   // the link on both AIU lines; drawn after the box, which sets its words
+// top of the Binder
+function pkBox(){if(!TEST||!on('mx'))return'';const s=pkState();pkGo[0]=s?'Rebuild the PDF':'Build the PDF';const d=due(PHASES.find(p=>p.id==='two')),b=(id,t,c='')=>`<button type="button" class="btn${c}"${id==='build'?' data-form="pkg"':` id="pkb-${id}"`}>${t}</button>`;
+  if(!s)return`<div class="pkbox"><p><b>AIU PDF: not built yet</b></p><p class="hint">Once your documents are ready, merge them into the one PDF that AFAC wants.</p><div class="btns">${b('build','Build the PDF',' primary')}${b('have','I already have it')}</div></div>`;
+  return`<div class="pkbox${s.old?' old':' y'}"><p><b>${s.old?'':'✓ '}AIU PDF ${pkHead(s)}</b></p>${s.old?'<p class="am">A Binder date for one of its documents has changed since then. Rebuild it with the new document.</p>':''}<p class="hint">${s.n?`${pgs(s.n)}, ${E(s.size)}. Saved as <span class="mono">${E(s.name)}</span>. `:''}Keep it in your cloud folder with your other documents.</p>
+<label class="sb"><input type="checkbox" id="pkb-ok"${s.ok?' checked':''}><span>I looked it over, and every page is readable</span></label>${s.ok&&!s.old?`<p class="pkn2"><b>Next:</b> email it to AFAC${d?' by '+dmy(d):', 2 or more days before you arrive'}. <button type="button" class="lnk go" id="pkb-go">Show me that step</button></p>`:''}<div class="btns">${b('build','Rebuild the PDF',s.old?' primary':'')}${b('no','Mark as not built')}</div></div>`}
+// under both AIU lines
+function pkLine(i){if(!TEST||!/^(b-)?aiu$/.test(i.id))return'';const s=pkState();return s?`<p class="${s.old?'chg':'exd pky'}">${s.old?'AIU PDF '+pkHead(s)+'. A Binder date has changed since: rebuild it.':'✓ AIU PDF '+pkHead(s)}</p>`:''}
+if(TEST){document.addEventListener('click',e=>{const k=e.target.closest('button')?.id;
+    if(k==='pkb-have'){pkNote();document.getElementById('pkb-ok')?.focus({preventScroll:true})}
+    if(k==='pkb-no'){const w=['on','d','ok'].map(x=>['s.pkg.'+x,val('s.pkg.'+x,'')]);w.forEach(x=>set(x[0],''));draw();say('Marked as not built. Any file you saved is still there.',()=>{w.forEach(x=>set(x[0],x[1]));draw()})}
+    if(k==='pkb-go'){fold.two=false;lsSet('cfo.fold',fold);if(view==='todo'&&!document.getElementById('i-aiu'))view='mine';draw();document.getElementById('i-aiu')?.scrollIntoView({behavior:'smooth',block:'center'})}});
+  document.addEventListener('change',e=>{if(e.target.id==='pkb-ok'){set('s.pkg.ok',e.target.checked?1:0);redraw('#pkb-ok')}})}
 function pkOpen(){pkOut=null;$('pkg-m').textContent='';pkDraw();$('f-pkg').showModal();$('f-pkg').querySelector('.dsc').hint();pkLoad('pdf-lib-1.17.1.min.js').catch(()=>{})}
 if(TEST){
-  const D=$('f-pkg'),I=$('pkg-in');ITEMS.filter(i=>/^(b-)?aiu$/.test(i.id)).forEach(i=>Object.assign(i,{row:1,go2:i.go,go:['Build the PDF','#pkg']}));
+  const D=$('f-pkg'),I=$('pkg-in');ITEMS.filter(i=>/^(b-)?aiu$/.test(i.id)).forEach(i=>Object.assign(i,{row:1,go2:i.go,go:pkGo}));
   $('testb').hidden=false;if(FRESH)$('testreal').hidden=true;$('testb').querySelector('a').href=location.pathname;$('pkg-x').onclick=()=>D.close();
   const pick=s=>{pkInto=s;I.value='';I.click()};$('pkg-pick').onclick=()=>pick('');I.onchange=()=>{if(I.files.length)pkAdd(I.files,pkInto)};
   $('pkg-go').onclick=pkMake;$('pkg-clr').onclick=()=>{pkF=[];pkOut=null;$('pkg-m').textContent='';pkDraw()};
   D.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||pkBusy)return;if(b.dataset.pka)pick(b.dataset.pka);if(b.dataset.pkx){pkF=pkF.filter(x=>x.id!==b.dataset.pkx);pkOut=null;pkDraw()}
     if(b.id==='pkg-sm')pkShrink();if(b.id==='pkg-big'){pkOut=pkOut.big;pkDraw()}
-    if(b.id==='pkg-save'){const f=new File([pkOut.blob],pkOut.name,{type:'application/pdf'});if(iOS&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')$('pkg-m').textContent='The share sheet didn’t open. Tap the button again.'});else{const a=document.createElement('a');a.href=pkOut.url;a.download=pkOut.name;a.click();$('pkg-m').textContent='Saved '+pkOut.name+'.'}}});
+    if(b.id==='pkg-save'){const f=new File([pkOut.blob],pkOut.name,{type:'application/pdf'});if(iOS&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).then(()=>{pkNote(pkOut);$('pkg-m').textContent='Your Binder now shows the PDF as built.'}).catch(e=>{if(e.name!=='AbortError')$('pkg-m').textContent='The share sheet didn’t open. Tap the button again.'});else{const a=document.createElement('a');a.href=pkOut.url;a.download=pkOut.name;a.click();pkNote(pkOut);$('pkg-m').textContent='Saved '+pkOut.name+'. Your Binder now shows it as built.'}}});
   D.addEventListener('change',e=>{const k=e.target.dataset.pk;if(k){pkF.find(x=>x.id===k).slot=e.target.value;pkOut=null;pkDraw()}});
   D.addEventListener('dragover',e=>e.preventDefault());D.addEventListener('drop',e=>{e.preventDefault();if(!pkBusy&&e.dataTransfer.files.length)pkAdd(e.dataTransfer.files,'')});
   for(const k of['lopa','f-own'])$(k).addEventListener('close',()=>{if(D.open){pkOut=null;pkDraw()}});   // made or edited from here
