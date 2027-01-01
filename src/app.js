@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.84',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.85',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ?new = practice copy: starts as a brand-new user every time, kept in memory only, with sign-in off, so the real checklist here and online is never read or changed
 const FRESH=/[?&]new(=|&|$)/.test(location.search),mem={},LS=FRESH?{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v},removeItem:k=>{delete mem[k]}}:null,store=()=>LS||localStorage;
 const lsGet=(k,d)=>{try{const v=JSON.parse(store().getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?store().removeItem(k):store().setItem(k,JSON.stringify(v))}catch{}};
@@ -121,7 +121,7 @@ function draw(){
   $('tapwhat').innerHTML=isNew()?'<b>First, tap what applies.</b> Your e-Binder and the lists below adjust.':'Tap what applies. The list below adjusts.';
   $('cwarn').hidden=!(on('ca')&&on('bmed'));
   $('dwarn').textContent=D[0]&&D[1]&&D[1]<D[0]?'Your return is before your departure.':'';
-  const F=val('s.folder',''),STD=()=>`<div class="folder">${F&&!folderEdit?`<a class="btn primary" href="${E(F)}" target="_blank" rel="noopener">Open my cloud folder</a><button type="button" class="btn" id="fedit">Change</button>`:`<label class="nl">Your cloud folder’s link (Google Drive, iCloud, Dropbox…)<input type="text" id="folder" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" maxlength="480" placeholder="https://…" value="${E(F)}"></label><span class="err" id="ferr" role="status"></span>`}</div>`,intro=`${bnNews()}${pkCan?pkFolderUi(STD(),F):`<div class="pkfo"><p class="pkft"><b>Your documents</b></p><p>Keep your documents in one folder, and check each one off below once it’s there.</p>${STD()}<p class="hint">In Chrome or Edge on a computer, this Checklist can find the documents in your folder and check them off for you. Sign in on both, and the checkmarks and dates show up here too.</p></div>`}
+  const F=val('s.folder',''),STD=()=>`<div class="folder">${F&&!folderEdit?`<a class="btn primary" href="${E(F)}" target="_blank" rel="noopener">Open my cloud folder</a><button type="button" class="btn" id="fedit">Change</button>`:`<label class="nl">Your cloud folder’s link (Google Drive, iCloud, Dropbox…)<input type="text" id="folder" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" maxlength="480" placeholder="https://…" value="${E(F)}"></label><span class="err" id="ferr" role="status"></span>`}</div>`,intro=`${bnNews()}${pkCan?pkFolderUi(STD(),F):`<div class="pkfo"><p class="pkft"><b>Your documents</b></p><p>Keep your documents in one folder, and check each one off below once it’s there.</p>${STD()}<p class="hint">Your computer, in Chrome or Edge, can find your documents and check them off for you. Here, you check them off. <button type="button" class="lnk go" data-dev="1">Adding a document on the trip, and more</button></p></div>`}
 <p class="hint">Your checkmarks carry over to each new trip, except for anything that runs out before that trip ends.</p>`;
   const html=PHASES.map((p,n)=>{
     const its=L0.filter(i=>i.p===p.id),a=its.filter(mine),d=a.filter(i=>st(i).done).length,shown=view==='all'?its:view==='todo'?a.filter(i=>!st(i).done||open.has(i.id)||lapse(i)):a;
@@ -159,6 +159,7 @@ document.addEventListener('pointerdown',e=>{const d=e.target,k=d.dataset?.cal;if
 // iPhone and iPad ignore min and open on today, so the calendar is given the start date to open on. Closed without picking another day = that day, as iOS does with today.
 document.addEventListener('change',e=>{e.target.seed=''},true);
 document.addEventListener('focusout',e=>{const d=e.target,s=d.seed;if(!s)return;d.seed='';if(d.value===s)d.dispatchEvent(new Event('change',{bubbles:true}))});
+$('dev-x').onclick=()=>$('f-dev').close();document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dev]'),D=$('f-dev');if(!b)return;if(b.dataset.dev==='x')return D.close();D.showModal();D.querySelector('.dsc').scrollTop=0;D.querySelector('.dsc').hint?.()});
 document.addEventListener('click',e=>{const d=e.target;if(d.dataset?.cal)try{d.showPicker()}catch{}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.o){open.has(d.o)?open.delete(d.o):open.add(d.o);redraw(`[data-o="${CSS.escape(d.o)}"]`)}
