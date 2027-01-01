@@ -89,7 +89,7 @@ const ITEMS=[
 {id:'dvfr-ret',day:1,p:'ret',t:'Activate DVFR Return',alt:{ca:{t:'Activate VFR/DVFR Return'}},s:'If filed: just before departure',d:'Filing the plan alone isn’t enough; activate it too. If IFR, don’t cancel until you’re back in the US.'},
 {id:'distant',day:1,p:'ret',t:'Show Distant Traffic',s:'ForeFlight: Hide Distant Traffic off',d:DISTANT},
 
-{id:'b-aiu',p:'bind',exp:1,g:'Pilot',t:'AIU Paperwork',s:'Application, or AIU and receipt',when:['mx'],go:['Email AFAC',AFAC],d:`Cover email plus one PDF with e-copies of your ${AIUPDF}.`},
+{id:'b-aiu',p:'bind',exp:1,g:'AIU',t:'AIU Permit and Receipt',when:['mx']},   // the rest: aiuItem in pkg.js
 {id:'b-lic',cn:'no student, recreational or sport pilot certificates',cd:`Canada doesn’t accept student, recreational or sport pilot certificates (${TC}).`,p:'bind',g:'Pilot',t:'Pilot License',s:'Both sides, 3 copies',subs:PC},
 {id:'b-med',p:'bind',exp:'subs',g:'Pilot',t:'Pilot Medical',s:'3 copies',subs:PC,d:MEDD,ver:'2026-12-29',src:['14 CFR 61.23','https://www.law.cornell.edu/cfr/text/14/61.23'],
  alt:{bmed:{s:'BasicMed: next action, every 2 years',xl:'Next due',due:1,d:'Enter whichever comes first: your online course (every 24 calendar months, through month-end) or your physician’s exam (every 48 months, to the day). BasicMed isn’t valid unless both are current. Bring 3 copies of the course certificate, and carry the CMEC form.',src:['FAA Safety Briefing, Jul/Aug 2017','https://www.faa.gov/sites/faa.gov/files/licenses_certificates/airmen_certification/basic_med/JulAug2017.pdf']}}},

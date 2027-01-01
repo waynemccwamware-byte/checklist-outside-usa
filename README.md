@@ -17,6 +17,7 @@ Files are never uploaded. On the computer only: the folder handle (IndexedDB `cf
 Tests: `tools/test_pkg.py`, then `tools/test_bind.py`, then `tools/test.py`; each ends with `failures: 0`.
 
 ## Versions
+- v0.89 (01-Jan-2027): AIU Permit and Receipt always shows, in its own group above Pilot: a box for each scan, and its Valid through date decides whether it counts for the trip. "Permiso" alone in a file name is recognized. Selecting a folder asks whether the phone link still fits.
 - v0.88 (01-Jan-2027): File names with / : and the like (Mac scans: "at 11/08/28 AM") are cleaned as they're dropped in; the browser can't write or list them. Vaccine records go to the Dogs line. A copy that fails is listed in the results.
 - v0.87 (01-Jan-2027): The first time a phone or iPad opens the e-Binder, a short version of that help shows once (`cfo.dev`, this device only), with a sign-in nudge if signed out.
 - v0.86 (01-Jan-2027): A graphic in that help: documents travel through the cloud folder, checkmarks through the Checklist.

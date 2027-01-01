@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.88',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.89',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ?new = practice copy: starts as a brand-new user every time, kept in memory only, with sign-in off, so the real checklist here and online is never read or changed
 const FRESH=/[?&]new(=|&|$)/.test(location.search),mem={},LS=FRESH?{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v},removeItem:k=>{delete mem[k]}}:null,store=()=>LS||localStorage;
 const lsGet=(k,d)=>{try{const v=JSON.parse(store().getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?store().removeItem(k):store().setItem(k,JSON.stringify(v))}catch{}};
@@ -59,13 +59,13 @@ function parseDay(s){
 }
 const due=p=>{const d=p.off&&val('s.'+p.off[0],'');return d?add(d,p.off[1]):''};
 // ---- expiration dates (binder): flagged when they run out before the trip ends
-const exps=i=>!i.exp||(i.id==='b-aiu'&&aiuQuiet())?[]:(i.exp==='subs'?subs(i):[['x','']]).map(s=>{const v=val('e.'+i.id+'.'+s[0],''),R=val('s.ret',''),D=R||val('s.dep',''),over=!!D&&D<today(),gone=v&&v<today()&&!over,bad=!!v&&(gone||(!!D&&v<D));
+const exps=i=>!i.exp?[]:(i.exp==='subs'?subs(i):[['x','']]).map(s=>{const v=val('e.'+i.id+'.'+s[0],''),R=val('s.ret',''),D=R||val('s.dep',''),over=!!D&&D<today(),gone=v&&v<today()&&!over,bad=!!v&&(gone||(!!D&&v<D));
   return{k:'e.'+i.id+'.'+s[0],s:s[0],l:s[1]&&subs(i).length>1?s[1]:'',v,bad,m:!v?'':(gone?(i.due?'Was due ':'Expired ')+dmy(v):(i.due?'Due ':'Expires ')+dmy(v)+(bad?', before you '+(R?'return':'depart'):''))}});
 const lapse=i=>exps(i).some(x=>x.bad);
 // a binder check doesn't count for a trip that the item won't last through. The stored check stays, so it still counts for an earlier trip.
 const ranOut=(i,s)=>exps(i).some(x=>x.bad&&(i.exp!=='subs'||x.s===s));
 // renewed: a new date for something that had run out asks for a fresh check, because the copy in the binder is the old one
-function setDay(k,v){const m=/^e\.(.+)\.([a-z]+)$/.exec(k),i=m&&all().find(z=>z.id===m[1]),was=i&&ranOut(i,m[2]);set(k,v);if(!was||ranOut(i,m[2]))return;
+function setDay(k,v){const m=/^e\.(.+)\.([a-z]+)$/.exec(k),i=m&&all().find(z=>z.id===m[1]),was=i&&ranOut(i,m[2]);set(k,v);if(!was||ranOut(i,m[2]))return;if(m[1]==='b-aiu')set('s.aiu.folio','');
   const l=(i.exp==='subs'?[[m[2]]]:i.subs||[['x']]).map(s=>'c.'+i.id+'.'+s[0]).filter(c=>val(c,0));l.forEach(c=>set(c,0));if(l.length)say('Date saved. Check it off again once the new copy is in your folder.')}
 // what runs out before the open trip ends; null = no trip to check (no dates, over, or dates the wrong way round)
 function flags(){const d=val('s.dep',''),R=val('s.ret','')||d;if(!R||R<today()||d>R)return null;const list=[],none=[];
@@ -94,7 +94,7 @@ function row(i,p){
 ${i.subs&&ss.length>1?`<div class="subs">${ss.map(x=>`<label class="sb"><input type="checkbox" data-c="${E(i.id)}" data-s="${x[0]}"${chk(i,x[0])>=rev(i)?' checked':''}><span>${E(x[1])}</span></label>`).join('')}</div>`:''}
 ${s.stale?`<p class="chg">Changed ${dmy(i.revDate)}: ${E(i.revNote||'')} Please recheck.</p>`:''}
 ${exps(i).filter(x=>x.v).map(x=>`<p class="${x.bad?'chg':'exd'}">${x.l?x.l+': ':''}${x.m}</p>`).join('')}
-${bnLine(i)}${!op&&note?`<p class="nt">${E(note)}</p>`:''}
+${i.id==='b-aiu'?aiuTell(i):''}${bnLine(i)}${!op&&note?`<p class="nt">${E(note)}</p>`:''}
 ${op?`<div class="det">${i.d?`<p>${i.d}</p>`:''}${i.ver?`<p class="fine">Checked against ${L(E(i.src[1]),E(i.src[0]))} on ${dmy(i.ver)}.</p>`:''}
 ${i.exp?`<div class="dates">${exps(i).map(x=>dateF(x.k,x.v,(i.xl||'Expires')+(x.l?' ('+x.l+')':''))).join('')}</div>`:''}
 ${i.id==='b-aiu'?aiuMore():''}${i.aoe?`<label class="nl aoe">Your US AOE, for its fact sheet link<span><input type="text" id="usaoe" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="US arrival airport" value="${E(val('s.aoe',''))}"></span></label>`:''}
@@ -103,6 +103,8 @@ ${i.id==='b-aiu'?aiuMore():''}${i.aoe?`<label class="nl aoe">Your US AOE, for it
 }
 // with an AIU that lasts through the trip there's nothing to apply for, unless this trip already did
 const mine=i=>applies(i.when)&&!hidden(i)&&!(i.id==='b-aiu'&&aiuMode()==='apply')&&!(i.id==='aiu'&&aiuOk()&&!chk(i,'sent')&&!chk(i,'conf'));
+// shown on the list, though not counted, while there's no permit that covers this trip
+const aiuRow=i=>i.id==='b-aiu'&&applies(i.when)&&!hidden(i);
 let gsReady=false;
 function draw(){
   if(gsReady)setTimeout(gsDraw,0);   // the Getting Started note
@@ -121,13 +123,13 @@ function draw(){
   $('tapwhat').innerHTML=isNew()?'<b>First, tap what applies.</b> Your e-Binder and the lists below adjust.':'Tap what applies. The list below adjusts.';
   $('cwarn').hidden=!(on('ca')&&on('bmed'));
   $('dwarn').textContent=D[0]&&D[1]&&D[1]<D[0]?'Your return is before your departure.':'';
-  const F=val('s.folder',''),STD=()=>`<div class="folder">${F&&!folderEdit?`<a class="btn primary" href="${E(F)}" target="_blank" rel="noopener">Open my cloud folder</a><button type="button" class="btn" id="fedit">Change</button>`:`<label class="nl">Your cloud folder’s link (Google Drive, iCloud, Dropbox…)<input type="text" id="folder" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" maxlength="480" placeholder="https://…" value="${E(F)}"></label><span class="err" id="ferr" role="status"></span>`}</div>`,intro=`${bnNews()}${pkCan?pkFolderUi(STD(),F):`<div class="pkfo"><p class="pkft"><b>Your documents</b></p><p>Keep your documents in one folder, and check each one off below once it’s there.</p>${STD()}<p class="hint">Your computer, in Chrome or Edge, can find your documents and check them off for you. Here, you check them off. <button type="button" class="lnk go" data-dev="1">Adding a document on the trip, and more</button></p></div>`}
+  const F=val('s.folder',''),STD=()=>`<div class="folder">${F&&!folderEdit?`<a class="btn primary" href="${E(F)}" target="_blank" rel="noopener">Open my cloud folder</a><button type="button" class="btn" id="fedit">Change</button>`:`<label class="nl">Your cloud folder’s link (Google Drive, iCloud, Dropbox…)<input type="text" id="folder" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" maxlength="480" placeholder="https://…" value="${E(F)}"></label><span class="err" id="ferr" role="status"></span>`}</div>`,intro=`${bnNews()}${pkCan?pkFolderUi(STD(),F):`<div class="pkfo"><p class="pkft"><b>Your documents</b></p><p>Keep your documents in one folder, and check each one off below once it’s there. ${F?'':'There’s no folder to select on this device; save its link, and a button here will open it.'}</p>${STD()}<p class="hint">Your computer, in Chrome or Edge, can find your documents and check them off for you. Here, you check them off. <button type="button" class="lnk go" data-dev="1">Adding a document on the trip, and more</button></p></div>`}
 <p class="hint">Your checkmarks carry over to each new trip, except for anything that runs out before that trip ends.</p>`;
   const html=PHASES.map((p,n)=>{
-    const its=L0.filter(i=>i.p===p.id),a=its.filter(mine),d=a.filter(i=>st(i).done).length,shown=view==='all'?its:view==='todo'?a.filter(i=>!st(i).done||open.has(i.id)||lapse(i)):a;
+    const its=L0.filter(i=>i.p===p.id),a=its.filter(mine),d=a.filter(i=>st(i).done).length,shown=view==='all'?its:view==='todo'?its.filter(i=>mine(i)&&!st(i).done||(mine(i)||aiuRow(i))&&(open.has(i.id)||lapse(i))):its.filter(i=>mine(i)||aiuRow(i));
     const d0=due(p),dd=p.days&&d0?add(d0,1):d0,lateD=k=>d0&&a.some(i=>!i.day===!k&&!st(i).done)&&(k?dd:d0)<today(),late=p.days?lateD(0)||lateD(1):dd&&d<a.length&&dd<today(),f=folded(p.id),x=p.keep?a.filter(lapse).length:0;let g='';
     return `<section class="step${f?' fold':''}" id="p-${p.id}"><button type="button" class="step-head" data-f="${p.id}" aria-expanded="${!f}">${p.keep?'<svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>':`<span class="step-num">${n+1}</span>`}${chev}<h2>${p.t}</h2><span class="step-sub">${dd?`<span class="${late?'am':''}">${p.id==='two'?'by ':''}${dmy(dd)}</span> · `:''}${d===a.length&&a.length?p.keep?'✓ all ready':'✓ all done':`${d} of ${a.length}${p.keep?' ready':''}`}${x?` · ${x} expiring`:''}${p.id==='two'&&on('mx')?aiuSub():''}</span>${p.keep&&f&&d<a.length?`<span class="cta${fold.bind===undefined?' pulse':''}">${d?'Open to continue':'Open to get started'}</span>`:''}</button>${p.keep?`<p class="lead">${isNew()?'<b>Set up your trip below, then start here.</b> ':f&&!d?'<b>Start here.</b> ':''}<b>It’s all about the documents.</b> Collect them in your e-Binder, and everything flows from there: ${on('mx')?'your AIU application, your Enhanced AFAC Flight Plans and ':''}your paper copies. A checkmark means the document is <b>current</b>, and <b>in your folder</b>.</p>`:''}
-<div class="bd">${p.keep?intro+caBox(its)+legend(its.filter(mine)):''}${p.hint?`<p class="hint">${p.hint}</p>`:''}<ul class="items${p.two?' two':''}">${shown.filter(i=>!(i.id==='b-aiu'&&aiuMode()==='apply')).map(i=>{const y=p.days&&dayOf(i,p),G=y?y.t:i.g,h=G&&G!==g?`<li class="grp"><h3>${g=G}${y&&y.d?` <span class="${lateD(i.day)?'am':'gd'}">${dmy(y.d)}</span>`:''}</h3></li>`:'';return h+(i.id==='aiu'&&pkBox()?`<li>${pkBox()}</li>`:'')+row(i,p)}).join('')||`<li class="nil">${view==='todo'?'Nothing left to do here.':'Nothing here.'}</li>`}</ul>
+<div class="bd">${p.keep?intro+caBox(its)+legend(its.filter(mine)):''}${p.hint?`<p class="hint">${p.hint}</p>`:''}<ul class="items${p.two?' two':''}">${shown.map(i=>{const y=p.days&&dayOf(i,p),G=y?y.t:i.g,h=G&&G!==g?`<li class="grp"><h3>${g=G}${y&&y.d?` <span class="${lateD(i.day)?'am':'gd'}">${dmy(y.d)}</span>`:''}</h3></li>`:'';return h+(i.id==='aiu'&&pkBox()?`<li>${pkBox()}</li>`:'')+row(i,p)}).join('')||`<li class="nil">${view==='todo'?'Nothing left to do here.':'Nothing here.'}</li>`}</ul>
 <form class="addf" data-p="${p.id}"><input type="text" maxlength="120" placeholder="Add your own item" aria-label="Add your own item to ${p.t}"><button class="btn sm">Add</button></form>${p.keep?bnClrUi():''}</div></section>`});$('binder').innerHTML=html[0];$('phases').innerHTML=html.slice(1).join('');
   aoeField();
   document.querySelectorAll('[data-half]').forEach(x=>x.indeterminate=true);
@@ -150,7 +152,7 @@ document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
   if(d.cal){setDay(d.cal,x.value);draw()}
   if(d.date){const v=parseDay(x.value);x.closest('.df').querySelector('.err').textContent=v===null?'Type a date like 09-Jan-2027':'';if(v!==null){setDay(d.date,v);x.value=v?dmy(v):'';later(calm)}}
   if(x.id==='usaoe'&&!x.dataset.on){x.value=aoeCode(x.value);setAoe(x.value)}
-  if(x.id==='folder'){const v=x.value.trim(),ok=!v||/^https:\/\/[^\s"'<>]+\.[^\s"'<>]+$/i.test(v);$('ferr').textContent=ok?'':'Paste the whole link, starting with https://';if(ok){set('s.folder',v);folderEdit=false;x.blur();later(calm)}}
+  if(x.id==='folder'){const v=x.value.trim(),ok=!v||/^https:\/\/[^\s"'<>]+\.[^\s"'<>]+$/i.test(v);$('ferr').textContent=ok?'':'Paste the whole link, starting with https://';if(ok){set('s.folder',v);lsSet('cfo.fl',null);folderEdit=false;x.blur();later(calm)}}
 });
 // a finish date's calendar starts at its start date, so it opens on that month and earlier days can't be picked. Typing still takes any date.
 const FROM={'s.ret':'s.dep','s.own.d2':'s.own.d1'};
