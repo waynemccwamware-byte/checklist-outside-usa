@@ -21,7 +21,7 @@ function gsArrows(){const v=$('gsa'),n=$('gs');if(n.hidden||n.classList.contains
   v.innerHTML=go.map(([a,b,c,e],i)=>{if(dn[i]||under[i])return'';const t=Math.atan2(e[1]-c[1],e[0]-c[0]),h=(q,L)=>`${(e[0]-L*Math.cos(t+q)).toFixed(1)} ${(e[1]-L*Math.sin(t+q)).toFixed(1)}`,p=i===2&&wide&&S.r<N.l?`M${a}C${[N.r-6,N.t-12]} ${[M-3,N.t-14]} ${[M-3,N.t-40]}L${[M-3,H.t+4]}C${[M-3,S.y+4]} ${[M-14,S.y]} ${[M-46,S.y]}L${e}M`:i||wide?`M${a}C${b} ${c} ${e}M`:`M${a}C${[N.l-30,st[0].y+4]} ${[-6,st[0].y+30]} ${[-6,st[0].y+90]}L${[-6,d0.y-50]}C${[-6,d0.y-14]} ${[2,d0.y+4]} ${e}M`;const p2=p+`${h(.5,15)}L${e}L${h(-.62,13)}`;return`<path class="h" d="${p2}"/><path d="${p2}"/><circle cx="${a[0]}" cy="${a[1]}" r="14"/><text x="${a[0]}" y="${a[1]+6.6}">${i+1}</text>`}).join('')}
 document.querySelectorAll('[data-gs]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.gs;
   if(k==='trip'){fold.trip=false;foldFixed();draw();$('dep').scrollIntoView({behavior:'smooth',block:'center'});$('dep').focus({preventScroll:true})}
-  else if(k==='bind'){fold.bind=false;lsSet('cfo.fold',fold);draw();$('p-bind').scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(k==='bind'){fold.bind=false;lsSet('cfo.fold',fold);draw();$('p-bind').scrollIntoView({behavior:'smooth',block:'start'});devFirst()}
   else $('stop').click()}));
 $('gs-x').onclick=()=>{gs.x=1;lsSet('cfo.gs',gs);$('gs').hidden=true;document.body.classList.remove('gson');gsArrows()};
 new ResizeObserver(gsArrows).observe(document.querySelector('.rig'));document.fonts?.ready.then(gsArrows);

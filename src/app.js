@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.86',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.87',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ?new = practice copy: starts as a brand-new user every time, kept in memory only, with sign-in off, so the real checklist here and online is never read or changed
 const FRESH=/[?&]new(=|&|$)/.test(location.search),mem={},LS=FRESH?{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v},removeItem:k=>{delete mem[k]}}:null,store=()=>LS||localStorage;
 const lsGet=(k,d)=>{try{const v=JSON.parse(store().getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?store().removeItem(k):store().setItem(k,JSON.stringify(v))}catch{}};
@@ -159,7 +159,12 @@ document.addEventListener('pointerdown',e=>{const d=e.target,k=d.dataset?.cal;if
 // iPhone and iPad ignore min and open on today, so the calendar is given the start date to open on. Closed without picking another day = that day, as iOS does with today.
 document.addEventListener('change',e=>{e.target.seed=''},true);
 document.addEventListener('focusout',e=>{const d=e.target,s=d.seed;if(!s)return;d.seed='';if(d.value===s)d.dispatchEvent(new Event('change',{bubbles:true}))});
-$('dev-x').onclick=()=>$('f-dev').close();document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dev]'),D=$('f-dev');if(!b)return;if(b.dataset.dev==='x')return D.close();D.showModal();D.querySelector('.dsc').scrollTop=0;D.querySelector('.dsc').hint?.()});
+// computer, phone and iPad: the whole story from its link; a short one, once, when a phone or iPad first opens the e-Binder
+const isPhone=()=>iOS||/Android/i.test(navigator.userAgent);
+function devShow(brief){const D=$('f-dev'),S=D.querySelector('.dsc');D.classList.toggle('brief',brief);$('dev-all').hidden=!brief;$('dev-ok').textContent=brief?'Got it':'Done';$('dev-si').hidden=!isPhone()||sync.inn();if(!D.open)D.showModal();S.scrollTop=0;S.hint?.()}
+const devFirst=()=>{if(isPhone()&&!lsGet('cfo.dev',0)&&!$('f-dev').open)devShow(true)};
+$('f-dev').addEventListener('close',()=>lsSet('cfo.dev',1));$('dev-x').onclick=()=>$('f-dev').close();
+document.addEventListener('click',e=>{const k=e.target.closest?.('[data-dev]')?.dataset.dev;if(!k)return;if(k==='1')return devShow(false);if(k==='all')return devShow(false);$('f-dev').close();if(k==='in')$('stop').click()});
 document.addEventListener('click',e=>{const d=e.target;if(d.dataset?.cal)try{d.showPicker()}catch{}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.o){open.has(d.o)?open.delete(d.o):open.add(d.o);redraw(`[data-o="${CSS.escape(d.o)}"]`)}
