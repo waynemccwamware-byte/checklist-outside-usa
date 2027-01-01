@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.71',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.72',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ?new = practice copy: starts as a brand-new user every time, kept in memory only, with sign-in off, so the real checklist here and online is never read or changed
 const FRESH=/[?&]new(=|&|$)/.test(location.search),mem={},LS=FRESH?{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v},removeItem:k=>{delete mem[k]}}:null,store=()=>LS||localStorage;
 const lsGet=(k,d)=>{try{const v=JSON.parse(store().getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?store().removeItem(k):store().setItem(k,JSON.stringify(v))}catch{}};
@@ -14,7 +14,7 @@ const TEST=/[?&]test(=|&|$)/.test(location.search);
 let doc=lsGet('cfo.doc',{}),view=lsGet('cfo.view','mine'),fold=lsGet('cfo.fold',{}),open=new Set();
 let cur=lsGet('cfo.cur',null);   // the trip open on this device
 const BIND=new Set(ITEMS.filter(i=>i.p==='bind').map(i=>i.id)),inBind=id=>id.startsWith('u.')?doc[id]?.v?.p==='bind':BIND.has(id);
-const K=k=>{if(cur==='0'||/^(first$|trip$|[ehu]\.|tr\.|s\.folder$|s\.(lopa|me|own)\.)/.test(k))return k;const m=/^[cn]\.(u\.[a-z0-9]+|[^.]+)/.exec(k);return m&&inBind(m[1])?k:'t.'+cur+'.'+k};
+const K=k=>{if(cur==='0'||/^(first$|trip$|[ehu]\.|tr\.|s\.folder$|s\.(lopa|me|own|aiu)\.)/.test(k))return k;const m=/^[cn]\.(u\.[a-z0-9]+|[^.]+)/.exec(k);return m&&inBind(m[1])?k:'t.'+cur+'.'+k};
 const val=(k,d)=>{const e=doc[K(k)];return e?e.v:d};
 const trips=()=>{const l=Object.keys(doc).filter(k=>/^tr\./.test(k)&&k!=='tr.0'&&doc[k].v).map(k=>k.slice(3));if(!doc['tr.0']||doc['tr.0'].v!==null||!l.length)l.unshift('0');
   const D=t=>[of(t,'s.dep'),of(t,'s.ret')||of(t,'s.dep')],past=t=>{const e=D(t)[1];return!!e&&e<today()},w=t=>(past(t)?'2':D(t)[0]?'0'+D(t)[0]:'1');
@@ -31,10 +31,10 @@ const rev=i=>i.rev||1;const subs=i=>(i.subs||[['x','']]).filter(s=>!s[2]||on(s[2
 const own=()=>Object.keys(doc).filter(k=>k.startsWith('u.')&&doc[k].v).map(k=>({id:k,own:1,exp:doc[k].v.p==='bind'?1:0,p:doc[k].v.p==='day'?'ret':doc[k].v.p,t:doc[k].v.t,k:doc[k].t})).sort((a,b)=>a.id<b.id?-1:1);
 const desc=i=>{for(const k in i.sc||{})if(on(k))return i.sc[k];return i.s||''};
 const hidden=i=>!!val('h.'+i.id,0);
-const st=i=>{const v=subs(i).map(s=>chk(i,s[0])),done=v.every(x=>x>=rev(i)),stale=v.some(x=>x&&x<rev(i));return{done,stale,some:v.some(x=>x>=rev(i))}};
+const st=i=>{if(TEST&&i.id==='b-aiu')return aiuSt(i);const v=subs(i).map(s=>chk(i,s[0])),done=v.every(x=>x>=rev(i)),stale=v.some(x=>x&&x<rev(i));return{done,stale,some:v.some(x=>x>=rev(i))}};
 const aoeCode=c=>{c=String(c||'').toUpperCase().trim();return/^[A-Z]{3}$/.test(c)?'K'+c:/^[A-Z0-9]{3,4}$/.test(c)?c:''};
 const alt=i=>{const x=alt0(i);return on('ca')&&(x.cd||x.need)?{...x,d:[x.d,x.cd].filter(Boolean).join(' '),rare:x.need?0:x.rare}:x};
-const alt0=i=>{if(i.aoe&&val('s.aoe','')){const c=val('s.aoe');return{...i,s:c+': phone or email',go:[c+' fact sheet',CBPFS+'?field_airport_code_value='+encodeURIComponent(c)]}}for(const k in i.alt||{})if(on(k))return{...i,...i.alt[k]};return i};
+const alt0=i=>{if(TEST&&i.id==='b-aiu')return aiuItem(i);if(i.aoe&&val('s.aoe','')){const c=val('s.aoe');return{...i,s:c+': phone or email',go:[c+' fact sheet',CBPFS+'?field_airport_code_value='+encodeURIComponent(c)]}}for(const k in i.alt||{})if(on(k))return{...i,...i.alt[k]};return i};
 // BasicMed on and Canada only: the BasicMed line is out. FAA Medical Certificate (b-fmed) has its own check and date, so BasicMed's never pass for it.
 const all=()=>[...ITEMS.filter(i=>i.id!=='b-med'||!(on('bmed')&&on('ca')&&!on('mx'))).map(alt),...own()].sort((a,b)=>(a.day||0)-(b.day||0));   // same-day items go after the day-before ones
 // the subheading in a section with days; its date turns amber when something under it is left undone and the day has passed
@@ -59,7 +59,7 @@ function parseDay(s){
 }
 const due=p=>{const d=p.off&&val('s.'+p.off[0],'');return d?add(d,p.off[1]):''};
 // ---- expiration dates (binder): flagged when they run out before the trip ends
-const exps=i=>!i.exp?[]:(i.exp==='subs'?subs(i):[['x','']]).map(s=>{const v=val('e.'+i.id+'.'+s[0],''),R=val('s.ret',''),D=R||val('s.dep',''),over=!!D&&D<today(),gone=v&&v<today()&&!over,bad=!!v&&(gone||(!!D&&v<D));
+const exps=i=>!i.exp||(TEST&&i.id==='b-aiu'&&aiuQuiet())?[]:(i.exp==='subs'?subs(i):[['x','']]).map(s=>{const v=val('e.'+i.id+'.'+s[0],''),R=val('s.ret',''),D=R||val('s.dep',''),over=!!D&&D<today(),gone=v&&v<today()&&!over,bad=!!v&&(gone||(!!D&&v<D));
   return{k:'e.'+i.id+'.'+s[0],s:s[0],l:s[1]&&subs(i).length>1?s[1]:'',v,bad,m:!v?'':(gone?(i.due?'Was due ':'Expired ')+dmy(v):(i.due?'Due ':'Expires ')+dmy(v)+(bad?', before you '+(R?'return':'depart'):''))}});
 const lapse=i=>exps(i).some(x=>x.bad);
 // a binder check doesn't count for a trip that the item won't last through. The stored check stays, so it still counts for an earlier trip.
@@ -96,7 +96,8 @@ ${i.aoe?`<label class="nl aoe">Your US AOE, for its fact sheet link<span><input 
 <label class="nl">Your note<textarea data-n="${E(i.id)}" rows="2" maxlength="500">${E(note)}</textarea></label>
 <button type="button" class="btn sm" ${i.own?`data-del="${E(i.id)}">Delete this item`:`data-h="${E(i.id)}">${hid?'Put back on my list':'Hide from my list'}`}</button></div>`:''}</li>`;
 }
-const mine=i=>applies(i.when)&&!hidden(i);
+// with an AIU that lasts through the trip there's nothing to apply for, unless this trip already did
+const mine=i=>applies(i.when)&&!hidden(i)&&!(TEST&&i.id==='aiu'&&aiuOk()&&!chk(i,'sent')&&!chk(i,'conf'));
 let gsReady=false;
 function draw(){
   if(gsReady)setTimeout(gsDraw,0);   // the Getting Started note
@@ -122,8 +123,8 @@ ${pkFolderUi(`<div class="folder">${F&&!folderEdit?`<a class="btn primary" href=
   const html=PHASES.map((p,n)=>{
     const its=L0.filter(i=>i.p===p.id),a=its.filter(mine),d=a.filter(i=>st(i).done).length,shown=view==='all'?its:view==='todo'?a.filter(i=>!st(i).done||open.has(i.id)||lapse(i)):a;
     const d0=due(p),dd=p.days&&d0?add(d0,1):d0,lateD=k=>d0&&a.some(i=>!i.day===!k&&!st(i).done)&&(k?dd:d0)<today(),late=p.days?lateD(0)||lateD(1):dd&&d<a.length&&dd<today(),f=folded(p.id),x=p.keep?a.filter(lapse).length:0;let g='';
-    return `<section class="step${f?' fold':''}" id="p-${p.id}"><button type="button" class="step-head" data-f="${p.id}" aria-expanded="${!f}">${p.keep?'<svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>':`<span class="step-num">${n+1}</span>`}${chev}<h2>${p.t}</h2><span class="step-sub">${dd?`<span class="${late?'am':''}">${p.id==='two'?'by ':''}${dmy(dd)}</span> · `:''}${d===a.length&&a.length?p.keep?'✓ all ready':'✓ all done':`${d} of ${a.length}${p.keep?' ready':''}`}${x?` · ${x} expiring`:''}${p.keep&&TEST&&on('mx')&&pkState()?pkState().old?' · AIU PDF needs rebuilding':' · AIU PDF built ✓':''}</span>${p.keep&&f&&d<a.length?`<span class="cta${fold.bind===undefined?' pulse':''}">${d?'Open to continue':'Open to get started'}</span>`:''}</button>${p.keep?`<p class="lead">${isNew()?'<b>Set up your trip below, then start here.</b> ':f&&!d?'<b>Start here.</b> ':''}It’s all about the documents. Keep them in one cloud folder, and the paper copies flow from there.</p>`:''}
-<div class="bd">${p.keep?intro+pkBox()+caBox(its):''}${p.hint?`<p class="hint">${p.hint}</p>`:''}<ul class="items${p.two?' two':''}">${shown.map(i=>{const y=p.days&&dayOf(i,p),G=y?y.t:i.g,h=G&&G!==g?`<li class="grp"><h3>${g=G}${y&&y.d?` <span class="${lateD(i.day)?'am':'gd'}">${dmy(y.d)}</span>`:''}</h3></li>`:'';return h+row(i,p)}).join('')||`<li class="nil">${view==='todo'?'Nothing left to do here.':'Nothing here.'}</li>`}</ul>
+    return `<section class="step${f?' fold':''}" id="p-${p.id}"><button type="button" class="step-head" data-f="${p.id}" aria-expanded="${!f}">${p.keep?'<svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>':`<span class="step-num">${n+1}</span>`}${chev}<h2>${p.t}</h2><span class="step-sub">${dd?`<span class="${late?'am':''}">${p.id==='two'?'by ':''}${dmy(dd)}</span> · `:''}${d===a.length&&a.length?p.keep?'✓ all ready':'✓ all done':`${d} of ${a.length}${p.keep?' ready':''}`}${x?` · ${x} expiring`:''}${p.keep&&TEST&&on('mx')?aiuSub():''}</span>${p.keep&&f&&d<a.length?`<span class="cta${fold.bind===undefined?' pulse':''}">${d?'Open to continue':'Open to get started'}</span>`:''}</button>${p.keep?`<p class="lead">${isNew()?'<b>Set up your trip below, then start here.</b> ':f&&!d?'<b>Start here.</b> ':''}It’s all about the documents. Keep them in one cloud folder, and the paper copies flow from there.</p>`:''}
+<div class="bd">${p.keep?intro+pkBox()+caBox(its):''}${p.hint?`<p class="hint">${p.hint}</p>`:''}<ul class="items${p.two?' two':''}">${shown.filter(i=>!(TEST&&i.id==='b-aiu')).map(i=>{const y=p.days&&dayOf(i,p),G=y?y.t:i.g,h=G&&G!==g?`<li class="grp"><h3>${g=G}${y&&y.d?` <span class="${lateD(i.day)?'am':'gd'}">${dmy(y.d)}</span>`:''}</h3></li>`:'';return h+row(i,p)}).join('')||`<li class="nil">${view==='todo'?'Nothing left to do here.':'Nothing here.'}</li>`}</ul>
 <form class="addf" data-p="${p.id}"><input type="text" maxlength="120" placeholder="Add your own item" aria-label="Add your own item to ${p.t}"><button class="btn sm">Add</button></form></div></section>`});$('binder').innerHTML=html[0];$('phases').innerHTML=html.slice(1).join('');
   aoeField();
   document.querySelectorAll('[data-half]').forEach(x=>x.indeterminate=true);
@@ -175,7 +176,7 @@ function dropTrip(t){const keep=structuredClone(doc),was=cur;set('tr.'+t,null);d
 $('newtrip').onclick=()=>{openTrip(cur);const was=cur,pre=cur==='0'?'':'t.'+cur+'.',sp='s.';
   if(!val('s.dep','')&&!val('s.ret','')&&!all().some(i=>!kept(i)&&subs(i).some(s=>chk(i,s[0])))){draw();$('dep').focus();return say('This trip is still blank. Add its dates to use it.')}
   if(trips().length>=30)return say('That’s 30 trips. Delete an old one first.');
-  const setup=Object.keys(doc).filter(k=>k.startsWith(pre+sp)).map(k=>k.slice(pre.length)).filter(k=>!/^s\.(dep|ret|folder|(lopa|me|own|cbp|pkg)\..*)$/.test(k)).map(k=>[k,doc[pre+k].v]),t=Date.now().toString(36);
+  const setup=Object.keys(doc).filter(k=>k.startsWith(pre+sp)).map(k=>k.slice(pre.length)).filter(k=>!/^s\.(dep|ret|folder|(lopa|me|own|cbp|pkg|aiu)\..*)$/.test(k)).map(k=>[k,doc[pre+k].v]),t=Date.now().toString(36);
   set('tr.'+t,Date.now());openTrip(t);setup.forEach(([k,v])=>set(k,v));fold.trip=false;lsSet('cfo.fold',fold);foldFixed();draw();
   say('New trip started. Your other trips are saved under Your trips.',()=>{dropTrip(t);openTrip(was);draw()})};
 $('deltrip').onclick=()=>{const n=tname(cur),t=cur;openTrip(cur);const undo=dropTrip(t);draw();say('Deleted: '+n+'. Your binder is untouched.',undo)};
