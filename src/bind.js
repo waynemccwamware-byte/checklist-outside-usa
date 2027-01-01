@@ -1,6 +1,6 @@
 // ---- the e-Binder: the pilot's folder fills the Binder's lines. A check means the document is current and in the folder.
 // Files are recognized by name and stay on this computer; only the checks and dates sync. Kept on this computer: cfo.bn = what the last look found, cfo.bnm = files placed by hand, cfo.bnk = dates the pilot turned down
-let bn=lsGet('cfo.bn',null),bnP=null,bnBusy='',bnNo=false,bnRW=false;   // bnRW = the browser already lets this site write in the folder
+let bnClrAsk=false,bnMute=false,bn=lsGet('cfo.bn',null),bnP=null,bnBusy='',bnNo=false,bnRW=false;   // bnRW = the browser already lets this site write in the folder
 const bnNorm=n=>' '+n.replace(/\.[a-z0-9]{2,4}$/i,'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/(\d)([a-z])/gi,'$1 $2').replace(/([a-z])(\d)/gi,'$1 $2').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ')+' ';
 // name -> [Binder line, which one of its boxes]. The first match wins, so the narrow ones come first
 const BNG=[['b-aiu',aiuRec,'rec'],['b-aiu',aiuPerm,'perm'],['b-elt',/ elt | 406 |beacon| noaa /],['b-bmed',/basic ?med.*(mexic| mx |afac|recogni|recono)|(mexic| mx |afac).*basic ?med/],['b-med',/medical| basic ?med| bmed | cmec |medico/],['b-lopa',/ lopa |seating|cabin layout/],
@@ -28,15 +28,15 @@ async function bnText(h,us){const f=await h.getFile();if(f.size>15e6)return'';co
 // ---- one look through the folder's files. New or changed files check their line off, unless the document has run out; a line the pilot unchecked stays so until its file changes
 const bnKey=x=>x[0]+'|'+x[2],bnHere=()=>!!(pkCan&&pkDocs&&bn&&bn.d===pkDocs.name),bnOf=id=>bnHere()&&bn.f[id]||[],bnSave=()=>lsSet('cfo.bn',bn);
 const bnTx=new Set();let bnQ=Promise.resolve();const bnScan=it=>bnQ=bnQ.catch(()=>{}).then(()=>bnLook(it));   // one look at a time
-async function bnLook(it){const old=bn&&bn.d===pkDocs.name?bn:null,was=new Set(Object.values(old?.f||{}).flat().map(bnKey)),dt={};Object.values(old?.f||{}).flat().forEach(x=>dt[bnKey(x)]=[x[3],x[4]]);
+async function bnLook(it){const old=bn&&bn.d===pkDocs.name?bn:null,clr=+val('s.bn.clr',0)||0,was=new Set(clr>(old?.clr||0)?[]:Object.values(old?.f||{}).flat().map(bnKey)),dt={};Object.values(old?.f||{}).flat().forEach(x=>dt[bnKey(x)]=[x[3],x[4]]);
   const M=lsGet('cfo.bnm',{}),f={},loose=[],L=all(),hit=[],F=it.filter(h=>h.kind==='file'&&!pkOwn(h));let n=0;
   for(const h of F){if(!pkIn(h.name))continue;const g=bnGuess(h.name);if(!g){if(M[h.name]!=='x')loose.push(h.name);continue}let z;try{z=await h.getFile()}catch{continue}
     const x=[h.name,g[1],z.size+'.'+z.lastModified],nd=bnNameDate(h.name),o=dt[bnKey(x)];[x[3],x[4]]=nd?[nd,'n']:o||['',''];(f[g[0]]??=[]).push(x);n++}
   const gone={};for(const id in{...old?.gone,...old?.f}){const w=old.f[id]?.length?old.f[id].map(x=>x[0]):old.gone?.[id];if(w&&!f[id]&&L.some(i=>i.id===id&&subs(i).some(s=>chk(i,s[0]))))gone[id]=w}
-  bn={d:pkDocs.name,f,loose,gone,n,all:F.length};bnSave();
+  bn={d:pkDocs.name,f,loose,gone,n,all:F.length,clr:Math.max(clr,old?.clr||0)};bnSave();
   const back=[];for(const id in f){const i=L.find(z=>z.id===id);if(!i||id==='b-aiu'&&aiuMode()!=='have')continue;for(const x of f[id]){if(was.has(bnKey(x)))continue;const S=subs(i),s=S.find(z=>z[0]===x[1])||S[0];if(!s||x[3].length===10&&x[3]<today()||i.exp&&ranOut(i,s[0])||id==='b-aiu'&&x[1]==='perm'&&aiuSc.n===1||chk(i,s[0])>=rev(i))continue;
     back.push(['c.'+id+'.'+s[0],val('c.'+id+'.'+s[0],0)]);set('c.'+id+'.'+s[0],rev(i));hit.push(i.t)}}
-  const u=[...new Set(hit)];if(u.length)say((u.length>3?u.length+' documents':u.join(', '))+' found and checked off.',()=>{back.forEach(([k,v])=>set(k,v));draw()});
+  const u=[...new Set(hit)];if(u.length&&!bnMute)say((u.length>3?u.length+' documents':u.join(', '))+' found and checked off.',()=>{back.forEach(([k,v])=>set(k,v));draw()});
   // read once per file; the answer goes to whatever look is the latest by then
   for(const id in BNT)for(const x of f[id]||[]){const k=bnKey(x);if(x[4]||bnTx.has(k)||!/\.pdf$/i.test(x[0]))continue;bnTx.add(k);bnText(F.find(z=>z.name===x[0]),BNT[id]).catch(()=>'').then(d=>{const y=Object.values(bn.f).flat().find(z=>bnKey(z)===k);if(!y)return;y[3]=d;y[4]='t';bnSave();if(d&&ready)calm()})}
   try{bnRW=await pkDocs.queryPermission({mode:'readwrite'})==='granted'}catch{}
@@ -55,6 +55,14 @@ async function bnCopy(how=''){const P=bnP;if(!P||bnBusy)return;let g;try{g=await
   catch(e){bnBusy='';bnP=null;draw();say(e.name==='NotFoundError'?'That folder isn’t there any more. Select your folder again.':'Couldn’t copy into your folder: '+e.message)}}
 // each time the Binder is opened: look again. That tap also lets Chrome ask, but once refused it isn't asked again until the page is reloaded
 async function bnEnter(){if(!pkCan||!pkDocs||bnBusy)return;try{if((await pkDocs.queryPermission?.({mode:'read'})??'granted')!=='granted'){if(bnNo)return;if(!await pkAllow(pkDocs,'read')){bnNo=true;return}}await pkList([pkDocs])}catch(e){if(e.name==='NotFoundError')say(`Your ${pkDocs.name} folder isn’t there any more. Select it again.`)}}
+// ---- clear every e-Binder check, here and wherever it syncs, then look through the folder again. s.bn.clr = when, so that another computer's next look checks its files off afresh too
+const bnChecked=()=>Object.keys(doc).filter(k=>{const m=/^c\.(u\.[a-z0-9]+|[^.]+)/.exec(k);return m&&inBind(m[1])&&doc[k].v});
+async function bnClear(){const w=bnChecked().map(k=>[k,doc[k].v]),t0=val('s.bn.clr',0);bnClrAsk=false;w.forEach(x=>set(x[0],0));set('s.bn.clr',Date.now());draw();let ok=false;
+  if(pkCan&&pkDocs)try{if(await pkAllow(pkDocs,'read')){bnMute=true;await pkList([pkDocs]);ok=true}}catch{}finally{bnMute=false}
+  draw();const now=bnChecked(),L=new Set(now.map(k=>/^c\.(u\.[a-z0-9]+|[^.]+)/.exec(k)[1])).size;
+  say(ok?`Checks cleared. ${L===1?'1 document':L+' documents'} found in your folder and checked off.`:'Checks cleared.'+(pkCan&&pkDocs?' Tap Update to look through your folder.':''),()=>{const b=new Set(w.map(x=>x[0]));bnChecked().filter(k=>!b.has(k)).forEach(k=>set(k,0));w.forEach(x=>set(x[0],x[1]));set('s.bn.clr',t0);draw()})}
+function bnClrUi(){if(!bnClrAsk)return bnChecked().length?`<p class="bnc"><button type="button" class="lnk go" id="bnc-ask">${pkCan&&pkDocs?'Clear checks and search again':'Clear all checks'}</button></p>`:'';
+  return`<div class="bnq" style="margin-top:10px"><p><b>Clear all e-Binder checks?</b> They’re shared by all your trips${sync.inn()?' and all your devices':''}. ${pkCan&&pkDocs?'Then your folder is searched and what’s there is checked off again. ':''}Your files, expiration dates and notes stay.</p><div class="btns"><button type="button" class="btn sm primary" id="bnc-go">${pkCan&&pkDocs?'Clear and search again':'Clear all checks'}</button><button type="button" class="btn sm" id="bnc-x">Cancel</button></div></div>`}
 // ---- drawing
 const bnDocs=()=>all().filter(i=>kept(i)&&mine(i)&&i.id!=='b-pexp');   // every line that's a document; Passport Expiration is only a date
 const bnT=(id,s)=>{if(id==='b-aiu')return s==='rec'?'AIU receipt':'AIU permit';const i=all().find(z=>z.id===id);return i?i.t+(s==='sic'?' (copilot)':s==='es'?' (Spanish)':s==='full'?': full logbook':s==='ann'?': annual':''):''};
@@ -87,6 +95,7 @@ ${online}</div>`}
     if(b.id==='bn-go')bnCopy();if(b.id==='bn-rep')bnCopy('replace');if(b.id==='bn-both')bnCopy('both');if(b.id==='bn-x'){bnP=null;draw()}
     const use=l=>{const w=l.flatMap(a=>[a.k,...subs(a.i).map(s=>'c.'+a.i.id+'.'+s[0])]).map(k=>[k,val(k,k[0]==='c'?0:'')]);l.forEach(bnUse);draw();say(l.length===1?'Date saved.':l.length+' dates saved.',()=>{w.forEach(x=>set(x[0],x[1]));draw()})};
     if(d.bnu)use([A[d.bnu]]);if(b.id==='bn-all')use(A.filter(a=>a.d.length===10));if(d.bnn){const a=A[d.bnn];lsSet('cfo.bnk',{...lsGet('cfo.bnk',{}),[a.k]:a.d});draw()}
+    if(b.id==='bnc-ask'||b.id==='bnc-x'){bnClrAsk=b.id==='bnc-ask';redraw(bnClrAsk?'#bnc-x':'#bnc-ask')}if(b.id==='bnc-go')bnClear();
     if(b.id==='bn-ok'){lsSet('cfo.wn',0);draw()}
     if(b.id==='aiu-new')aiuSet(false)});
   document.addEventListener('change',e=>{const x=e.target;if(x.id==='bn-in'&&x.files.length)bnDrop(x.files);if(x.dataset.bnm&&x.value){lsSet('cfo.bnm',{...lsGet('cfo.bnm',{}),[x.dataset.bnm]:x.value});const go=h=>h&&pkList([h]).catch(()=>{});x.blur();pkLs?bnScan(pkLs.root).then(draw):pkAllow(pkDocs,'read').then(y=>y&&go(pkDocs)).catch(()=>{})}});

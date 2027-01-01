@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.77',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.78',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ?new = practice copy: starts as a brand-new user every time, kept in memory only, with sign-in off, so the real checklist here and online is never read or changed
 const FRESH=/[?&]new(=|&|$)/.test(location.search),mem={},LS=FRESH?{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v},removeItem:k=>{delete mem[k]}}:null,store=()=>LS||localStorage;
 const lsGet=(k,d)=>{try{const v=JSON.parse(store().getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?store().removeItem(k):store().setItem(k,JSON.stringify(v))}catch{}};
@@ -14,7 +14,7 @@ const TEST=/[?&]test(=|&|$)/.test(location.search);   // for features still bein
 let doc=lsGet('cfo.doc',{}),view=lsGet('cfo.view','mine'),fold=lsGet('cfo.fold',{}),open=new Set();
 let cur=lsGet('cfo.cur',null);   // the trip open on this device
 const BIND=new Set(ITEMS.filter(i=>i.p==='bind').map(i=>i.id)),inBind=id=>id.startsWith('u.')?doc[id]?.v?.p==='bind':BIND.has(id);
-const K=k=>{if(cur==='0'||/^(first$|trip$|[ehu]\.|tr\.|s\.folder$|s\.(lopa|me|own|aiu)\.)/.test(k))return k;const m=/^[cn]\.(u\.[a-z0-9]+|[^.]+)/.exec(k);return m&&inBind(m[1])?k:'t.'+cur+'.'+k};
+const K=k=>{if(cur==='0'||/^(first$|trip$|[ehu]\.|tr\.|s\.folder$|s\.(lopa|me|own|aiu|bn)\.)/.test(k))return k;const m=/^[cn]\.(u\.[a-z0-9]+|[^.]+)/.exec(k);return m&&inBind(m[1])?k:'t.'+cur+'.'+k};
 const val=(k,d)=>{const e=doc[K(k)];return e?e.v:d};
 const trips=()=>{const l=Object.keys(doc).filter(k=>/^tr\./.test(k)&&k!=='tr.0'&&doc[k].v).map(k=>k.slice(3));if(!doc['tr.0']||doc['tr.0'].v!==null||!l.length)l.unshift('0');
   const D=t=>[of(t,'s.dep'),of(t,'s.ret')||of(t,'s.dep')],past=t=>{const e=D(t)[1];return!!e&&e<today()},w=t=>(past(t)?'2':D(t)[0]?'0'+D(t)[0]:'1');
@@ -126,7 +126,7 @@ function draw(){
     const d0=due(p),dd=p.days&&d0?add(d0,1):d0,lateD=k=>d0&&a.some(i=>!i.day===!k&&!st(i).done)&&(k?dd:d0)<today(),late=p.days?lateD(0)||lateD(1):dd&&d<a.length&&dd<today(),f=folded(p.id),x=p.keep?a.filter(lapse).length:0;let g='';
     return `<section class="step${f?' fold':''}" id="p-${p.id}"><button type="button" class="step-head" data-f="${p.id}" aria-expanded="${!f}">${p.keep?'<svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>':`<span class="step-num">${n+1}</span>`}${chev}<h2>${p.t}</h2><span class="step-sub">${dd?`<span class="${late?'am':''}">${p.id==='two'?'by ':''}${dmy(dd)}</span> · `:''}${d===a.length&&a.length?p.keep?'✓ all ready':'✓ all done':`${d} of ${a.length}${p.keep?' ready':''}`}${x?` · ${x} expiring`:''}${p.id==='two'&&on('mx')?aiuSub():''}</span>${p.keep&&f&&d<a.length?`<span class="cta${fold.bind===undefined?' pulse':''}">${d?'Open to continue':'Open to get started'}</span>`:''}</button>${p.keep?`<p class="lead">${isNew()?'<b>Set up your trip below, then start here.</b> ':f&&!d?'<b>Start here.</b> ':''}<b>It’s all about the documents.</b> Collect them in your e-Binder, and everything flows from there: ${on('mx')?'your AIU application, your Enhanced AFAC Flight Plans and ':''}your paper copies.</p><p class="lead lead2">A check means the document is <b>current</b>, and <b>in your folder</b>.</p>`:''}
 <div class="bd">${p.keep?intro+caBox(its)+legend(its.filter(mine)):''}${p.hint?`<p class="hint">${p.hint}</p>`:''}<ul class="items${p.two?' two':''}">${shown.filter(i=>!(i.id==='b-aiu'&&aiuMode()==='apply')).map(i=>{const y=p.days&&dayOf(i,p),G=y?y.t:i.g,h=G&&G!==g?`<li class="grp"><h3>${g=G}${y&&y.d?` <span class="${lateD(i.day)?'am':'gd'}">${dmy(y.d)}</span>`:''}</h3></li>`:'';return h+(i.id==='aiu'&&pkBox()?`<li>${pkBox()}</li>`:'')+row(i,p)}).join('')||`<li class="nil">${view==='todo'?'Nothing left to do here.':'Nothing here.'}</li>`}</ul>
-<form class="addf" data-p="${p.id}"><input type="text" maxlength="120" placeholder="Add your own item" aria-label="Add your own item to ${p.t}"><button class="btn sm">Add</button></form></div></section>`});$('binder').innerHTML=html[0];$('phases').innerHTML=html.slice(1).join('');
+<form class="addf" data-p="${p.id}"><input type="text" maxlength="120" placeholder="Add your own item" aria-label="Add your own item to ${p.t}"><button class="btn sm">Add</button></form>${p.keep?bnClrUi():''}</div></section>`});$('binder').innerHTML=html[0];$('phases').innerHTML=html.slice(1).join('');
   aoeField();
   document.querySelectorAll('[data-half]').forEach(x=>x.indeterminate=true);
 }
@@ -177,7 +177,7 @@ function dropTrip(t){const keep=structuredClone(doc),was=cur;set('tr.'+t,null);d
 $('newtrip').onclick=()=>{openTrip(cur);const was=cur,pre=cur==='0'?'':'t.'+cur+'.',sp='s.';
   if(!val('s.dep','')&&!val('s.ret','')&&!all().some(i=>!kept(i)&&subs(i).some(s=>chk(i,s[0])))){draw();$('dep').focus();return say('This trip is still blank. Add its dates to use it.')}
   if(trips().length>=30)return say('That’s 30 trips. Delete an old one first.');
-  const setup=Object.keys(doc).filter(k=>k.startsWith(pre+sp)).map(k=>k.slice(pre.length)).filter(k=>!/^s\.(dep|ret|folder|(lopa|me|own|cbp|pkg|aiu)\..*)$/.test(k)).map(k=>[k,doc[pre+k].v]),t=Date.now().toString(36);
+  const setup=Object.keys(doc).filter(k=>k.startsWith(pre+sp)).map(k=>k.slice(pre.length)).filter(k=>!/^s\.(dep|ret|folder|(lopa|me|own|cbp|pkg|aiu|bn)\..*)$/.test(k)).map(k=>[k,doc[pre+k].v]),t=Date.now().toString(36);
   set('tr.'+t,Date.now());openTrip(t);setup.forEach(([k,v])=>set(k,v));fold.trip=false;lsSet('cfo.fold',fold);foldFixed();draw();
   say('New trip started. Your other trips are saved under Your trips.',()=>{dropTrip(t);openTrip(was);draw()})};
 $('deltrip').onclick=()=>{const n=tname(cur),t=cur;openTrip(cur);const undo=dropTrip(t);draw();say('Deleted: '+n+'. Your e-Binder is untouched.',undo)};
