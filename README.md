@@ -12,6 +12,7 @@ GeezerGeek Pilot app (public beta by direct link, not yet on the Control Panel).
 `?test` shows "Build the PDF" on both AIU lines: the pilot picks files, the app sorts them by name, merges them in order and names the PDF. All in the page; files are never uploaded or stored. `site/pdf-lib-1.17.1.min.js` (MIT) merges; `site/pdfjs-4.10.38*.js` (Apache-2.0, legacy build, .mjs renamed .js) is loaded only for protected PDFs or forms that can't be flattened. To release it: drop the TEST condition. Planned next: the Enhanced AFAC Flight Plan PDF = this PDF + updated passenger info + a flight plan for each leg.
 
 ## Versions
+- v0.67 (31-Dec-2026): `?test`: Make it smaller (from 5 MB). Redoes only heavy pages as lighter pictures, 170 then 140 then 120 dpi, until the PDF is under 10 MB; text pages are left alone. Back to full size undoes it. The PDF follows Wayne's numbered order (registration first); several files for one document go in by name.
 - v0.66 (31-Dec-2026): `?test`: file names with letters and digits run together (406ELT) sort correctly.
 - v0.65 (31-Dec-2026): `?test` turns on the AIU package maker. Nothing changes without it.
 - v0.64 (31-Dec-2026): sample values in empty boxes start with "e.g.", so they can't pass for real entries.
