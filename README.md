@@ -17,6 +17,7 @@ Files are never uploaded. On the computer only: the folder handle (IndexedDB `cf
 Tests: `tools/test_pkg.py`, then `tools/test_bind.py`, then `tools/test.py`; each ends with `failures: 0`.
 
 ## Versions
+- v0.84 (01-Jan-2027): Tighter result, dates and not-recognized boxes with a mouse; roomier on touch screens. A checkmark the pilot sets or removes by hand is left alone by Update and reopening (`s.bn.o.*`), until a new file is dropped in for it or the checkmarks are cleared.
 - v0.83 (01-Jan-2027): A file deleted from the folder takes its checkmark with it at the next look (Update, or opening the e-Binder), listed with Undo. A folder that suddenly looks empty unchecks nothing.
 - v0.82 (01-Jan-2027): Move in the result list puts a file on another line and unchecks the wrong one. Logbooks: the pilot's or the airplane's by name; the bare word is asked about. The passport file's date is offered for Passport Expiration. A dropped Google Doc, Sheet or Slides file gets a link to its PDF. Insurance: the $300,000 in the DGAC's 2011 letter.
 - v0.81 (01-Jan-2027): The DGAC's 2011 letter on foreign insurance is served from `site/docs/` (its Drive link asked for a sign-in).

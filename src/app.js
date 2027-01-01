@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.83',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.84',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ?new = practice copy: starts as a brand-new user every time, kept in memory only, with sign-in off, so the real checklist here and online is never read or changed
 const FRESH=/[?&]new(=|&|$)/.test(location.search),mem={},LS=FRESH?{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v},removeItem:k=>{delete mem[k]}}:null,store=()=>LS||localStorage;
 const lsGet=(k,d)=>{try{const v=JSON.parse(store().getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?store().removeItem(k):store().setItem(k,JSON.stringify(v))}catch{}};
@@ -143,7 +143,7 @@ function aoeField(){const x=$('usaoe');if(x&&window.GGPAirport&&!x.dataset.on){x
 function redraw(sel){draw();if(sel)document.querySelector(sel)?.focus({preventScroll:true})}
 let tm;const say=(t,undo)=>{$('toast').innerHTML=E(t)+(undo?' <button type="button" id="undo">Undo</button>':'');$('toast').hidden=false;if(undo)$('undo').onclick=()=>{undo();$('toast').hidden=true};clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,undo?8000:3000)};
 document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
-  if(d.c){const i=all().find(z=>z.id===d.c);const ss=d.s?[[d.s]]:subs(i),out=x.checked&&i.exp?ss.filter(s=>ranOut(i,s[0])):[];ss.filter(s=>!out.includes(s)).forEach(s=>set('c.'+i.id+'.'+s[0],x.checked?rev(i):0));
+  if(d.c){const i=all().find(z=>z.id===d.c);const ss=d.s?[[d.s]]:subs(i),out=x.checked&&i.exp?ss.filter(s=>ranOut(i,s[0])):[];ss.filter(s=>!out.includes(s)).forEach(s=>{set('c.'+i.id+'.'+s[0],x.checked?rev(i):0);if(kept(i))bnHand(i,s[0],x.checked)});
     if(out.length){open.add(i.id);draw();document.querySelector(`[data-date="e.${CSS.escape(i.id)}.${i.exp==='subs'?out[0][0]:'x'}"]`)?.focus({preventScroll:true});say('This runs out before the trip ends. Enter the new date first.')}
     else redraw(`[data-c="${CSS.escape(d.c)}"]${d.s?`[data-s="${d.s}"]`:':not([data-s])'}`)}
   if(d.n)set('n.'+d.n,x.value.trim());
