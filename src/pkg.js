@@ -12,13 +12,18 @@ let pkF=[],pkSub=0,pkOut=null,pkBusy='',pkInto='';
 // file name -> slot. The first match wins, so ELT registration is tested before registration
 // a full policy: has its own e-Binder line and stays out of the AFAC PDFs. A Mexican-issued one goes with the insurance binder
 const pkPol=/(full|complete|entire)( \w+)? policy|^(?!.*(binder|mexic| mx |mapfre|spanish|espanol|seguro)).* policy /;
+// Mexico's letter recognizing BasicMed isn't the pilot's medical
+const pkBm=/basic ?med.*(mexic| mx |afac|dgac|recogni|recono)|(mexic| mx |afac|dgac).*basic ?med/;
 const pkGuess=name=>{const n=' '+name.replace(/\.[a-z0-9]+$/i,'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/(\d)([a-z])/gi,'$1 $2').replace(/([a-z])(\d)/gi,'$1 $2').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ')+' ',two=on('cop')&&/ co ?pilot| sic /.test(n)?'2':'';
-  const r=[['elt',/ elt | 406 |beacon| noaa /],['med',/medical| basic ?med| bmed | cmec |medico/],['lopa',/ lopa |seating|cabin layout/],['aw',/airworth|aeronaveg/],['',pkPol],['',/passport|pasaporte|radio|driver/],['ins',/insur|seguro|policy|coverage| binder /],['own',/ owners? |permission|notar| carta /],['reg',/registration|matricula| reg /],['lic',/licen[sc]|licencia|airman|pilot cert/]].find(x=>x[1].test(n));
+  const r=[['',/ unsigned /],['',pkBm],['elt',/ elt | 406 |beacon| noaa /],['med',/medical| basic ?med| bmed | cmec |medico/],['lopa',/ lopa |seating|cabin layout/],['aw',/airworth|aeronaveg/],['',pkPol],['',/passport|pasaporte|radio|driver/],['ins',/insur|seguro|policy|coverage| binder /],['own',/ owners? |permission|notar| carta /],['reg',/registration|matricula| reg /],['lic',/licen[sc]|licencia|airman|pilot cert/]].find(x=>x[1].test(n));
   const k=r&&r[0]?r[0]+(/^(lic|med)$/.test(r[0])?two:''):'';return pkSlots().some(s=>s[0]===k)?k:''};
 const pkLib={};const pkLoad=u=>pkLib[u]??=new Promise((y,n)=>{const s=document.createElement('script');s.src=u;s.onload=y;s.onerror=()=>{delete pkLib[u];s.remove();n(Error('The PDF maker didn’t load. Check your connection and try again.'))};document.head.append(s)});
 const pkJpg=(c,q=.85)=>new Promise((y,n)=>c.toBlob(async b=>b?y(new Uint8Array(await b.arrayBuffer())):n(Error('This picture is too large for this device.')),'image/jpeg',q));
+const pkHeic=/\.hei[cf]$/i;
+async function pkJpeg(f){try{await pkLoad('heic-to-1.6.7.js')}catch{throw Error('The photo converter didn’t load. Check your connection and try again.')}
+  let b;try{b=await HeicTo({blob:f,type:'image/jpeg',quality:.92})}catch{throw Error('This photo couldn’t be read. Save it as a JPG or PDF first.')}return new File([b],f.name.replace(pkHeic,'')+'.jpg',{type:'image/jpeg'})}
 // a photo or scan, turned the right way up, at most 2200 px on its long side
-async function pkPic(f){const u=URL.createObjectURL(f),i=new Image();try{i.src=u;await i.decode().catch(()=>{throw Error('This browser can’t open that kind of picture. Save it as a JPG or PDF first.')});
+async function pkPic(f){if(pkHeic.test(f.name)&&!await createImageBitmap(f).then(b=>b.close()||true,()=>false))f=await pkJpeg(f);const u=URL.createObjectURL(f),i=new Image();try{i.src=u;await i.decode().catch(()=>{throw Error('This browser can’t open that kind of picture. Save it as a JPG or PDF first.')});
   const k=Math.min(1,2200/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);
   const r={d:await pkJpg(c),w:c.width,h:c.height};c.width=c.height=0;return r}finally{URL.revokeObjectURL(u)}}
 // pages as pictures, at their own size: 200 dpi unless told otherwise. only = just these page numbers (from 0); the rest come back empty

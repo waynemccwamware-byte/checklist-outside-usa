@@ -5,7 +5,7 @@ self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('cfo-')&&k!==C)await caches.delete(k);await clients.claim()})()));
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);if(e.request.method!=='GET')return;
-  const page=e.request.mode==='navigate'&&u.origin===location.origin&&u.pathname==='/',font=/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)||u.origin===location.origin&&LIB.includes(u.pathname);
+  const page=e.request.mode==='navigate'&&u.origin===location.origin&&u.pathname==='/',font=/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)||u.origin===location.origin&&(LIB.includes(u.pathname)||/^\/(heic-to-|docs\/)/.test(u.pathname));
   if(!page&&!font)return;
   e.respondWith((async()=>{const c=await caches.open(C),key=page?'/':e.request;
     if(font){const h=await c.match(key);if(h)return h;const r=await fetch(e.request);if(r.ok||r.type==='opaque')c.put(key,r.clone());return r}

@@ -22,10 +22,11 @@ function lopaPdf(){
   return J}
 const lopaDraw=()=>{$('lp-d').innerHTML=lopaSvg($('lp-seats').value)};
 const lopaFill=()=>[...LF,'seats'].forEach(k=>$('lp-'+k).value=val('s.lopa.'+k,k==='seats'?'4':''));
-function lopaOpen(){lopaFill();$('lp-m').textContent='';lopaDraw();$('lopa').showModal();$('lopa').querySelector('.dsc').hint()}
+function lopaOpen(){lopaFill();$('lp-m').textContent='';bnFormBtns('lp');lopaDraw();$('lopa').showModal();$('lopa').querySelector('.dsc').hint()}
 [...LF,'seats'].forEach(k=>{$('lp-'+k).addEventListener('input',lopaDraw);$('lp-'+k).addEventListener('change',()=>set('s.lopa.'+k,k==='seats'?$('lp-seats').value:lopaVal(k)))});
 $('lp-x').onclick=()=>$('lopa').close();
-$('lp-pdf').onclick=()=>savePdf(lopaPdf,()=>'LOPA'+(lopaVal('reg')?'_'+lopaVal('reg').replace(/[^A-Z0-9-]/g,''):'')+'.pdf',m=>$('lp-m').textContent=m,lopaPrint);
+const lopaName=()=>'LOPA'+(lopaVal('reg')?'_'+lopaVal('reg').replace(/[^A-Z0-9-]/g,''):'')+'.pdf';
+$('lp-pdf').onclick=()=>savePdf(lopaPdf,lopaName,m=>$('lp-m').textContent=m,bnForm()?null:lopaPrint);$('lp-pr').onclick=()=>lopaPrint();$('lp-dir').onclick=()=>bnFormSave('lp');
 // iPhone and iPad: the share sheet has Print and Save to Files. Elsewhere the PDF is saved, then the print window opens.
 function lopaPrint(){printPage('<h1>LOPA: Location of Passenger Accommodations</h1>'+LF.map(f=>`<p class="lr"><span>${LL[f]}</span><b>${E(lopaVal(f))}&nbsp;</b></p>`).join('')+lopaSvg($('lp-seats').value))}
 function printPage(h){$('lp-print').innerHTML=h;document.body.classList.add('lpp');window.addEventListener('afterprint',()=>document.body.classList.remove('lpp'),{once:true});setTimeout(()=>window.print(),300)}

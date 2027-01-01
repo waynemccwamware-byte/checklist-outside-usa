@@ -41,7 +41,7 @@ const ownHtml=f=>[1,0].map(es=>`<div class="ltr" lang="${es?'es':'en'}">${ownTex
 function ownPdf(){const J=new window.jspdf.jsPDF({unit:'pt',format:'letter'});J.setProperties({title:'Owner’s permission letter'});
   [1,0].forEach((es,n)=>{if(n)J.addPage();J.setFont('times','normal');J.setFontSize(12);J.setTextColor(0);let y=90;ownText(es).forEach(p=>{if(!p){y+=44;J.setDrawColor(60);J.setLineWidth(.7);J.line(80,y,300,y);y+=15;return}J.splitTextToSize(safe(line(p)),452).forEach(l=>{J.text(l,80,y);y+=16.5});y+=12})});return J}
 const FM={cbp:{f:CE,draw:()=>{$('cbp-v').innerHTML=`<b>To:</b> ${hi(gap('s.cbp.to','CBP’s email'))}\n<b>Subject:</b> ${hi(cbpSubj())}\n\n${hi(cbpBody())}`}},own:{f:OW,draw:()=>{$('own-v').innerHTML=ownHtml(hi)}}};
-function formOpen(k,b){if(k==='lopa')return lopaOpen();if(k==='pkg')return pkOpen(b);const F=FM[k];$(k+'-f').innerHTML=F.f.map(box).join('');if(k==='own')$('own-p').innerHTML=PL.map((p,n)=>`<label class="sb"><input type="checkbox" data-pl="${n}"${plOn(n)?' checked':''}>${p[0][0].toUpperCase()+p[0].slice(1)}</label>`).join('');$(k+'-m').textContent='';F.draw();$('f-'+k).showModal();$('f-'+k).querySelector('.dsc').hint()}
+function formOpen(k,b){if(k==='lopa')return lopaOpen();if(k==='pkg')return pkOpen(b);const F=FM[k];$(k+'-f').innerHTML=F.f.map(box).join('');if(k==='own')$('own-p').innerHTML=PL.map((p,n)=>`<label class="sb"><input type="checkbox" data-pl="${n}"${plOn(n)?' checked':''}>${p[0][0].toUpperCase()+p[0].slice(1)}</label>`).join('');$(k+'-m').textContent='';if(k==='own')bnFormBtns('own');F.draw();$('f-'+k).showModal();$('f-'+k).querySelector('.dsc').hint()}
 for(const k in FM){const D=$('f-'+k);
   D.addEventListener('change',e=>{const x=e.target,d=x.dataset;
     if(d.fk){let v=x.value.trim();if(UP.test(d.fk))v=x.value=v.toUpperCase();if(d.fk==='s.aoe'){v=x.value=aoeCode(v);setAoe(v)}else set(d.fk,v)}
@@ -50,7 +50,8 @@ for(const k in FM){const D=$('f-'+k);
   $(k+'-x').onclick=()=>D.close()}
 $('cbp-c').onclick=async()=>{try{await navigator.clipboard.writeText(pl(cbpSubj()+'\n\n'+cbpBody()));$('cbp-m').textContent='Copied: the subject line, then the message.'}catch{$('cbp-m').textContent='Couldn’t copy. Select the text above instead.'}};
 $('cbp-o').onclick=()=>{location.href=`mailto:${encodeURIComponent(val('s.cbp.to','')).replace(/%40/g,'@')}?subject=${encodeURIComponent(pl(cbpSubj()))}&body=${encodeURIComponent(pl(cbpBody()).replace(/\n/g,'\r\n'))}`};
-$('own-s').onclick=()=>savePdf(ownPdf,()=>'Owner_Permission_Letter'+(val('s.lopa.reg','')?'_'+val('s.lopa.reg').replace(/[^A-Z0-9-]/g,''):'')+'.pdf',m=>$('own-m').textContent=m,()=>printPage(ownHtml(s=>E(line(s)))));
+const ownName=()=>'Owner_Permission_Letter'+(val('s.lopa.reg','')?'_'+val('s.lopa.reg').replace(/[^A-Z0-9-]/g,''):'')+(bnForm()?'_UNSIGNED':'')+'.pdf',ownPrint=()=>printPage(ownHtml(s=>E(line(s))));
+$('own-s').onclick=()=>savePdf(ownPdf,ownName,m=>$('own-m').textContent=m,bnForm()?null:ownPrint);$('own-pr').onclick=ownPrint;$('own-dir').onclick=()=>bnFormSave('own');
 // More to see below: a fade at the bottom edge while there is more, and a "More below" button until about half a screen has been scrolled
 document.querySelectorAll('dialog .dsc').forEach(S=>{const f=document.createElement('div'),m=document.createElement('button');f.className='dmore';S.after(f);m.type='button';m.className='mb';m.textContent='More below ↓';f.prepend(m);let seen=0;
   const up=()=>{const left=S.scrollHeight-S.scrollTop-S.clientHeight>12;if(S.scrollTop>S.clientHeight*.4)seen=1;f.classList.toggle('hasmore',left);m.hidden=!left||!!seen};
