@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.89',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.90',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ?new = practice copy: starts as a brand-new user every time, kept in memory only, with sign-in off, so the real checklist here and online is never read or changed
 const FRESH=/[?&]new(=|&|$)/.test(location.search),mem={},LS=FRESH?{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v},removeItem:k=>{delete mem[k]}}:null,store=()=>LS||localStorage;
 const lsGet=(k,d)=>{try{const v=JSON.parse(store().getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?store().removeItem(k):store().setItem(k,JSON.stringify(v))}catch{}};
@@ -94,7 +94,7 @@ function row(i,p){
 ${i.subs&&ss.length>1?`<div class="subs">${ss.map(x=>`<label class="sb"><input type="checkbox" data-c="${E(i.id)}" data-s="${x[0]}"${chk(i,x[0])>=rev(i)?' checked':''}><span>${E(x[1])}</span></label>`).join('')}</div>`:''}
 ${s.stale?`<p class="chg">Changed ${dmy(i.revDate)}: ${E(i.revNote||'')} Please recheck.</p>`:''}
 ${exps(i).filter(x=>x.v).map(x=>`<p class="${x.bad?'chg':'exd'}">${x.l?x.l+': ':''}${x.m}</p>`).join('')}
-${i.id==='b-aiu'?aiuTell(i):''}${bnLine(i)}${!op&&note?`<p class="nt">${E(note)}</p>`:''}
+${i.id==='b-aiu'?aiuTell(i):''}${bnLine(i)}${adLine(i,op)}${!op&&note?`<p class="nt">${E(note)}</p>`:''}
 ${op?`<div class="det">${i.d?`<p>${i.d}</p>`:''}${i.ver?`<p class="fine">Checked against ${L(E(i.src[1]),E(i.src[0]))} on ${dmy(i.ver)}.</p>`:''}
 ${i.exp?`<div class="dates">${exps(i).map(x=>dateF(x.k,x.v,(i.xl||'Expires')+(x.l?' ('+x.l+')':''))).join('')}</div>`:''}
 ${i.id==='b-aiu'?aiuMore():''}${i.aoe?`<label class="nl aoe">Your US AOE, for its fact sheet link<span><input type="text" id="usaoe" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="US arrival airport" value="${E(val('s.aoe',''))}"></span></label>`:''}
@@ -123,7 +123,7 @@ function draw(){
   $('tapwhat').innerHTML=isNew()?'<b>First, tap what applies.</b> Your e-Binder and the lists below adjust.':'Tap what applies. The list below adjusts.';
   $('cwarn').hidden=!(on('ca')&&on('bmed'));
   $('dwarn').textContent=D[0]&&D[1]&&D[1]<D[0]?'Your return is before your departure.':'';
-  const F=val('s.folder',''),STD=()=>`<div class="folder">${F&&!folderEdit?`<a class="btn primary" href="${E(F)}" target="_blank" rel="noopener">Open my cloud folder</a><button type="button" class="btn" id="fedit">Change</button>`:`<label class="nl">Your cloud folder’s link (Google Drive, iCloud, Dropbox…)<input type="text" id="folder" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" maxlength="480" placeholder="https://…" value="${E(F)}"></label><span class="err" id="ferr" role="status"></span>`}</div>`,intro=`${bnNews()}${pkCan?pkFolderUi(STD(),F):`<div class="pkfo"><p class="pkft"><b>Your documents</b></p><p>Keep your documents in one folder, and check each one off below once it’s there. ${F?'':'There’s no folder to select on this device; save its link, and a button here will open it.'}</p>${STD()}<p class="hint">Your computer, in Chrome or Edge, can find your documents and check them off for you. Here, you check them off. <button type="button" class="lnk go" data-dev="1">Adding a document on the trip, and more</button></p></div>`}
+  const F=val('s.folder',''),STD=()=>`<div class="folder">${F&&!folderEdit?`<a class="btn primary" href="${E(F)}" target="_blank" rel="noopener">Open my cloud folder</a><button type="button" class="btn" id="fedit">Change</button>`:`<label class="nl">Your cloud folder’s link (Google Drive, iCloud, Dropbox…)<input type="text" id="folder" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" maxlength="480" placeholder="https://…" value="${E(F)}"></label><span class="err" id="ferr" role="status"></span>`}</div>`,intro=`${bnNews()}${pkCan?pkFolderUi(STD(),F):`<div class="pkfo"><p class="pkft"><b>Your documents</b></p><p>Keep your documents in one folder. To add one from here, tap <b>Add</b> on its line below.${F?'':' There’s no folder to select on this device; save its link, and a button here will open it.'}</p>${STD()}${adList()}<p class="hint"><button type="button" class="lnk go" data-dev="1">What your computer does, and what this device does</button></p></div>`}
 <p class="hint">Your checkmarks carry over to each new trip, except for anything that runs out before that trip ends.</p>`;
   const html=PHASES.map((p,n)=>{
     const its=L0.filter(i=>i.p===p.id),a=its.filter(mine),d=a.filter(i=>st(i).done).length,shown=view==='all'?its:view==='todo'?its.filter(i=>mine(i)&&!st(i).done||(mine(i)||aiuRow(i))&&(open.has(i.id)||lapse(i))):its.filter(i=>mine(i)||aiuRow(i));
