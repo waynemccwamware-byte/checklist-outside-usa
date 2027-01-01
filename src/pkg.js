@@ -151,9 +151,8 @@ const pkBtns=()=>{const b=(id,t,c='')=>`<button type="button" class="btn${c}" id
   return b('pkg-dir',pkTo()?'Save in folder: '+E(pkTo().name):'Save in my AIU folder',' primary')+(pkTo()?b('pkg-chg','Change folder'):'')+(pkPick?b('pkg-as','Choose where to save'):'')+b('pkg-save','Save to Downloads')};
 // ---- what the checklist remembers about the PDF (never the file): this trip's s.pkg.on = day saved, s.pkg.d = pages|size|name|Binder dates then|folder's name ('*' = chosen in the save window, blank = Downloads or the share sheet), s.pkg.ok = looked over. Synced like the checks
 const pkSig=()=>pkSlots().map(s=>{const i=s[3]&&all().find(z=>z.id===s[3]),x=i&&exps(i).find(z=>z.s===(s[4]||'x'));return x&&x.v||''}).join();
-function pkNote(o,dir=''){set('s.pkg.on',today());set('s.pkg.d',[o?o.n:'',o?mb(o.blob.size):'',o?o.name:'',pkSig(),dir.replace(/\|/g,' ')].join('|'));set('s.pkg.ok',0);draw()}
-function pkState(){const on=val('s.pkg.on','');if(!on)return null;const[n,size,name,sig,dir='']=String(val('s.pkg.d','')).split('|');return{on,n:+n,size,name,dir,ok:!!val('s.pkg.ok',0),old:sig!==pkSig()}}
-const pkHead=s=>(s.n?'built':'marked as built')+(s.ok?' and checked':'')+' '+dmy(s.on);
+function pkNote(o,dir=''){set('s.pkg.on',today());set('s.pkg.d',[o?o.n:'',o?mb(o.blob.size):'',o?o.name:'',pkSig(),dir.replace(/\|/g,' ')].join('|'));draw()}
+function pkState(){const on=val('s.pkg.on','');if(!on)return null;const[n,size,name,sig,dir='']=String(val('s.pkg.d','')).split('|');return{on,n:+n,size,name,dir,old:sig!==pkSig()}}
 // ---- the AIU box in the Binder, in place of the AIU Paperwork line (b-aiu). It follows the permit's life:
 // apply = no AIU that lasts through this trip: the application PDF. have = the permit and receipt were issued at the AOE: originals in the paper binder, scans in the folder, valid-through date and folio.
 // Shared by all trips: e.b-aiu.x (valid through), c.b-aiu.orig/perm/rec, s.aiu.folio. This trip only: s.pkg.have = 1 the pilot says there's a permit, 'no' there isn't
@@ -161,49 +160,54 @@ const aiuEnd=()=>val('s.ret','')||val('s.dep','')||today(),aiuOk=()=>{const x=va
 const aiuMode=()=>{if(aiuOk())return'have';if(val('e.b-aiu.x',''))return'apply';const h=String(val('s.pkg.have','')),d=val('s.dep','');return h==='1'||(h!=='no'&&d&&d<=today())?'have':'apply'};
 // the e-Binder line, always there: its two boxes say the scans are in the folder, and the date says whether it lasts through this trip. Without such a date it isn't counted as missing (mine)
 const aiuItem=i=>({...i,t:'AIU Permit and Receipt',s:aiuMode()==='have'?'Scans here; carry the originals':'Issued at your airport of entry',xl:'Valid through',go:undefined,subs:[['perm','Permiso, front and back'],['rec','Receipt']],d:'AFAC issues both on paper at your airport of entry. Until then, this line doesn’t count as missing. '+(pkCan?'Scan them as soon as you have them: whole pages, with all four edges showing. Save them in your folder, e.g. <span class="mono">N12345-AIU-Permiso-exp-20Oct2027</span> and <span class="mono">N12345-AIU-Receipt</span>; the scans go':'Add them here as soon as you have them; the scans go')+' in your Enhanced AFAC Flight Plan emails. Carry the originals: the crew must have the permit and payment receipt, and you’ll often be asked to show them.'});
-const aiuD=()=>`The PDF holds e-copies of your ${AIUPDF}. You email it 2 or more days before you arrive. AFAC issues the paper permit and a receipt at your airport of entry; the fee was 2,680 pesos at Puerto Peñasco in Apr-2026, and it changes.`;
-const aiuPdf=()=>{const p=pkState();return!!p&&p.ok&&!p.old};
+// the application's "PDF ready" box isn't a checkmark of its own: it's the PDF (s.pkg), or the email it went in
+const aiuReady=()=>{const p=pkState();return!!p&&!p.old};
+function aiuTick(on){const s=pkState(),w=['on','d'].map(x=>['s.pkg.'+x,val('s.pkg.'+x,'')]),back=()=>{w.forEach(x=>set(x[0],x[1]));draw()};
+  if(on){if(!s)pkNote();else if(s.old){const d=String(val('s.pkg.d','')).split('|');d[3]=pkSig();set('s.pkg.d',d.join('|'))}return}
+  if(chk(all().find(i=>i.id==='aiu'),'sent'))return say('You’ve emailed it. Uncheck Emailed first.');
+  w.forEach(x=>set(x[0],''));say('Marked as not built. Any file you saved is still there.',back)}
 const aiuSt=i=>{const v=i.subs.map(x=>!!chk(i,x[0]));return{done:aiuOk()&&v.every(Boolean),stale:false,some:v.some(Boolean)||aiuOk()}};
 // what's left to do on that line, in words
 const aiuTell=i=>{const x=val('e.b-aiu.x','');return!x&&i.subs.every(z=>chk(i,z[0]))?`<p class="chg"><button type="button" class="lnk go" data-go="b-aiu" data-k="e.b-aiu.x">Add its Valid through date</button> to finish. It’s in line 1 of the permit.</p>`:x&&!aiuOk()&&aiuMode()==='apply'?'<p class="chg">This trip needs a new one. Once it’s issued, enter its date here. <button type="button" class="lnk go" id="aiu-go">Go to your AIU application</button></p>':''};
 const aiuMore=()=>`<label class="nl" style="max-width:220px">Folio number<input type="text" id="aiu-fo" maxlength="24" autocomplete="off" spellcheck="false" placeholder="e.g. 2026123456" value="${E(val('s.aiu.folio',''))}"></label><p class="hint">Both are on the permit: the date in line 1, the Folio at the upper right. The receipt has a different Folio.</p>${aiuMode()==='have'?'<div class="btns" style="margin:0 0 8px"><button type="button" class="btn sm" id="aiu-new">I need a new AIU</button></div>':''}`;
 const aiuSub=()=>{if(aiuMode()==='have')return aiuSt(all().find(i=>i.id==='b-aiu')).done?' · AIU current ✓':'';const p=pkState();return p?p.old?' · AIU PDF needs rebuilding':' · AIU PDF built ✓':''};
-// got = the pilot has a permit (a Binder line); otherwise back to applying (a step)
-function aiuSet(got){const K0=['e.b-aiu.x','s.aiu.folio','c.b-aiu.orig','c.b-aiu.perm','c.b-aiu.rec','s.pkg.have'],w=K0.map(x=>[x,val(x,'')]);if(!got||val('e.b-aiu.x',''))K0.slice(0,5).forEach(x=>{if(val(x,''))set(x,x[0]==='c'?0:'')});set('s.pkg.have',got?'1':'no');
-  fold[got?'bind':'two']=false;if(got)open.add('b-aiu');else open.delete('b-aiu');lsSet('cfo.fold',fold);draw();document.getElementById(got?'i-b-aiu':'i-pk-aiu')?.scrollIntoView({block:'center'});say(got?'Add the new permit’s date here.':'Back to applying: build and email the AIU application.',()=>{w.forEach(x=>set(x[0],x[1]));draw()});
-  if(got&&bn){delete bn.f['b-aiu'];bnSave();pkPeek()}}
+// back to applying: the permit on the AIU line isn't good for this trip after all. Undo puts it back
+function aiuSet(){const K0=['e.b-aiu.x','s.aiu.folio','c.b-aiu.orig','c.b-aiu.perm','c.b-aiu.rec','s.pkg.have'],w=K0.map(x=>[x,val(x,'')]);K0.slice(0,5).forEach(x=>{if(val(x,''))set(x,x[0]==='c'?0:'')});set('s.pkg.have','no');
+  fold.two=false;open.delete('b-aiu');lsSet('cfo.fold',fold);draw();document.getElementById('i-aiu')?.scrollIntoView({block:'center'});say('Back to applying: build and email the AIU application.',()=>{w.forEach(x=>set(x[0],x[1]));draw()})}
 // scans recognized by name in the selected folder; a one-page permit gets a question, because the back is easily missed
 let aiuSc={};const aiuPerm=/(?=.*\baiu\b).*\b(permi[st]\w*|autorizacion)\b|^(?!.*\b(propietario|dueno|owner|menor|radio|pesca|migra\w*|conducir|armas?)\b).*\bpermiso\b/,aiuRec=/(?=.*\b(aiu|sct|afac)\b).*\b(receipt|recibo|comprobante)\b/;
 async function aiuScan(it){const nm=n=>' '+n.replace(/\.[a-z0-9]+$/i,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().replace(/[^a-z0-9]+/g,' ')+' ',F=it.filter(h=>h.kind==='file'&&/\.(pdf|jpe?g|png|heic)$/i.test(h.name)&&!/^AIU-Application/i.test(h.name)),pick=r=>F.filter(h=>r.test(nm(h.name))).at(-1);
   const r=pick(aiuRec),p=pick(aiuPerm),o={rec:r?.name,perm:p?.name};if(p)try{if(!/\.pdf$/i.test(p.name))o.n=1;else{await pkLoad('pdf-lib-1.17.1.min.js');o.n=(await PDFLib.PDFDocument.load(await(await p.getFile()).arrayBuffer(),{ignoreEncryption:true})).getPageCount()}}catch{}
   aiuSc=o;if(ready)calm()}
-function pkBox(){if(!on('mx')||aiuMode()==='have')return'';const s=pkState(),x=val('e.b-aiu.x',''),op=open.has('pk-aiu'),S={done:aiuPdf()};
-  const b=(id,t,c='')=>`<button type="button" class="btn${c}"${id==='build'?' data-form="pkg"':` id="pkb-${id}"`}>${t}</button>`;
-  const head=(t,y)=>`<button type="button" class="pkt" data-o="pk-aiu" aria-expanded="${op}">${chev}<b class="${y?'pky':''}">${y?'✓ ':''}${t}</b></button>`;
-  const tail=(op?`<div class="det" style="margin:8px 0 0"><p>${aiuD()}</p>${s&&aiuMode()==='apply'?`<div class="btns">${b('no','Mark as not built')}</div>`:''}</div>`:'');
+// inside the Email AIU Application line: what's next. Build, send, wait for the reply
+function pkBox(i){if(!on('mx')||aiuMode()==='have')return'';const s=pkState(),x=val('e.b-aiu.x',''),sent=chk(i,'sent'),conf=chk(i,'conf');
+  const bt=(id,t,c='')=>`<button type="button" class="btn${c}"${id==='build'?' data-form="pkg"':` id="pkb-${id}"`}>${t}</button>`,lk=(id,t)=>`<button type="button" class="lnk go"${id==='build'?' data-form="pkg"':` id="pkb-${id}"`}>${t}</button>`,can=s&&s.dir&&pkHand(s.dir),send=`<a class="btn primary" href="${AFAC}" target="_blank" rel="noopener">Email AFAC</a>`;
   // what the folder has for it, and a permit found there that's still good
   const need=bnHere()?pkSlots().filter(z=>z[0]!=='more'&&!(z[0]==='lopa'&&pkMade())).filter(z=>{const id={reg:'b-reg',aw:'b-aw',elt:'b-elt',ins:'b-ins',own:'b-llc',lopa:'b-lopa'}[z[0]]||(/^lic/.test(z[0])?'b-lic':'b-med'),c=/2$/.test(z[0]);return!bnOf(id).some(y=>!/^b-(lic|med)$/.test(id)||(y[1]==='sic')===c)}):null,pm=bnOf('b-aiu').find(y=>y[1]==='perm'&&y[3].length===10&&y[3]>=aiuEnd());
-  const inF=(need?need.length?`<p class="am">Not in your folder yet: ${need.map(z=>z[1]).join(', ')}.</p>`:'<p class="pky">✓ Every document it needs is in your folder.</p>':'')+(pm?`<p>Your folder has an AIU permit good through ${dmy(pm[3])}: ${E(pm[0])}. If it’s yours for this trip, tap I have a current AIU.</p>`:'');
-  const ran=x?`<p class="am">Your AIU ${x<today()?'ran out':'runs out'} ${dmy(x)}${x<today()?'':', before this trip ends'}.</p>`:'';
-  if(!s)return`<div class="pkbox" id="i-pk-aiu">${head('AIU application PDF')}${ran}<p><b>Not built yet</b></p><p class="hint">Once your e-Binder’s documents are ready, merge them into the one PDF that AFAC wants.</p>${inF}${tail}<div class="btns">${b('build','Build the PDF',' primary')}${b('have','I already have the PDF')}${b('got',x?'I have a newer AIU':'I have a current AIU')}</div></div>`;
-  const can=s.dir&&pkHand(s.dir),rv=can&&!s.ok&&!s.old;   // to do until it's been looked over; afterwards just a way to open it
-  return`<div class="pkbox${s.old?' old':S.done?' y':''}" id="i-pk-aiu">${head('AIU application PDF')}${ran}<p><b class="${s.old?'':'pky'}">${s.old?'':'✓ '}${(t=>t[0].toUpperCase()+t.slice(1))(pkHead(s))}</b></p>${s.old?'<p class="am">An e-Binder date for one of its documents has changed since then. Rebuild it with the new document.</p>':''}<p class="hint">${s.n?`${pgs(s.n)}, ${E(s.size)}. ${s.dir&&s.dir!=='*'?`Saved in your <b>${E(s.dir)}</b> folder as`:'Saved as'} <span class="mono">${E(s.name)}</span>. `:''}${!s.dir?'Keep it in the folder with your AIU documents'+(s.n&&!iOS?'; if it’s still in Downloads, move it there':'')+'.':''}${s.n?` Can’t find it? Search for the file name. <button type="button" class="lnk go" id="pkb-cp">Copy file name</button>`:''}</p>
-${rv?`<div class="btns" style="margin:10px 0 2px">${b('open','Review the PDF',' primary')}</div>`:''}<label class="sb"><input type="checkbox" id="pkb-ok"${s.ok?' checked':''}><span>I looked it over, and every page is readable</span></label><p class="hint" style="margin:6px 0 0">You’ll get the paper permit and receipt at your airport of entry.</p>${tail}<div class="btns">${can&&!rv?b('open','Open the PDF'):''}${b('build','Rebuild the PDF',s.old?' primary':'')}${b('got',x?'I have a newer AIU':'I have a current AIU')}</div></div>`}
+  const inF=(need?need.length?`<p class="am">Not in your folder yet: ${need.map(z=>z[1]).join(', ')}.</p>`:'<p class="pky">✓ Every document it needs is in your folder.</p>':'')+(pm?`<p>Your folder has an AIU permit good through ${dmy(pm[3])}: ${E(pm[0])}. If it’s yours for this trip, ${aiuHave('enter that date in your e-Binder')}.</p>`:'');
+  const ran=x&&!sent?`<p class="am">Your AIU ${x<today()?'ran out':'runs out'} ${dmy(x)}${x<today()?'':', before this trip ends'}.</p>`:'';
+  const file=s&&s.n?`<p class="hint">Built ${dmy(s.on)}: ${pgs(s.n)}, ${E(s.size)}. ${s.dir&&s.dir!=='*'?`Saved in your <b>${E(s.dir)}</b> folder as`:'Saved as'} <span class="mono">${E(s.name)}</span>.</p>`:'',links=(...l)=>`<p class="pkl">${l.filter(Boolean).join('')}</p>`,open=can?lk('open','Open the PDF'):'',name=s&&s.n?lk('cp','Copy file name'):'';
+  let t;
+  if(conf)t=s?.old?'<p class="am">A date for one of its documents has changed since you built it. Ask AFAC whether they need the new one.</p>'+links(open,lk('build','Rebuild the PDF')):open?links(open):'';
+  else if(sent)t=`<p>${s?.old?'<span class="am">A date for one of its documents has changed since you built it. Ask AFAC whether they need the new one.</span>':'Waiting for AFAC’s confirmation. If you hear nothing, call or WhatsApp the airport’s AFAC office.'}</p>`+links(open,s?.old?lk('build','Rebuild the PDF'):'',`<a class="lnk go" href="${AFAC}" target="_blank" rel="noopener">AFAC contacts</a>`);
+  else if(!s)t=ran+inF+`<div class="btns">${bt('build','Build the PDF',' primary')}</div><p class="hint">Merges your documents into the one PDF that AFAC wants. Have it already? Check PDF ready.</p>`;
+  else if(s.old)t=ran+'<p class="am">An e-Binder date for one of its documents has changed since you built it. Rebuild it with the new document.</p>'+inF+`<div class="btns">${bt('build','Rebuild the PDF',' primary')}</div>`+file+links(open);
+  else t=ran+file+`<div class="btns">${send}</div><p class="hint">${s.n?'Look over every page first, then attach it to your email.':'Attach your PDF to the email.'}</p>`+links(open,lk('build',s.n?'Rebuild the PDF':'Build one here'),name);
+  return t?`<div class="pkbox" id="i-pk-aiu">${t}</div>`:''}
+const aiuHave=t=>`<button type="button" class="lnk go" data-go="b-aiu" data-k="e.b-aiu.x">${t}</button>`;
 {document.addEventListener('click',e=>{const k=e.target.closest('button')?.id;
     const fb=e.target.closest('#pkd-sel,#pkd-ls,[data-pkf],[data-pkup]');if(fb)pkDocsDo(fb);
     if(k==='pkb-open')pkShow(e.target.closest('button'));if(k==='pkb-cp')navigator.clipboard.writeText(pkState().name).then(()=>say('File name copied.'),()=>say('Couldn’t copy. Select the name above instead.'));
-    if(k==='pkb-have'){pkNote();document.getElementById('pkb-ok')?.focus({preventScroll:true})}
-    if(k==='pkb-no'){const w=['on','d','ok'].map(x=>['s.pkg.'+x,val('s.pkg.'+x,'')]);w.forEach(x=>set(x[0],''));draw();say('Marked as not built. Any file you saved is still there.',()=>{w.forEach(x=>set(x[0],x[1]));draw()})}
     // a newer permit: the old one's date, folio and checks go. Undo puts them back
-    if(k==='pkb-got')aiuSet(true);if(k==='aiu-go'){fold.two=false;lsSet('cfo.fold',fold);draw();(document.getElementById('i-pk-aiu')||$('p-two')).scrollIntoView({behavior:'smooth',block:'center'})}if(k==='fl-y'){lsSet('cfo.fl',null);redraw('#fedit')}});
-  document.addEventListener('change',e=>{if(e.target.id==='aiu-fo')set('s.aiu.folio',e.target.value.trim());if(e.target.id==='pkb-ok'){set('s.pkg.ok',e.target.checked?1:0);redraw('#pkb-ok')}})}
+    if(k==='aiu-go'){fold.two=false;lsSet('cfo.fold',fold);draw();(document.getElementById('i-aiu')||$('p-two')).scrollIntoView({behavior:'smooth',block:'center'})}if(k==='fl-y'){lsSet('cfo.fl',null);redraw('#fedit')}});
+  document.addEventListener('change',e=>{if(e.target.id==='aiu-fo')set('s.aiu.folio',e.target.value.trim());})}
 function pkOpen(b){if(pkOut&&pkOut.key!==pkKey())pkOut=null;$('pkg-m').textContent='';pkDraw();$('f-pkg').showModal();$('f-pkg').querySelector('.dsc').hint();pkLoad('pdf-lib-1.17.1.min.js').catch(()=>{});pkSync()}
 const PKT0=$('pkg-t').innerHTML;
 {
   const D=$('f-pkg'),I=$('pkg-in');
   $('pkg-x').onclick=()=>D.close();
   // every way off the form (the button, the ×, Esc) lands where it was opened from, at the result. A PDF that wasn't saved is dropped; the folder's files load again next time
-  D.addEventListener('close',()=>{pkOut=null;pkAsk='';pkDraw();fold.two=false;lsSet('cfo.fold',fold);draw();document.querySelector('.pkbox')?.scrollIntoView({block:'center'});pkPeek()});
+  D.addEventListener('close',()=>{pkOut=null;pkAsk='';pkDraw();fold.two=false;lsSet('cfo.fold',fold);draw();(document.getElementById('i-aiu')||document.querySelector('.pkbox'))?.scrollIntoView({block:'center'});pkPeek()});
   const pick=s=>{pkInto=s;I.value='';I.click()};$('pkg-pick').onclick=()=>pick('');I.onchange=()=>{if(I.files.length)pkAdd(I.files,pkInto)};
   $('pkg-go').onclick=pkMake;$('pkg-clr').onclick=()=>{pkF=[];pkSkip.clear();pkOut=null;$('pkg-m').textContent='';pkDraw()};
   D.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||pkBusy)return;if(b.dataset.pka)pick(b.dataset.pka);if(b.dataset.pkx){const g=pkF.find(x=>x.id===b.dataset.pkx);if(g.dir)pkSkip.add(g.name);pkF=pkF.filter(x=>x.id!==b.dataset.pkx);pkOut=null;pkDraw()}

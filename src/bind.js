@@ -155,7 +155,7 @@ ${online}</div>`}
     if(d.bnu){const[n,j]=d.bnu.split('.');use([{...A[n],d:A[n].o[j].d}])}if(b.id==='bn-all')use(A.filter(bnOne));if(d.bnn){const a=A[d.bnn];lsSet('cfo.bnk',{...lsGet('cfo.bnk',{}),[a.k]:a.o.map(z=>z.d).join('|')});draw()}
     if(b.id==='bnc-ask'||b.id==='bnc-x'){bnClrAsk=b.id==='bnc-ask';redraw(bnClrAsk?'#bnc-x':'#bnc-ask')}if(b.id==='bnc-go')bnClear();
     if(b.id==='bn-ok'){lsSet('cfo.wn',0);draw()}
-    if(b.id==='aiu-new')aiuSet(false)});
+    if(b.id==='aiu-new')aiuSet()});
   document.addEventListener('change',e=>{const x=e.target;if(x.id==='bn-in'&&x.files.length)bnDrop(x.files);if(x.dataset.bnm&&x.value){x.blur();bnMove(x.dataset.bnm,x.value)}});
   document.addEventListener('toggle',e=>{if(e.target.id==='bn-lo')fold.bnl=e.target.open;if(e.target.id==='lgd'&&fold.lgd!==e.target.open){fold.lgd=e.target.open;lsSet('cfo.fold',fold)}},true);
   // anywhere on the e-Binder will do; elsewhere a missed drop does nothing, instead of opening the file over the page
