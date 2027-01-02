@@ -135,7 +135,7 @@ async function pkFolder(how=''){const M=t=>$('pkg-m').textContent=t;M('');let h=
 async function pkSaveAs(){try{const f=await window.showSaveFilePicker({id:'aiu-docs',suggestedName:pkOut.name,types:[{description:'PDF',accept:{'application/pdf':['.pdf']}}]}),w=await f.createWritable();await w.write(pkOut.blob);await w.close();pkSaved(f.name,'*')}
   catch(e){if(e.name!=='AbortError')$('pkg-m').textContent='Couldn’t save there: '+e.message+'. Use Save to Downloads.'}}
 // dir: folder's name, '*' = chosen in the save window, '' = Downloads or the share sheet
-function pkSaved(name,dir){pkAsk='';pkNote({...pkOut,name},dir);$('f-pkg').close()}   // the e-Binder's box (or the AIU line) says the rest
+function pkSaved(name,dir){pkAsk='';pkLast=new File([pkOut.blob],name,{type:'application/pdf'});pkNote({...pkOut,name},dir);$('f-pkg').close()}   // the e-Binder's box (or the AIU line) says the rest
 const pkHome=()=>'Back to the checklist',pkHand=n=>[pkDir,pkDocs].find(h=>h&&h.name===n);
 // ---- the documents folder in the Binder: selected once on this computer, its files listed and opened here. std = the web-link box, which also serves phones
 let pkLs=null;const pkView={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',txt:'text/plain'},pkExt=n=>(/\.([a-z0-9]+)$/i.exec(n)||[,''])[1].toLowerCase();

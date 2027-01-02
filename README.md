@@ -17,6 +17,7 @@ Files are never uploaded. On the computer only: the folder handle (IndexedDB `cf
 Tests: `tools/test_pkg.py`, then `tools/test_bind.py`, then `tools/test.py`; then `tools/test_add.py` and `tools/test_mail.py` (needs a clone of afac-airport-contacts beside this one); each ends with `failures: 0`.
 
 ## Versions
+- v0.96 (01-Jan-2027): Email with PDF attached, through the device's share menu (src/mail.js). Clicking only in cloud, rarely asked for or optional in What the badges mean hides those e-Binder lines on this device (`fold.hb`); the red × brings them back.
 - v0.95 (01-Jan-2027): Email AFAC opens the contacts app's Compose page in a pop-up here, filled in (src/mail.js). The Mexican airport of entry is kept with the trip (`s.maoe`); changing it after emailing asks to email the new one. AIU PDF: pages can be chosen per file, the title names the trip, and a sooner trip is pointed out.
 - v0.94 (01-Jan-2027): Building the AIU PDF on a phone names the file to pick for each document, says "Still to choose" rather than "missing" for what's in the folder, and points to the computer or to a PDF that's already built.
 - v0.93 (01-Jan-2027): One line for the AIU application: PDF ready, Emailed, Confirmation received, with a button for the next step. The separate PDF box and its "I already have the PDF" and "I have a current AIU" buttons are gone.
