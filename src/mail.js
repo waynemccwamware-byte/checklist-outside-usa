@@ -11,7 +11,7 @@ function maoeFields(){document.querySelectorAll('.maoe').forEach(x=>{if(window.G
 let mlF=null,mlT=0,mlOut=false;
 const mlAt=h=>AFAC+(h?'#'+h:'');
 function mlOpen(){const c=maoe();if(!c){const x=$('maoe');x?.scrollIntoView({block:'center'});x?.focus();return say('Enter your airport of entry first.')}
-  const q={mail:'aiu',ap:c,po:location.origin,tail:val('s.lopa.reg',''),owner:val('s.lopa.own',''),date:val('s.dep',''),ltr:on('llc')?1:0,sh:shCan()?1:'',file:pkState()?.name||''};for(const k in MLK)q[k]=val(MLK[k],'');
+  const q={mail:'aiu',ap:c,po:location.origin,tail:val('s.lopa.reg',''),owner:val('s.lopa.own',''),date:val('s.dep',''),ltr:on('llc')?1:0,gm:gmOn()?1:'',sh:isPhone()&&shCan()?1:'',file:pkState()?.name||''};for(const k in MLK)q[k]=val(MLK[k],'');
   const n=$('ml-n');$('ml-t').textContent='Email AFAC at '+c;n.textContent='Opening…';$('ml-w').hidden=false;mlF?.remove();mlF=document.createElement('iframe');mlF.title='Email to AFAC';mlF.allow='clipboard-write';mlF.src=AFAC+'?lang=en#'+new URLSearchParams(Object.entries(q).filter(x=>x[1]!==''));$('f-mail').append(mlF);mlOut=false;
   clearTimeout(mlT);mlT=setTimeout(()=>mlNo('This didn’t open. It needs a connection.'),9000);$('f-mail').showModal()}
 const mlNo=t=>{$('ml-n').innerHTML=E(t)+` <a class="lnk go" href="${mlAt(maoe())}" target="_blank" rel="noopener">Open AFAC Airport Contacts</a>`};
@@ -32,10 +32,36 @@ const shCan=()=>{try{return!!navigator.share&&navigator.canShare({files:[new Fil
 const shWhere=()=>{const S=pkState();return S?.name?S.name+(S.dir&&S.dir!=='*'?` from your ${S.dir} folder`:''):'the PDF'};
 async function shFind(){const n=pkState()?.name;if(!n)return null;if(pkLast?.name===n)return pkLast;
   for(const h of[pkDir,pkDocs])if(h)try{if(await pkAllow(h,'read'))return await(await h.getFileHandle(n)).getFile()}catch{}return null}
-function shDraw(){const n=pkState()?.name;$('sh-f').innerHTML=shF?`<b>${E(shF.name)}</b> <small>${mb(shF.size)}</small>`:n?`Choose <b>${E(n)}</b> on this device.`:'Choose your AIU application PDF.';$('sh-pick').textContent=shF?'Choose another':'Choose the PDF';$('sh-pick').className='btn'+(shF?'':' primary');$('sh-go').disabled=!shF;$('sh-to').textContent=shM?.to||''}
-function shOpen(m){$('toast').hidden=true;shM=m;shF=null;$('sh-m').textContent='';$('sh-pc').hidden=isPhone();shDraw();$('f-share').showModal();$('f-share').querySelector('.dsc').hint?.();shFind().then(f=>{if(f&&shM===m&&!shF){shF=f;shDraw()}})}
+function shDraw(){const n=pkState()?.name;$('sh-f').innerHTML=shF?`<b>${E(shF.name)}</b> <small>${mb(shF.size)}</small>`:n?`Choose <b>${E(n)}</b> on this device.`:'Choose your AIU application PDF.';$('sh-pick').textContent=shF?'Choose another':'Choose the PDF';$('sh-pick').className='btn'+(shF?'':' primary');$('sh-go').disabled=!shF;$('gm-go').disabled=!shF||gmBusy;$('sh-to').textContent=shM?.to||''}
+function shOpen(m){$('toast').hidden=true;shM=m;shF=null;const g=gmOn();$('sh-m').textContent='';$('sh-h').textContent=g?'Create a Gmail draft':'Email with PDF attached';$('sh-s').hidden=$('sh-p').hidden=g;$('sh-g').hidden=!g;$('gm-ok').hidden=true;$('gm-go').hidden=false;if(g)gmLoad().catch(()=>{});shDraw();$('f-share').showModal();$('f-share').querySelector('.dsc').hint?.();shFind().then(f=>{if(f&&shM===m&&!shF){shF=f;shDraw()}})}
 $('sh-x').onclick=()=>$('f-share').close();$('sh-pick').onclick=()=>$('sh-in').click();
 $('sh-in').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf')return $('sh-m').textContent='That isn’t a PDF.';$('sh-m').textContent='';shF=f;shDraw()};
 $('f-share').addEventListener('click',async e=>{const k=e.target.closest('[data-sh]');if(!k)return;let ok=1;try{await navigator.clipboard.writeText(shM[k.dataset.sh])}catch{ok=0}$('sh-m').textContent=ok?k.textContent+' copied.':'Couldn’t copy. Select the text and copy it instead.'});
 $('sh-go').onclick=()=>{if(!shF)return;const f=new File([shF],shF.name,{type:'application/pdf'});navigator.clipboard?.writeText(shM.to).catch(()=>{});
   navigator.share({files:[f],title:shM.s,text:shM.b}).then(()=>{$('f-share').close();say('Once you’ve sent it, check Emailed.')}).catch(x=>{$('sh-m').textContent=x.name==='AbortError'?'Closed without sharing. The addresses are still copied.':'The share menu didn’t open. Tap the button again.'})};
+// ---- a finished Gmail draft, PDF included. GMID is a Google "Personal" app: Google lets only the account that made it approve it, so the button is off unless switched on
+// by opening the app once with ?gmail (s.me.gm, kept with the pilot's details; ?gmail=off switches it off). Computers only.
+// Google's own pop-up asks; the pass it gives lasts about an hour and stays in this page's memory. The PDF goes from this computer straight to Gmail. Only a draft is ever made: nothing here sends
+const GMID='',GMS='https://www.googleapis.com/auth/gmail.compose',gmId=()=>window.GMTEST||GMID,gmOn=()=>!!gmId()&&!isPhone()&&!!val('s.me.gm',0);
+let gmTok=null,gmLib=null,gmBusy=false;
+{const g=new URLSearchParams(location.search).get('gmail');if(g!==null)setTimeout(()=>{set('s.me.gm',g==='off'?0:1);say(g==='off'?'Create Gmail draft is off.':'Create Gmail draft is on. It’s in Email AFAC, on computers.')},0)}   // after the rest of the app is up
+const gmLib0=()=>window.google?.accounts?.oauth2,gmLoad=()=>gmLib0()?Promise.resolve():gmLib||(gmLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{gmLib=null;s.remove();no(Error('Couldn’t reach Google. Check your connection and try again.'))};document.head.append(s)}));
+const gmAsk=()=>new Promise((ok,no)=>{if(gmTok&&gmTok.till>Date.now())return ok(gmTok.t);
+  google.accounts.oauth2.initTokenClient({client_id:gmId(),scope:GMS,
+    callback:r=>{if(r.error||!r.access_token)return no(Error(r.error==='access_denied'?'Google wasn’t given permission, so no draft was made.':'Google said no: '+(r.error_description||r.error||'unknown reason')));if(!google.accounts.oauth2.hasGrantedAllScopes(r,GMS))return no(Error('The box that allows drafts wasn’t checked on Google’s page. Try again and check it.'));gmTok={t:r.access_token,till:Date.now()+(+r.expires_in||3600)*1e3-6e4};ok(r.access_token)},
+    error_callback:e=>no(Error(e?.type==='popup_failed_to_open'?'Google’s window was blocked. Allow pop-ups for this page and try again.':'Google’s window was closed, so no draft was made.'))}).requestAccessToken()});
+const gmU8=s=>new TextEncoder().encode(s),gmB64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)},gmFold=s=>s.replace(/.{76}(?=.)/g,'$&\r\n');
+// a subject with accents, in the pieces that mail headers allow; split between characters, never inside one
+const gmHead=s=>{s=s.replace(/[\r\n]+/g,' ');if(/^[\x20-\x7e]*$/.test(s))return s;const o=[];let c='';for(const ch of s){if(gmU8(c+ch).length>42){o.push(c);c=''}c+=ch}o.push(c);return o.map(x=>'=?UTF-8?B?'+gmB64(gmU8(x))+'?=').join('\r\n ')};
+function gmMime(m,name,pdf){const B='cfo_'+[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join(''),n=name.replace(/[^\w.() -]/g,'_');
+  return['To: '+m.to.replace(/[\r\n]+/g,' ').split(/,\s*/).join(',\r\n '),'Subject: '+gmHead(m.s),'MIME-Version: 1.0',`Content-Type: multipart/mixed; boundary="${B}"`,'','--'+B,'Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',gmFold(gmB64(gmU8(m.b.replace(/\r?\n/g,'\r\n')))),'--'+B,`Content-Type: application/pdf; name="${n}"`,`Content-Disposition: attachment; filename="${n}"`,'Content-Transfer-Encoding: base64','',gmFold(gmB64(pdf)),'--'+B+'--',''].join('\r\n')}
+async function gmMake(){if(!shF||gmBusy)return;const M=t=>$('sh-m').textContent=t,m=shM,f=shF;if(f.size>18e6)return M('This PDF is too big for Gmail. Rebuild it smaller first.');
+  gmBusy=true;$('gm-go').disabled=true;
+  try{if(!gmLib0()){M('Reaching Google…');await gmLoad();return M('Ready now. Click Create Gmail draft again.')}   // the click that opens Google's window has to be a fresh one
+    M('Waiting for Google’s window…');const t=await gmAsk();M('Creating the draft…');
+    let r;try{r=await fetch('https://gmail.googleapis.com/upload/gmail/v1/users/me/drafts?uploadType=media',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'message/rfc822'},body:gmMime(m,f.name,new Uint8Array(await f.arrayBuffer()))})}catch{throw Error('Couldn’t reach Gmail. Check your connection, then look in your Gmail drafts before trying again.')}
+    if(!r.ok){const j=await r.json().catch(()=>({}));if(r.status===401)gmTok=null;throw Error(r.status===401?'Google’s permission ran out. Click again.':'Gmail didn’t accept it: '+(j.error?.message||'error '+r.status))}
+    if(shM!==m||!$('f-share').open)return say('The draft is in Gmail, with the PDF attached.');
+    $('gm-ok').hidden=false;$('gm-go').hidden=true;M('')}
+  catch(e){M(e.message)}finally{gmBusy=false;$('gm-go').disabled=!shF}}
+$('gm-go').onclick=gmMake;$('gm-a').onclick=()=>{$('f-share').close();say('Look the draft over and send it from Gmail, then check Emailed.')};

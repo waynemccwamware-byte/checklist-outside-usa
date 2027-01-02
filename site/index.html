@@ -375,9 +375,10 @@ input[type=text],input[type=email],textarea{color:var(--text-primary);width:100%
 <dialog id="f-mail" class="fm" aria-labelledby="ml-t"><div id="ml-w"><div class="dhd"><h2 id="ml-t">Email AFAC</h2><button type="button" class="dx" id="ml-x" aria-label="Close">×</button></div><p id="ml-n" role="status" style="padding:0 16px"></p></div></dialog>
 <dialog id="f-share" class="fm" aria-labelledby="sh-h"><div class="dhd"><h2 id="sh-h">Email with PDF attached</h2><button type="button" class="dx" id="sh-x" aria-label="Close">×</button></div><div class="dsc" tabindex="-1" autofocus>
 <ol class="shl"><li><p><b>Your PDF</b><br><span id="sh-f"></span></p><button type="button" class="btn" id="sh-pick">Choose the PDF</button><input type="file" id="sh-in" accept="application/pdf,.pdf" hidden></li>
-<li><p><b>Share it to your mail app</b><br>This copies AFAC’s addresses and opens your share menu. Pick Mail, or another mail app listed there. The app has to be set up with your email account.</p><button type="button" class="btn primary" id="sh-go">Copy addresses and share</button></li>
-<li><p><b>Paste the addresses in the To line</b><br><span id="sh-to" class="mono"></span></p><p>Check that the PDF, subject and message came across. If one is missing, copy it here:</p><div class="btns"><button type="button" class="btn sm" data-sh="to">Addresses</button><button type="button" class="btn sm" data-sh="s">Subject</button><button type="button" class="btn sm" data-sh="b">Message</button></div></li></ol>
-<p role="status" id="sh-m" class="am"></p><p class="hint" id="sh-pc">Using Gmail or Outlook in a browser? They aren’t in a computer’s share menu. Go back, choose <b>Open in my email app</b>, and attach the PDF there.</p></div></dialog>
+<li id="sh-s"><p><b>Share it to your mail app</b><br>This copies AFAC’s addresses and opens your share menu. Pick Mail, or another mail app listed there. The app has to be set up with your email account.</p><button type="button" class="btn primary" id="sh-go">Copy addresses and share</button></li>
+<li id="sh-g" hidden><p><b>Create the draft</b><br>Addressed to AFAC, with the subject, message and PDF in place. Nothing is sent: you look it over in Gmail and send it yourself.</p><button type="button" class="btn primary" id="gm-go">Create Gmail draft</button><div id="gm-ok" hidden><p><b>✓ Draft created.</b> It’s in Drafts, in the Gmail account you picked.</p><a class="btn primary" id="gm-a" href="https://mail.google.com/mail/#drafts" target="_blank" rel="noopener">Open Gmail drafts</a></div><p class="hint" style="margin-top:10px">Google asks you to allow this app to manage drafts and send email. It only creates this draft. The PDF goes from this computer straight to your Gmail.</p></li>
+<li id="sh-p"><p><b>Paste the addresses in the To line</b><br><span id="sh-to" class="mono"></span></p><p>Check that the PDF, subject and message came across. If one is missing, copy it here:</p><div class="btns"><button type="button" class="btn sm" data-sh="to">Addresses</button><button type="button" class="btn sm" data-sh="s">Subject</button><button type="button" class="btn sm" data-sh="b">Message</button></div></li></ol>
+<p role="status" id="sh-m" class="am"></p></div></dialog>
 <div id="lp-print"></div>
 <div id="toast" role="status" hidden></div>
 <script src="jspdf-2.5.1.min.js"></script>
@@ -511,7 +512,7 @@ const ITEMS=[
 {id:'o-mxn',p:'bring',t:'Mexican Pesos',when:['mx'],go:['Order','https://order.ceifx.com/']},{id:'o-wal',p:'bring',t:'Wallet'},{id:'o-cush',p:'bring',t:'Seat Cushions'},{id:'o-hs',p:'bring',t:'Third Headset'},
 {id:'o-life',p:'bring',t:'Life Jackets',when:['water']},{id:'ca-surv',p:'bring',t:'Survival Kit',s:'Recommended for Canada',when:['ca']},{id:'o-tie',p:'bring',t:'Tie-downs',s:'Ropes and chocks'},{id:'o-claw',p:'bring',t:'The Claw Tie-downs',s:'If parking on dirt'},{id:'o-prop',p:'bring',t:'Prop Lock',s:'If the field isn’t secured'},{id:'o-bag',p:'bring',t:'Flight Bag'},{id:'o-lun',p:'bring',t:'Lunch'},{id:'o-cook',p:'bring',t:'Cookies'}];
 (()=>{'use strict';
-const VERSION='v0.96',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.97',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ?new = practice copy: starts as a brand-new user every time, kept in memory only, with sign-in off, so the real checklist here and online is never read or changed
 const FRESH=/[?&]new(=|&|$)/.test(location.search),mem={},LS=FRESH?{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v},removeItem:k=>{delete mem[k]}}:null,store=()=>LS||localStorage;
 const lsGet=(k,d)=>{try{const v=JSON.parse(store().getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?store().removeItem(k):store().setItem(k,JSON.stringify(v))}catch{}};
@@ -1312,7 +1313,7 @@ function maoeFields(){document.querySelectorAll('.maoe').forEach(x=>{if(window.G
 let mlF=null,mlT=0,mlOut=false;
 const mlAt=h=>AFAC+(h?'#'+h:'');
 function mlOpen(){const c=maoe();if(!c){const x=$('maoe');x?.scrollIntoView({block:'center'});x?.focus();return say('Enter your airport of entry first.')}
-  const q={mail:'aiu',ap:c,po:location.origin,tail:val('s.lopa.reg',''),owner:val('s.lopa.own',''),date:val('s.dep',''),ltr:on('llc')?1:0,sh:shCan()?1:'',file:pkState()?.name||''};for(const k in MLK)q[k]=val(MLK[k],'');
+  const q={mail:'aiu',ap:c,po:location.origin,tail:val('s.lopa.reg',''),owner:val('s.lopa.own',''),date:val('s.dep',''),ltr:on('llc')?1:0,gm:gmOn()?1:'',sh:isPhone()&&shCan()?1:'',file:pkState()?.name||''};for(const k in MLK)q[k]=val(MLK[k],'');
   const n=$('ml-n');$('ml-t').textContent='Email AFAC at '+c;n.textContent='Opening…';$('ml-w').hidden=false;mlF?.remove();mlF=document.createElement('iframe');mlF.title='Email to AFAC';mlF.allow='clipboard-write';mlF.src=AFAC+'?lang=en#'+new URLSearchParams(Object.entries(q).filter(x=>x[1]!==''));$('f-mail').append(mlF);mlOut=false;
   clearTimeout(mlT);mlT=setTimeout(()=>mlNo('This didn’t open. It needs a connection.'),9000);$('f-mail').showModal()}
 const mlNo=t=>{$('ml-n').innerHTML=E(t)+` <a class="lnk go" href="${mlAt(maoe())}" target="_blank" rel="noopener">Open AFAC Airport Contacts</a>`};
@@ -1333,13 +1334,39 @@ const shCan=()=>{try{return!!navigator.share&&navigator.canShare({files:[new Fil
 const shWhere=()=>{const S=pkState();return S?.name?S.name+(S.dir&&S.dir!=='*'?` from your ${S.dir} folder`:''):'the PDF'};
 async function shFind(){const n=pkState()?.name;if(!n)return null;if(pkLast?.name===n)return pkLast;
   for(const h of[pkDir,pkDocs])if(h)try{if(await pkAllow(h,'read'))return await(await h.getFileHandle(n)).getFile()}catch{}return null}
-function shDraw(){const n=pkState()?.name;$('sh-f').innerHTML=shF?`<b>${E(shF.name)}</b> <small>${mb(shF.size)}</small>`:n?`Choose <b>${E(n)}</b> on this device.`:'Choose your AIU application PDF.';$('sh-pick').textContent=shF?'Choose another':'Choose the PDF';$('sh-pick').className='btn'+(shF?'':' primary');$('sh-go').disabled=!shF;$('sh-to').textContent=shM?.to||''}
-function shOpen(m){$('toast').hidden=true;shM=m;shF=null;$('sh-m').textContent='';$('sh-pc').hidden=isPhone();shDraw();$('f-share').showModal();$('f-share').querySelector('.dsc').hint?.();shFind().then(f=>{if(f&&shM===m&&!shF){shF=f;shDraw()}})}
+function shDraw(){const n=pkState()?.name;$('sh-f').innerHTML=shF?`<b>${E(shF.name)}</b> <small>${mb(shF.size)}</small>`:n?`Choose <b>${E(n)}</b> on this device.`:'Choose your AIU application PDF.';$('sh-pick').textContent=shF?'Choose another':'Choose the PDF';$('sh-pick').className='btn'+(shF?'':' primary');$('sh-go').disabled=!shF;$('gm-go').disabled=!shF||gmBusy;$('sh-to').textContent=shM?.to||''}
+function shOpen(m){$('toast').hidden=true;shM=m;shF=null;const g=gmOn();$('sh-m').textContent='';$('sh-h').textContent=g?'Create a Gmail draft':'Email with PDF attached';$('sh-s').hidden=$('sh-p').hidden=g;$('sh-g').hidden=!g;$('gm-ok').hidden=true;$('gm-go').hidden=false;if(g)gmLoad().catch(()=>{});shDraw();$('f-share').showModal();$('f-share').querySelector('.dsc').hint?.();shFind().then(f=>{if(f&&shM===m&&!shF){shF=f;shDraw()}})}
 $('sh-x').onclick=()=>$('f-share').close();$('sh-pick').onclick=()=>$('sh-in').click();
 $('sh-in').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf')return $('sh-m').textContent='That isn’t a PDF.';$('sh-m').textContent='';shF=f;shDraw()};
 $('f-share').addEventListener('click',async e=>{const k=e.target.closest('[data-sh]');if(!k)return;let ok=1;try{await navigator.clipboard.writeText(shM[k.dataset.sh])}catch{ok=0}$('sh-m').textContent=ok?k.textContent+' copied.':'Couldn’t copy. Select the text and copy it instead.'});
 $('sh-go').onclick=()=>{if(!shF)return;const f=new File([shF],shF.name,{type:'application/pdf'});navigator.clipboard?.writeText(shM.to).catch(()=>{});
   navigator.share({files:[f],title:shM.s,text:shM.b}).then(()=>{$('f-share').close();say('Once you’ve sent it, check Emailed.')}).catch(x=>{$('sh-m').textContent=x.name==='AbortError'?'Closed without sharing. The addresses are still copied.':'The share menu didn’t open. Tap the button again.'})};
+// ---- a finished Gmail draft, PDF included. GMID is a Google "Personal" app: Google lets only the account that made it approve it, so the button is off unless switched on
+// by opening the app once with ?gmail (s.me.gm, kept with the pilot's details; ?gmail=off switches it off). Computers only.
+// Google's own pop-up asks; the pass it gives lasts about an hour and stays in this page's memory. The PDF goes from this computer straight to Gmail. Only a draft is ever made: nothing here sends
+const GMID='',GMS='https://www.googleapis.com/auth/gmail.compose',gmId=()=>window.GMTEST||GMID,gmOn=()=>!!gmId()&&!isPhone()&&!!val('s.me.gm',0);
+let gmTok=null,gmLib=null,gmBusy=false;
+{const g=new URLSearchParams(location.search).get('gmail');if(g!==null)setTimeout(()=>{set('s.me.gm',g==='off'?0:1);say(g==='off'?'Create Gmail draft is off.':'Create Gmail draft is on. It’s in Email AFAC, on computers.')},0)}   // after the rest of the app is up
+const gmLib0=()=>window.google?.accounts?.oauth2,gmLoad=()=>gmLib0()?Promise.resolve():gmLib||(gmLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{gmLib=null;s.remove();no(Error('Couldn’t reach Google. Check your connection and try again.'))};document.head.append(s)}));
+const gmAsk=()=>new Promise((ok,no)=>{if(gmTok&&gmTok.till>Date.now())return ok(gmTok.t);
+  google.accounts.oauth2.initTokenClient({client_id:gmId(),scope:GMS,
+    callback:r=>{if(r.error||!r.access_token)return no(Error(r.error==='access_denied'?'Google wasn’t given permission, so no draft was made.':'Google said no: '+(r.error_description||r.error||'unknown reason')));if(!google.accounts.oauth2.hasGrantedAllScopes(r,GMS))return no(Error('The box that allows drafts wasn’t checked on Google’s page. Try again and check it.'));gmTok={t:r.access_token,till:Date.now()+(+r.expires_in||3600)*1e3-6e4};ok(r.access_token)},
+    error_callback:e=>no(Error(e?.type==='popup_failed_to_open'?'Google’s window was blocked. Allow pop-ups for this page and try again.':'Google’s window was closed, so no draft was made.'))}).requestAccessToken()});
+const gmU8=s=>new TextEncoder().encode(s),gmB64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)},gmFold=s=>s.replace(/.{76}(?=.)/g,'$&\r\n');
+// a subject with accents, in the pieces that mail headers allow; split between characters, never inside one
+const gmHead=s=>{s=s.replace(/[\r\n]+/g,' ');if(/^[\x20-\x7e]*$/.test(s))return s;const o=[];let c='';for(const ch of s){if(gmU8(c+ch).length>42){o.push(c);c=''}c+=ch}o.push(c);return o.map(x=>'=?UTF-8?B?'+gmB64(gmU8(x))+'?=').join('\r\n ')};
+function gmMime(m,name,pdf){const B='cfo_'+[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join(''),n=name.replace(/[^\w.() -]/g,'_');
+  return['To: '+m.to.replace(/[\r\n]+/g,' ').split(/,\s*/).join(',\r\n '),'Subject: '+gmHead(m.s),'MIME-Version: 1.0',`Content-Type: multipart/mixed; boundary="${B}"`,'','--'+B,'Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',gmFold(gmB64(gmU8(m.b.replace(/\r?\n/g,'\r\n')))),'--'+B,`Content-Type: application/pdf; name="${n}"`,`Content-Disposition: attachment; filename="${n}"`,'Content-Transfer-Encoding: base64','',gmFold(gmB64(pdf)),'--'+B+'--',''].join('\r\n')}
+async function gmMake(){if(!shF||gmBusy)return;const M=t=>$('sh-m').textContent=t,m=shM,f=shF;if(f.size>18e6)return M('This PDF is too big for Gmail. Rebuild it smaller first.');
+  gmBusy=true;$('gm-go').disabled=true;
+  try{if(!gmLib0()){M('Reaching Google…');await gmLoad();return M('Ready now. Click Create Gmail draft again.')}   // the click that opens Google's window has to be a fresh one
+    M('Waiting for Google’s window…');const t=await gmAsk();M('Creating the draft…');
+    let r;try{r=await fetch('https://gmail.googleapis.com/upload/gmail/v1/users/me/drafts?uploadType=media',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'message/rfc822'},body:gmMime(m,f.name,new Uint8Array(await f.arrayBuffer()))})}catch{throw Error('Couldn’t reach Gmail. Check your connection, then look in your Gmail drafts before trying again.')}
+    if(!r.ok){const j=await r.json().catch(()=>({}));if(r.status===401)gmTok=null;throw Error(r.status===401?'Google’s permission ran out. Click again.':'Gmail didn’t accept it: '+(j.error?.message||'error '+r.status))}
+    if(shM!==m||!$('f-share').open)return say('The draft is in Gmail, with the PDF attached.');
+    $('gm-ok').hidden=false;$('gm-go').hidden=true;M('')}
+  catch(e){M(e.message)}finally{gmBusy=false;$('gm-go').disabled=!shF}}
+$('gm-go').onclick=gmMake;$('gm-a').onclick=()=>{$('f-share').close();say('Look the draft over and send it from Gmail, then check Emailed.')};
 // ---- Getting Started: a sticky note for a first visit, with arrows to the three places. It comes off once a date is set and the binder has been opened (or with its ×).
 // cfo.gs per device: {b:1} = binder opened, {x:1} = note gone for good. Never shown to someone who already has dates and a binder underway.
 let gs=lsGet('cfo.gs',{});
