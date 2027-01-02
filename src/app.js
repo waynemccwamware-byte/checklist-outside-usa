@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.94',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.95',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ?new = practice copy: starts as a brand-new user every time, kept in memory only, with sign-in off, so the real checklist here and online is never read or changed
 const FRESH=/[?&]new(=|&|$)/.test(location.search),mem={},LS=FRESH?{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v},removeItem:k=>{delete mem[k]}}:null,store=()=>LS||localStorage;
 const lsGet=(k,d)=>{try{const v=JSON.parse(store().getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?store().removeItem(k):store().setItem(k,JSON.stringify(v))}catch{}};
@@ -34,7 +34,7 @@ const hidden=i=>!!val('h.'+i.id,0);
 const st=i=>{if(i.id==='b-aiu')return aiuSt(i);const v=subs(i).map(s=>chk(i,s[0])),done=v.every(x=>x>=rev(i)),stale=v.some(x=>x&&x<rev(i));return{done,stale,some:v.some(x=>x>=rev(i))}};
 const aoeCode=c=>{c=String(c||'').toUpperCase().trim();return/^[A-Z]{3}$/.test(c)?'K'+c:/^[A-Z0-9]{3,4}$/.test(c)?c:''};
 const alt=i=>{const x=alt0(i);return on('ca')&&(x.cd||x.need)?{...x,d:[x.d,x.cd].filter(Boolean).join(' '),rare:x.need?0:x.rare}:x};
-const alt0=i=>{if(i.id==='b-aiu')return aiuItem(i);if(i.aoe&&val('s.aoe','')){const c=val('s.aoe');return{...i,s:c+': phone or email',go:[c+' fact sheet',CBPFS+'?field_airport_code_value='+encodeURIComponent(c)]}}for(const k in i.alt||{})if(on(k))return{...i,...i.alt[k]};return i};
+const alt0=i=>{if(i.id==='b-aiu')return aiuItem(i);if(i.id==='aoe'&&maoe())return{...i,s:maoe()+': phone or WhatsApp',go2:['AFAC at '+maoe(),AFAC+'#'+maoe()]};if(i.aoe&&val('s.aoe','')){const c=val('s.aoe');return{...i,s:c+': phone or email',go:[c+' fact sheet',CBPFS+'?field_airport_code_value='+encodeURIComponent(c)]}}for(const k in i.alt||{})if(on(k))return{...i,...i.alt[k]};return i};
 // BasicMed on and Canada only: the BasicMed line is out. FAA Medical Certificate (b-fmed) has its own check and date, so BasicMed's never pass for it.
 const all=()=>[...ITEMS.filter(i=>i.id!=='b-med'||!(on('bmed')&&on('ca')&&!on('mx'))).map(alt),...own()].sort((a,b)=>(a.day||0)-(b.day||0));   // same-day items go after the day-before ones
 // the subheading in a section with days; its date turns amber when something under it is left undone and the day has passed
@@ -77,7 +77,7 @@ const dateF=(k,v,l)=>`<div class="df"><label>${l}<span class="datef"><input type
 let down=false;document.addEventListener('pointerdown',()=>down=true,true);['pointerup','pointercancel'].forEach(e=>document.addEventListener(e,()=>down=false,true));
 const later=f=>{if(!down)return setTimeout(f,0);let ran=0;const go=()=>{if(!ran++)setTimeout(f,30)};document.addEventListener('pointerup',go,{once:true});document.addEventListener('pointercancel',go,{once:true})};
 // a text box that hasn't been typed in doesn't hold up the redraw: it's drawn again and the cursor put back. Not on iPhone and iPad, where that could drop the keyboard
-function calmIn(a){if(iOS||!a.closest('#binder,#phases')||a.id==='usaoe'||a.value!==a.defaultValue)return false;const d=a.dataset,q=a.id?'#'+a.id:d.n?`[data-n="${CSS.escape(d.n)}"]`:d.date?`[data-date="${CSS.escape(d.date)}"]`:a.closest('.addf')?`.addf[data-p="${a.closest('.addf').dataset.p}"] input`:'';if(!q)return false;const p=[a.selectionStart,a.selectionEnd];draw();const b=document.querySelector(q);b?.focus({preventScroll:true});try{b?.setSelectionRange(...p)}catch{}return true}
+function calmIn(a){if(iOS||!a.closest('#binder,#phases')||/^(usaoe|maoe2?)$/.test(a.id)||a.value!==a.defaultValue)return false;const d=a.dataset,q=a.id?'#'+a.id:d.n?`[data-n="${CSS.escape(d.n)}"]`:d.date?`[data-date="${CSS.escape(d.date)}"]`:a.closest('.addf')?`.addf[data-p="${a.closest('.addf').dataset.p}"] input`:'';if(!q)return false;const p=[a.selectionStart,a.selectionEnd];draw();const b=document.querySelector(q);b?.focus({preventScroll:true});try{b?.setSelectionRange(...p)}catch{}return true}
 function calm(){const a=document.activeElement;if(a&&/^(TEXTAREA|INPUT)$/.test(a.tagName)&&a.type!=='checkbox'&&calmIn(a))return;if(a&&/^(TEXTAREA|INPUT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.closest('#binder,#phases,#p-trip'))a.addEventListener('blur',()=>later(calm),{once:true});else draw()}
 let folderEdit=false,ready=false;
 // ---- drawing
@@ -97,7 +97,7 @@ ${exps(i).filter(x=>x.v).map(x=>`<p class="${x.bad?'chg':'exd'}">${x.l?x.l+': ':
 ${i.id==='b-aiu'?aiuTell(i):i.id==='aiu'?pkBox(i):''}${bnLine(i)}${adLine(i,op)}${!op&&note?`<p class="nt">${E(note)}</p>`:''}
 ${op?`<div class="det">${i.d?`<p>${i.d}</p>`:''}${i.ver?`<p class="fine">Checked against ${L(E(i.src[1]),E(i.src[0]))} on ${dmy(i.ver)}.</p>`:''}
 ${i.exp?`<div class="dates">${exps(i).map(x=>dateF(x.k,x.v,(i.xl||'Expires')+(x.l?' ('+x.l+')':''))).join('')}</div>`:''}
-${i.id==='b-aiu'?aiuMore():''}${i.aoe?`<label class="nl aoe">Your US AOE, for its fact sheet link<span><input type="text" id="usaoe" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="US arrival airport" value="${E(val('s.aoe',''))}"></span></label>`:''}
+${i.id==='b-aiu'?aiuMore():''}${i.id==='aoe'?maoeF('maoe2'):''}${i.aoe?`<label class="nl aoe">Your US AOE, for its fact sheet link<span><input type="text" id="usaoe" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="US arrival airport" value="${E(val('s.aoe',''))}"></span></label>`:''}
 <label class="nl">Your note<textarea data-n="${E(i.id)}" rows="2" maxlength="500">${E(note)}</textarea></label>
 <button type="button" class="btn sm" ${i.own?`data-del="${E(i.id)}">Delete this item`:`data-h="${E(i.id)}">${hid?'Put back on my list':'Hide from my list'}`}</button></div>`:''}</li>`;
 }
@@ -131,7 +131,7 @@ function draw(){
     return `<section class="step${f?' fold':''}" id="p-${p.id}"><button type="button" class="step-head" data-f="${p.id}" aria-expanded="${!f}">${p.keep?'<svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>':`<span class="step-num">${n+1}</span>`}${chev}<h2>${p.t}</h2><span class="step-sub">${dd?`<span class="${late?'am':''}">${p.id==='two'?'by ':''}${dmy(dd)}</span> · `:''}${d===a.length&&a.length?p.keep?'✓ all ready':'✓ all done':`${d} of ${a.length}${p.keep?' ready':''}`}${x?` · ${x} expiring`:''}${p.id==='two'&&on('mx')?aiuSub():''}</span>${p.keep&&f&&d<a.length?`<span class="cta${fold.bind===undefined?' pulse':''}">${d?'Open to continue':'Open to get started'}</span>`:''}</button>${p.keep?`<p class="lead">${isNew()?'<b>Set up your trip below, then start here.</b> ':f&&!d?'<b>Start here.</b> ':''}<b>It’s all about the documents.</b> Collect them in your e-Binder, and everything flows from there: ${on('mx')?'your AIU application, your Enhanced AFAC Flight Plans and ':''}your paper copies. A checkmark means the document is <b>current</b>, and <b>in your folder</b>.</p>`:''}
 <div class="bd">${p.keep?intro+caBox(its)+legend(its.filter(mine)):''}${p.hint?`<p class="hint">${p.hint}</p>`:''}<ul class="items${p.two?' two':''}">${shown.map(i=>{const y=p.days&&dayOf(i,p),G=y?y.t:i.g,h=G&&G!==g?`<li class="grp"><h3>${g=G}${y&&y.d?` <span class="${lateD(i.day)?'am':'gd'}">${dmy(y.d)}</span>`:''}</h3></li>`:'';return h+row(i,p)}).join('')||`<li class="nil">${view==='todo'?'Nothing left to do here.':'Nothing here.'}</li>`}</ul>
 <form class="addf" data-p="${p.id}"><input type="text" maxlength="120" placeholder="Add your own item" aria-label="Add your own item to ${p.t}"><button class="btn sm">Add</button></form>${p.keep?bnClrUi():''}</div></section>`});$('binder').innerHTML=html[0];$('phases').innerHTML=html.slice(1).join('');
-  aoeField();
+  aoeField();maoeFields();
   document.querySelectorAll('[data-half]').forEach(x=>x.indeterminate=true);
 }
 // nothing set, dated or checked yet: the wording sends a newcomer to Your trip first, because the binder depends on it
@@ -145,12 +145,13 @@ function aoeField(){const x=$('usaoe');if(x&&window.GGPAirport&&!x.dataset.on){x
 function redraw(sel){draw();if(sel)document.querySelector(sel)?.focus({preventScroll:true})}
 let tm;const say=(t,undo)=>{$('toast').innerHTML=E(t)+(undo?' <button type="button" id="undo">Undo</button>':'');$('toast').hidden=false;if(undo)$('undo').onclick=()=>{undo();$('toast').hidden=true};clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,undo?8000:3000)};
 document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
-  if(d.c){const i=all().find(z=>z.id===d.c);const ss=d.s?[[d.s]]:subs(i),out=x.checked&&i.exp?ss.filter(s=>ranOut(i,s[0])):[];ss.filter(s=>!out.includes(s)).forEach(s=>{if(s[0]==='pdf')return(x.checked||d.s)&&aiuTick(x.checked);set('c.'+i.id+'.'+s[0],x.checked?rev(i):0);if(kept(i))bnHand(i,s[0],x.checked)});
+  if(d.c){const i=all().find(z=>z.id===d.c);const ss=d.s?[[d.s]]:subs(i),out=x.checked&&i.exp?ss.filter(s=>ranOut(i,s[0])):[];ss.filter(s=>!out.includes(s)).forEach(s=>{if(s[0]==='pdf')return(x.checked||d.s)&&aiuTick(x.checked);set('c.'+i.id+'.'+s[0],x.checked?rev(i):0);if(kept(i))bnHand(i,s[0],x.checked)});if(d.c==='aiu'&&(!d.s||d.s==='sent'))set('s.pkg.to',x.checked?maoe():'');
     if(out.length){open.add(i.id);draw();document.querySelector(`[data-date="e.${CSS.escape(i.id)}.${i.exp==='subs'?out[0][0]:'x'}"]`)?.focus({preventScroll:true});say('This runs out before the trip ends. Enter the new date first.')}
     else redraw(`[data-c="${CSS.escape(d.c)}"]${d.s?`[data-s="${d.s}"]`:':not([data-s])'}`)}
   if(d.n)set('n.'+d.n,x.value.trim());
   if(d.cal){setDay(d.cal,x.value);draw()}
   if(d.date){const v=parseDay(x.value);x.closest('.df').querySelector('.err').textContent=v===null?'Type a date like 09-Jan-2027':'';if(v!==null){setDay(d.date,v);x.value=v?dmy(v):'';later(calm)}}
+  if(x.classList.contains('maoe')&&!x.dataset.on){x.value=mxCode(x.value);setMaoe(x.value)}
   if(x.id==='usaoe'&&!x.dataset.on){x.value=aoeCode(x.value);setAoe(x.value)}
   if(x.id==='folder'){const v=x.value.trim(),ok=!v||/^https:\/\/[^\s"'<>]+\.[^\s"'<>]+$/i.test(v);$('ferr').textContent=ok?'':'Paste the whole link, starting with https://';if(ok){set('s.folder',v);lsSet('cfo.fl',null);folderEdit=false;x.blur();later(calm)}}
 });
@@ -187,7 +188,7 @@ function dropTrip(t){const keep=structuredClone(doc),was=cur;set('tr.'+t,null);d
 $('newtrip').onclick=()=>{openTrip(cur);const was=cur,pre=cur==='0'?'':'t.'+cur+'.',sp='s.';
   if(!val('s.dep','')&&!val('s.ret','')&&!all().some(i=>!kept(i)&&subs(i).some(s=>chk(i,s[0])))){draw();$('dep').focus();return say('This trip is still blank. Add its dates to use it.')}
   if(trips().length>=30)return say('That’s 30 trips. Delete an old one first.');
-  const setup=Object.keys(doc).filter(k=>k.startsWith(pre+sp)).map(k=>k.slice(pre.length)).filter(k=>!/^s\.(dep|ret|folder|(lopa|me|own|cbp|pkg|aiu|bn)\..*)$/.test(k)).map(k=>[k,doc[pre+k].v]),t=Date.now().toString(36);
+  const setup=Object.keys(doc).filter(k=>k.startsWith(pre+sp)).map(k=>k.slice(pre.length)).filter(k=>!/^s\.(dep|ret|maoe|folder|(lopa|me|own|cbp|pkg|aiu|bn|mail)\..*)$/.test(k)).map(k=>[k,doc[pre+k].v]),t=Date.now().toString(36);
   set('tr.'+t,Date.now());openTrip(t);setup.forEach(([k,v])=>set(k,v));fold.trip=false;lsSet('cfo.fold',fold);foldFixed();draw();
   say('New trip started. Your other trips are saved under Your trips.',()=>{dropTrip(t);openTrip(was);draw()})};
 $('deltrip').onclick=()=>{const n=tname(cur),t=cur;openTrip(cur);const undo=dropTrip(t);draw();say('Deleted: '+n+'. Your e-Binder is untouched.',undo)};
@@ -252,7 +253,7 @@ const sync=(()=>{
     const p=pd();if(p){if(cfg.session||Date.now()>p.exp)lsSet(PK,null);else{$('em').value=p.email;$('otpr').hidden=false;msg('Waiting for you to tap the link in the email sent to '+p.email+' (or type the code here). This page signs itself in.');start();check()}}
     if(cfg.session)run()}
   return{soon,boot,inn:()=>!!cfg.session}})();
-$('fresh').hidden=!FRESH;$('fresh').querySelector('a').href=location.pathname;window.aoeReady=aoeField;foldFixed();draw();gsReady=true;gsDraw();ready=true;sync.boot();
+$('fresh').hidden=!FRESH;$('fresh').querySelector('a').href=location.pathname;window.aoeReady=()=>{aoeField();maoeFields()};foldFixed();draw();gsReady=true;gsDraw();ready=true;sync.boot();
 // A page left open (or restored by Safari) never loads again by itself: check for a newer version, keep it as the offline copy, and offer it.
 const OWN=location.hostname==='checklist-outside-usa.netlify.app';let vt=0;
 async function newer(){if(document.visibilityState!=='visible'||Date.now()-vt<6e5)return;vt=Date.now();

@@ -14,9 +14,10 @@ A check in the e-Binder means the document is current and in the pilot's folder.
 Files are never uploaded. On the computer only: the folder handle (IndexedDB `cfo-pkg`), files placed by hand and dates turned down (`cfo.bn`, `cfo.bnm`, `cfo.bnk`). Synced: checks, dates, file names (`s.bn.ls` from the computer, `s.bn.add` from a phone) and the PDF's status (`s.pkg.*`).
 `site/pdf-lib-1.17.1.min.js` (MIT) merges; `site/pdfjs-4.10.38*.js` (Apache-2.0, legacy build, .mjs renamed .js) is loaded only for protected PDFs, forms that can't be flattened, making scans lighter, and reading dates from PDFs with text. `site/heic-to-1.6.7.js` (LGPL-3.0, unmodified, from npm heic-to; license beside it) turns HEIC photos into JPEG, loaded only when needed. `site/sw.js` keeps all of them for offline use.
 `?test` in the address is for features still being worked out (constant `TEST`; none right now). Next: the Enhanced AFAC Flight Plan PDF = permit and receipt + this PDF + updated passenger info + a flight plan for each leg.
-Tests: `tools/test_pkg.py`, then `tools/test_bind.py`, then `tools/test.py`; each ends with `failures: 0`.
+Tests: `tools/test_pkg.py`, then `tools/test_bind.py`, then `tools/test.py`; then `tools/test_add.py` and `tools/test_mail.py` (needs a clone of afac-airport-contacts beside this one); each ends with `failures: 0`.
 
 ## Versions
+- v0.95 (01-Jan-2027): Email AFAC opens the contacts app's Compose page in a pop-up here, filled in (src/mail.js). The Mexican airport of entry is kept with the trip (`s.maoe`); changing it after emailing asks to email the new one. AIU PDF: pages can be chosen per file, the title names the trip, and a sooner trip is pointed out.
 - v0.94 (01-Jan-2027): Building the AIU PDF on a phone names the file to pick for each document, says "Still to choose" rather than "missing" for what's in the folder, and points to the computer or to a PDF that's already built.
 - v0.93 (01-Jan-2027): One line for the AIU application: PDF ready, Emailed, Confirmation received, with a button for the next step. The separate PDF box and its "I already have the PDF" and "I have a current AIU" buttons are gone.
 - v0.92 (01-Jan-2027): Fixed: the e-Binder's file lists never left the device; the server dropped them (`fileList` in sync.mjs). tools/test_add.py now syncs two devices through the real function.
