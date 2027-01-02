@@ -17,6 +17,7 @@ Files are never uploaded. On the computer only: the folder handle (IndexedDB `cf
 Tests: `tools/test_pkg.py`, then `tools/test_bind.py`, then `tools/test.py`; then `tools/test_add.py` and `tools/test_mail.py` (needs a clone of afac-airport-contacts beside this one); each ends with `failures: 0`.
 
 ## Versions
+- v0.99 (02-Jan-2027): Your documents asks for a subfolder of the cloud drive, e.g. e-binder-international. Safari and Firefox on a computer point to Chrome or Edge instead of showing the phone wording.
 - v0.98 (01-Jan-2027): Create Gmail draft has its Google client (project checklist-gmail-draft, External, Testing: only its listed test users can approve it).
 - v0.97 (01-Jan-2027): the share-menu email is for phones and tablets only. Create Gmail draft (src/mail.js): a draft with the PDF, through a Google "Personal" OAuth app (`GMID`) that only its owner can use; off while `GMID` is empty, and switched on with `?gmail`.
 - v0.96 (01-Jan-2027): Email with PDF attached, through the device's share menu (src/mail.js). Clicking only in cloud, rarely asked for or optional in What the badges mean hides those e-Binder lines on this device (`fold.hb`); the red × brings them back.
