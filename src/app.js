@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.100',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.101',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ?new = practice copy: starts as a brand-new user every time, kept in memory only, with sign-in off, so the real checklist here and online is never read or changed
 const FRESH=/[?&]new(=|&|$)/.test(location.search),mem={},LS=FRESH?{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v},removeItem:k=>{delete mem[k]}}:null,store=()=>LS||localStorage;
 const lsGet=(k,d)=>{try{const v=JSON.parse(store().getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?store().removeItem(k):store().setItem(k,JSON.stringify(v))}catch{}};
@@ -65,8 +65,10 @@ const lapse=i=>exps(i).some(x=>x.bad);
 // a binder check doesn't count for a trip that the item won't last through. The stored check stays, so it still counts for an earlier trip.
 const ranOut=(i,s)=>exps(i).some(x=>x.bad&&(i.exp!=='subs'||x.s===s));
 // renewed: a new date for something that had run out asks for a fresh check, because the copy in the binder is the old one
-function setDay(k,v){const m=/^e\.(.+)\.([a-z]+)$/.exec(k),i=m&&all().find(z=>z.id===m[1]),was=i&&ranOut(i,m[2]);set(k,v);if(!was||ranOut(i,m[2]))return;if(m[1]==='b-aiu')set('s.aiu.folio','');
+function setDay(k,v){const m=/^e\.(.+)\.([a-z]+)$/.exec(k),i=m&&all().find(z=>z.id===m[1]),was=i&&ranOut(i,m[2]);set(k,v);if(m?.[1]==='b-pexp'){const o=bnOv('b-pexp',m[2]);if(val(o,''))set(o,'');if(!v)set('c.b-pexp.'+m[2],0);return pexpOn()}if(!was||ranOut(i,m[2]))return;if(m[1]==='b-aiu')set('s.aiu.folio','');
   const l=(i.exp==='subs'?[[m[2]]]:i.subs||[['x']]).map(s=>'c.'+i.id+'.'+s[0]).filter(c=>val(c,0));l.forEach(c=>set(c,0));if(l.length)say('Date saved. Check it off again once the new copy is in your folder.')}
+// Passport Expiration is only a date, so a date that lasts through the trip checks it off. The pilot's own uncheck stays until the date changes
+function pexpOn(){const i=all().find(z=>z.id==='b-pexp');if(i)subs(i).forEach(s=>{if(val('e.b-pexp.'+s[0],'')&&!ranOut(i,s[0])&&!chk(i,s[0])&&val(bnOv('b-pexp',s[0]),'')!=='off')set('c.b-pexp.'+s[0],rev(i))})}
 // what runs out before the open trip ends; null = no trip to check (no dates, over, or dates the wrong way round)
 function flags(){const d=val('s.dep',''),R=val('s.ret','')||d;if(!R||R<today()||d>R)return null;const list=[],none=[];
   all().filter(i=>i.exp&&mine(i)&&kept(i)).forEach(i=>exps(i).forEach(x=>{const n=i.t+(x.l?` (${x.l})`:'');if(!x.v)none.push({id:i.id,k:x.k,n});else if(x.bad)list.push({id:i.id,k:x.k,n,d:x.v,due:i.due?1:0,m:x.m})}));
@@ -99,7 +101,7 @@ function row(i,p){
 ${i.subs&&ss.length>1?`<div class="subs">${ss.map(x=>`<label class="sb"><input type="checkbox" data-c="${E(i.id)}" data-s="${x[0]}"${chk(i,x[0])>=rev(i)?' checked':''}><span>${E(x[1])}</span></label>`).join('')}</div>`:''}
 ${s.stale?`<p class="chg">Changed ${dmy(i.revDate)}: ${E(i.revNote||'')} Please recheck.</p>`:''}
 ${exps(i).filter(x=>x.v).map(x=>`<p class="${x.bad?'chg':'exd'}">${x.l?x.l+': ':''}${x.m}</p>`).join('')}
-${i.id==='b-aiu'?aiuTell(i):i.id==='aiu'?pkBox(i):''}${bnLine(i)}${adLine(i,op)}${!op&&note?`<p class="nt">${E(note)}</p>`:''}
+${i.id==='b-aiu'?aiuTell(i):i.id==='aiu'?pkBox(i):''}${i.id==='b-pexp'&&!op?exps(i).filter(x=>!x.v).map(x=>`<p class="adl"><button type="button" class="lnk go" data-go="b-pexp" data-k="${x.k}">Enter the ${x.l?E(x.l.toLowerCase())+'’s ':''}date</button></p>`).join(''):''}${bnLine(i)}${adLine(i,op)}${!op&&note?`<p class="nt">${E(note)}</p>`:''}
 ${op?`<div class="det">${i.d?`<p>${i.d}</p>`:''}${i.ver?`<p class="fine">Checked against ${L(E(i.src[1]),E(i.src[0]))} on ${dmy(i.ver)}.</p>`:''}
 ${i.exp?`<div class="dates">${exps(i).map(x=>dateF(x.k,x.v,(i.xl||'Expires')+(x.l?' ('+x.l+')':''))).join('')}</div>`:''}
 ${i.id==='b-aiu'?aiuMore():''}${i.id==='aoe'?maoeF('maoe2'):''}${i.aoe?`<label class="nl aoe">Your US AOE, for its fact sheet link<span><input type="text" id="usaoe" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="US arrival airport" value="${E(val('s.aoe',''))}"></span></label>`:''}
@@ -113,7 +115,7 @@ const aiuRow=i=>i.id==='b-aiu'&&applies(i.when)&&!hidden(i);
 let gsReady=false;
 function draw(){
   if(gsReady)setTimeout(gsDraw,0);   // the Getting Started note
-  fixCur();
+  fixCur();pexpOn();
   const L0=all(),B=L0.filter(i=>mine(i)&&kept(i)),bd=B.filter(i=>st(i).done).length,bx=B.filter(lapse).length,m=L0.filter(i=>mine(i)&&!kept(i)),dn=m.filter(i=>st(i).done).length,re=L0.filter(i=>mine(i)&&st(i).stale).length;
   $('cnt').innerHTML=`Trip <b>${dn} of ${m.length}</b> · e-Binder <b>${bd} of ${B.length}</b>${bx?` · <b class="am">${bx} expiring</b>`:''}${re?` · <b class="am">${re} to recheck</b>`:''}`;$('barf').style.width=(m.length?100*dn/m.length:0)+'%';
   foldLbl();document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
@@ -150,8 +152,8 @@ function aoeField(){const x=$('usaoe');if(x&&window.GGPAirport&&!x.dataset.on){x
 function redraw(sel){draw();if(sel)document.querySelector(sel)?.focus({preventScroll:true})}
 let tm;const say=(t,undo)=>{$('toast').innerHTML=E(t)+(undo?' <button type="button" id="undo">Undo</button>':'');$('toast').hidden=false;if(undo)$('undo').onclick=()=>{undo();$('toast').hidden=true};clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,undo?8000:Math.max(3000,t.length*65))};
 document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
-  if(d.c){const i=all().find(z=>z.id===d.c);const ss=d.s?[[d.s]]:subs(i),out=x.checked&&i.exp?ss.filter(s=>ranOut(i,s[0])):[];ss.filter(s=>!out.includes(s)).forEach(s=>{if(s[0]==='pdf')return(x.checked||d.s)&&aiuTick(x.checked);set('c.'+i.id+'.'+s[0],x.checked?rev(i):0);if(kept(i))bnHand(i,s[0],x.checked)});if(d.c==='aiu'&&(!d.s||d.s==='sent'))set('s.pkg.to',x.checked?maoe():'');
-    if(out.length){open.add(i.id);draw();document.querySelector(`[data-date="e.${CSS.escape(i.id)}.${i.exp==='subs'?out[0][0]:'x'}"]`)?.focus({preventScroll:true});say('This runs out before the trip ends. Enter the new date first.')}
+  if(d.c){const i=all().find(z=>z.id===d.c);const ss=d.s?[[d.s]]:subs(i),nod=s=>i.id==='b-pexp'&&!val('e.b-pexp.'+s[0],''),out=x.checked&&i.exp?ss.filter(s=>ranOut(i,s[0])||nod(s)):[];ss.filter(s=>!out.includes(s)).forEach(s=>{if(s[0]==='pdf')return(x.checked||d.s)&&aiuTick(x.checked);set('c.'+i.id+'.'+s[0],x.checked?rev(i):0);if(kept(i))bnHand(i,s[0],x.checked)});if(d.c==='aiu'&&(!d.s||d.s==='sent'))set('s.pkg.to',x.checked?maoe():'');
+    if(out.length){open.add(i.id);draw();document.querySelector(`[data-date="e.${CSS.escape(i.id)}.${i.exp==='subs'?out[0][0]:'x'}"]`)?.focus({preventScroll:true});say(out.some(nod)?'Enter the expiration date, and it checks itself off.':'This runs out before the trip ends. Enter the new date first.')}
     else redraw(`[data-c="${CSS.escape(d.c)}"]${d.s?`[data-s="${d.s}"]`:':not([data-s])'}`)}
   if(d.n)set('n.'+d.n,x.value.trim());
   if(d.cal){setDay(d.cal,x.value);draw()}
