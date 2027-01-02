@@ -9,9 +9,12 @@ function setMaoe(c){c=mxCode(c);const was=maoe(),to=val('s.pkg.to','');if(c===wa
   later(calm)}
 function maoeFields(){document.querySelectorAll('.maoe').forEach(x=>{if(window.GGPAirport&&!x.dataset.on){x.dataset.on=1;GGPAirport.attach(x,{label:'Airport of entry',placeholder:'e.g. MMPE',get:maoe,set:c=>setMaoe(c),filter:r=>r.country==='MX'})}})}
 let mlF=null,mlT=0,mlOut=false;
+let mlK='aiu';   // 'aiu', or 'out'/'ret' for the Enhanced AFAC Flight Plan
+const mlItem=()=>mlK==='aiu'?'i-aiu':'i-'+FPX[mlK].id,mlS=()=>mlK==='aiu'?pkState():fpState(mlK);
 const mlAt=h=>AFAC+(h?'#'+h:'');
-function mlOpen(){const c=maoe();if(!c){const x=$('maoe');x?.scrollIntoView({block:'center'});x?.focus();return say('Enter your airport of entry first.')}
-  const q={mail:'aiu',ap:c,po:location.origin,tail:val('s.lopa.reg',''),owner:val('s.lopa.own',''),date:val('s.dep',''),ltr:on('llc')?1:0,gm:gmOn()?1:'',sh:isPhone()&&shCan()?1:'',file:pkState()?.name||''};for(const k in MLK)q[k]=val(MLK[k],'');
+// the flight plan goes to every Mexican airport on the route; the pop-up opens at the first
+function mlOpen(k='aiu'){mlK=k;const S=mlS(),R=k==='aiu'?[]:String(S?.route||'').split('-').filter(fpMx),c=k==='aiu'||!R.length||k==='out'&&R.includes(maoe())?maoe():R[0];if(!c){const x=$('maoe');x?.scrollIntoView({block:'center'});x?.focus();return say('Enter your airport of entry first.')}
+  const q={mail:'aiu',ap:c,po:location.origin,tail:val('s.lopa.reg',''),owner:val('s.lopa.own',''),date:val('s.dep',''),ltr:on('llc')?1:0,gm:gmOn()?1:'',sh:isPhone()&&shCan()?1:'',file:S?.name||''};if(k!=='aiu')Object.assign(q,{mail:'fp',date:S.d,nw:S.nw?1:''});for(const z in MLK)q[z]=val(MLK[z],'');if(k!=='aiu')q.route=S.route;
   const n=$('ml-n');$('ml-t').textContent='Email AFAC at '+c;n.textContent='Opening…';$('ml-w').hidden=false;mlF?.remove();mlF=document.createElement('iframe');mlF.title='Email to AFAC';mlF.allow='clipboard-write';mlF.src=AFAC+'?lang=en#'+new URLSearchParams(Object.entries(q).filter(x=>x[1]!==''));$('f-mail').append(mlF);mlOut=false;
   clearTimeout(mlT);mlT=setTimeout(()=>mlNo('This didn’t open. It needs a connection.'),9000);$('f-mail').showModal()}
 const mlNo=t=>{$('ml-n').innerHTML=E(t)+` <a class="lnk go" href="${mlAt(maoe())}" target="_blank" rel="noopener">Open AFAC Airport Contacts</a>`};
@@ -19,20 +22,20 @@ addEventListener('message',e=>{if(!mlF||e.source!==mlF.contentWindow||e.origin!=
   if(d.afac==='ready'){clearTimeout(mlT);$('ml-w').hidden=true;mlF.focus()}
   if(d.afac==='noap'){clearTimeout(mlT);mlNo(maoe()+' isn’t in AFAC’s directory. Check the code, or look it up by name.')}
   if(d.afac==='close')$('f-mail').close();
-  if(d.afac==='set'&&MLK[d.k]&&typeof d.v==='string')set(MLK[d.k],d.v.slice(0,300));
+  if(d.afac==='set'&&MLK[d.k]&&typeof d.v==='string'&&(mlK==='aiu'||!/^(route|time|next)$/.test(d.k)))set(MLK[d.k],d.v.slice(0,300));
   if(d.afac==='share'&&d.to){shOpen({to:String(d.to),s:String(d.s||''),b:String(d.b||'')});$('f-mail').close()}
   if(d.afac==='open'&&/^mailto:/.test(d.u||'')){mlOut=true;location.href=d.u;$('f-mail').close()}});   // the draft is in the pilot's email app: back to the Checklist
 $('ml-x').onclick=()=>$('f-mail').close();
-$('f-mail').addEventListener('close',()=>{clearTimeout(mlT);mlF?.remove();mlF=null;draw();document.getElementById('i-aiu')?.scrollIntoView({block:'nearest'});if(mlOut)say(`The draft is in your email app. Attach ${shWhere()}, send it, then check Emailed.`);mlOut=false});
+$('f-mail').addEventListener('close',()=>{clearTimeout(mlT);mlF?.remove();mlF=null;draw();document.getElementById(mlItem())?.scrollIntoView({block:'nearest'});if(mlOut)say(`The draft is in your email app. Attach ${shWhere()}, send it, then check Emailed.`);mlOut=false});
 document.addEventListener('click',e=>{if(e.target.closest('#ml-go'))mlOpen()});
 // ---- the email with its PDF attached. A mailto link can't carry a file, but the device's share menu can. It has no To line, so the addresses are copied for pasting.
 // The PDF is the one just built, or the one in the folder; otherwise the pilot picks it. It goes from this device to the mail app, nowhere else
 let shM=null,shF=null,pkLast=null;
 const shCan=()=>{try{return!!navigator.share&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]})}catch{return false}};
-const shWhere=()=>{const S=pkState();return S?.name?S.name+(S.dir&&S.dir!=='*'?` from your ${S.dir} folder`:''):'the PDF'};
-async function shFind(){const n=pkState()?.name;if(!n)return null;if(pkLast?.name===n)return pkLast;
+const shWhere=()=>{const S=mlS();return S?.name?S.name+(S.dir&&S.dir!=='*'?` from your ${S.dir} folder`:''):'the PDF'};
+async function shFind(){const n=mlS()?.name,l=mlK==='aiu'?pkLast:fpLast[mlK];if(!n)return null;if(l?.name===n)return l;
   for(const h of[pkDir,pkDocs])if(h)try{if(await pkAllow(h,'read'))return await(await h.getFileHandle(n)).getFile()}catch{}return null}
-function shDraw(){const n=pkState()?.name;$('sh-f').innerHTML=shF?`<b>${E(shF.name)}</b> <small>${mb(shF.size)}</small>`:n?`Choose <b>${E(n)}</b> on this device.`:'Choose your AIU application PDF.';$('sh-pick').textContent=shF?'Choose another':'Choose the PDF';$('sh-pick').className='btn'+(shF?'':' primary');$('sh-go').disabled=!shF;$('gm-go').disabled=!shF||gmBusy;$('sh-to').textContent=shM?.to||''}
+function shDraw(){const n=mlS()?.name;$('sh-f').innerHTML=shF?`<b>${E(shF.name)}</b> <small>${mb(shF.size)}</small>`:n?`Choose <b>${E(n)}</b> on this device.`:mlK==='aiu'?'Choose your AIU application PDF.':'Choose your flight plan PDF.';$('sh-pick').textContent=shF?'Choose another':'Choose the PDF';$('sh-pick').className='btn'+(shF?'':' primary');$('sh-go').disabled=!shF;$('gm-go').disabled=!shF||gmBusy;$('sh-to').textContent=shM?.to||''}
 function shOpen(m){$('toast').hidden=true;shM=m;shF=null;const g=gmOn();$('sh-m').textContent='';$('sh-h').textContent=g?'Create a Gmail draft':'Email with PDF attached';$('sh-s').hidden=$('sh-p').hidden=g;$('sh-g').hidden=!g;$('gm-ok').hidden=true;$('gm-go').hidden=false;if(g)gmLoad().catch(()=>{});shDraw();$('f-share').showModal();$('f-share').querySelector('.dsc').hint?.();shFind().then(f=>{if(f&&shM===m&&!shF){shF=f;shDraw()}})}
 $('sh-x').onclick=()=>$('f-share').close();$('sh-pick').onclick=()=>$('sh-in').click();
 $('sh-in').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf')return $('sh-m').textContent='That isn’t a PDF.';$('sh-m').textContent='';shF=f;shDraw()};

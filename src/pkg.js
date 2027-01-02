@@ -61,7 +61,7 @@ async function pkAdd(files,slot){const l=[...files];pkOut=null;const dup=[];
   pkBusy='';pkDraw();$('pkg-m').textContent=dup.length?'Already added: '+dup.join(', ')+'.':''}
 // The selected folder's files, read when the form opens and brought up to date each time after. x.dir = came from the folder; x.lazy = not recognized by name: listed, not read unless the pilot places it
 let pkSkip=new Set();
-const pkIn=n=>/\.(pdf|jpe?g|png|heic|heif|webp|gif|tiff?)$/i.test(n)&&!/^[.~]|^AIU-Application/i.test(n);
+const pkIn=n=>/\.(pdf|jpe?g|png|heic|heif|webp|gif|tiff?)$/i.test(n)&&!/^[.~]|^AIU-Application/i.test(n)&&!fpIs(n)&&!fpOwn(n);
 const pkSlot=n=>{if(!lsGet('cfo.bnm',{})[n])return pkGuess(n);const g=bnGuess(n)||[],k={'b-reg':'reg','b-aw':'aw','b-elt':'elt','b-ins':'ins','b-llc':'own','b-lic':'lic','b-med':'med','b-lopa':'lopa'}[g[0]]||'',s=k&&g[1]==='sic'?k+'2':k;return pkSlots().some(z=>z[0]===s)?s:''};
 async function pkSync(){if(!pkDocs||pkBusy)return;const M=t=>$('pkg-m').textContent=t;pkBusy=`Reading your ${pkDocs.name} folder…`;pkDraw();let ch=0;
   try{if(!await pkAllow(pkDocs,'read')){pkBusy='';pkDraw();return M(`Chrome needs your OK to read your ${pkDocs.name} folder. Tap “Use my folder” and choose Allow.`)}
@@ -102,10 +102,11 @@ function pkDraw(){if(!pkOut)pkAsk='';const S=pkSlots(),known=s=>S.some(z=>z[0]==
   $('pkg-r').hidden=!pkOut||!!pkBusy;$('pkg-back').textContent='‹ '+(pkOut?'Back without saving':pkHome());
   if(pkOut)$('pkg-r').innerHTML=`<p><b>${E(pkOut.name)}</b><br>${pgs(pkOut.n)}, ${mb(pkOut.blob.size)}${pkOut.big?` (${mb(pkOut.big.blob.size)} at full size)`:''}</p>${pkOut.big?'<p class="am">Scans were made lighter so the PDF is easy to email. Check that the small print reads well.</p>':''}<ol>${pkOut.toc.map(t=>`<li>${E(t[0])} <small>page${t[2]>t[1]?'s '+t[1]+' to '+t[2]:' '+t[1]}</small></li>`).join('')}</ol>${pkOut.blob.size>18e6?`<p class="am">This may be too large to email. Many email services stop at about 25 MB, and attachments grow by about a third when sent.${pkOut.big||pkOut.min?' Try smaller scans, or leave out pages AFAC doesn’t need.':''}</p>`:''}${pkOut.big||pkOut.min||pkOut.blob.size<5e6?'':'<div class="btns"><button type="button" class="btn'+(pkOut.blob.size>18e6?' primary':'')+'" id="pkg-sm">Make it smaller</button></div>'}${pkAsk?`<p class="am">Your ${E(pkTo().name)} folder already has a file with this name.</p>`:''}<div class="btns">${pkBtns()}</div><div class="btns">${iOS||pkCan?'':`<a class="btn" href="${pkOut.url}" target="_blank" rel="noopener">Look it over</a>`}${pkOut.big?'<button type="button" class="btn" id="pkg-big">Use full size</button>':''}</div><p class="hint" style="margin:8px 0 0">${iOS?'Choose Save to Files and pick the folder with your AIU documents (iCloud, Google Drive, Dropbox or On My iPhone). Look it over there before you send it.':pkCan&&!pkTo()?'Pick the folder with your AIU documents once, and this browser remembers it. Google Drive, Dropbox, iCloud or a local folder all work the same way. You can look the PDF over from the checklist.':pkCan?(bnRW?'':'Your browser may ask to save changes to the folder. Choose Save changes: that’s how the PDF gets there. ')+'You can look it over from the checklist.':'Look it over before you send it.'}</p>`}
 const pkKey=()=>[cur,pkName(),pkSlots().map(s=>s[0]),...['reg','own','mfr','typ','seats'].map(k=>val('s.lopa.'+k,''))].join('|');   // what the finished PDF depends on besides the files
-async function pkBuild(){await pkLoad('pdf-lib-1.17.1.min.js');const D=await PDFLib.PDFDocument.create(),toc=[];D.setTitle('AIU application documents'+(val('s.lopa.reg','')?': '+safe(val('s.lopa.reg')):''));
-    const pic=async p=>{const i=await D.embedJpg(p.d);if(p.pt)return D.addPage(p.pt).drawImage(i,{x:0,y:0,width:p.pt[0],height:p.pt[1]});
+// puts pictures and PDF pages into D; sm = lighter pictures for some pages, l = just these pages
+const pkPen=D=>{const pic=async p=>{const i=await D.embedJpg(p.d);if(p.pt)return D.addPage(p.pt).drawImage(i,{x:0,y:0,width:p.pt[0],height:p.pt[1]});
       const[W,H]=p.w>p.h?[792,612]:[612,792],k=Math.min((W-72)/p.w,(H-72)/p.h);D.addPage([W,H]).drawImage(i,{x:(W-p.w*k)/2,y:(H-p.h*k)/2,width:p.w*k,height:p.h*k})};
-    const put=async(b,sm=[],l=null)=>{const s=await PDFLib.PDFDocument.load(b),I=l||s.getPageIndices(),c=await D.copyPages(s,I.filter(n=>!sm[n]));for(const n of I)sm[n]?await pic(sm[n]):D.addPage(c.shift())};
+    const put=async(b,sm=[],l=null)=>{const s=await PDFLib.PDFDocument.load(b),I=l||s.getPageIndices(),c=await D.copyPages(s,I.filter(n=>!sm[n]));for(const n of I)sm[n]?await pic(sm[n]):D.addPage(c.shift())};return{pic,put}};
+async function pkBuild(){await pkLoad('pdf-lib-1.17.1.min.js');const D=await PDFLib.PDFDocument.create(),toc=[],{pic,put}=pkPen(D);D.setTitle('AIU application documents'+(val('s.lopa.reg','')?': '+safe(val('s.lopa.reg')):''));
     for(const s of pkSlots()){const from=D.getPageCount()+1;
       for(const x of pkGood(s[0])){const l=pkPg(x).l;if(x.pdf)await put(x.pdf,x.sm,l);else for(const[n,p]of x.pics.entries())if(!l||l.includes(n))await pic(x.sm?.[n]||p)}
       if(s[0]==='lopa'&&pkMade()){if(!window.jspdf)throw Error('The LOPA maker hasn’t loaded. Reload the page with a connection, then try again.');lopaFill();await put(new Uint8Array(lopaPdf().output('arraybuffer')))}
@@ -142,7 +143,7 @@ async function pkSaveAs(){try{const f=await window.showSaveFilePicker({id:'aiu-d
   catch(e){if(e.name!=='AbortError')$('pkg-m').textContent='Couldn’t save there: '+e.message+'. Use Save to Downloads.'}}
 // dir: folder's name, '*' = chosen in the save window, '' = Downloads or the share sheet
 function pkSaved(name,dir){pkAsk='';pkLast=new File([pkOut.blob],name,{type:'application/pdf'});pkNote({...pkOut,name},dir);$('f-pkg').close()}   // the e-Binder's box (or the AIU line) says the rest
-const pkHome=()=>'Back to the checklist',pkHand=n=>[pkDir,pkDocs].find(h=>h&&h.name===n);
+const pkHome=()=>$('f-fp').open?'Back to the flight plan PDF':'Back to the checklist',pkHand=n=>[pkDir,pkDocs].find(h=>h&&h.name===n);
 // ---- the documents folder in the Binder: selected once on this computer, its files listed and opened here. std = the web-link box, which also serves phones
 let pkLs=null;const pkView={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',txt:'text/plain'},pkExt=n=>(/\.([a-z0-9]+)$/i.exec(n)||[,''])[1].toLowerCase();
 const pkOwn=h=>/^AIU-Application.*\.pdf$/i.test(h.name);   // the PDF built here isn't one of the pilot's documents
@@ -226,7 +227,7 @@ const PKT0=$('pkg-t').innerHTML;
   const D=$('f-pkg'),I=$('pkg-in');
   $('pkg-x').onclick=()=>D.close();
   // every way off the form (the button, the ×, Esc) lands where it was opened from, at the result. A PDF that wasn't saved is dropped; the folder's files load again next time
-  D.addEventListener('close',()=>{pkOut=null;pkAsk='';pkDraw();fold.two=false;lsSet('cfo.fold',fold);draw();(document.getElementById('i-aiu')||document.querySelector('.pkbox'))?.scrollIntoView({block:'center'});pkPeek()});
+  D.addEventListener('close',()=>{pkOut=null;pkAsk='';pkDraw();if($('f-fp').open)return;fold.two=false;lsSet('cfo.fold',fold);draw();(document.getElementById('i-aiu')||document.querySelector('.pkbox'))?.scrollIntoView({block:'center'});pkPeek()});
   const pick=s=>{pkInto=s;I.value='';I.click()};$('pkg-pick').onclick=()=>pick('');I.onchange=()=>{if(I.files.length)pkAdd(I.files,pkInto)};
   $('pkg-go').onclick=pkMake;$('pkg-clr').onclick=()=>{pkF=[];pkSkip.clear();pkOut=null;$('pkg-m').textContent='';pkDraw()};
   D.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||pkBusy)return;if(b.dataset.pka)pick(b.dataset.pka);if(b.dataset.pkx){const g=pkF.find(x=>x.id===b.dataset.pkx);if(g.dir)pkSkip.add(g.name);pkF=pkF.filter(x=>x.id!==b.dataset.pkx);pkOut=null;pkDraw()}

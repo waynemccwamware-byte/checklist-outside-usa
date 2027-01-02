@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.103',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.104',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ?new = practice copy: starts as a brand-new user every time, kept in memory only, with sign-in off, so the real checklist here and online is never read or changed
 const FRESH=/[?&]new(=|&|$)/.test(location.search),mem={},LS=FRESH?{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v},removeItem:k=>{delete mem[k]}}:null,store=()=>LS||localStorage;
 const lsGet=(k,d)=>{try{const v=JSON.parse(store().getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?store().removeItem(k):store().setItem(k,JSON.stringify(v))}catch{}};
@@ -101,7 +101,7 @@ function row(i,p){
 ${i.subs&&ss.length>1?`<div class="subs">${ss.map(x=>`<label class="sb"><input type="checkbox" data-c="${E(i.id)}" data-s="${x[0]}"${chk(i,x[0])>=rev(i)?' checked':''}><span>${E(x[1])}</span></label>`).join('')}</div>`:''}
 ${s.stale?`<p class="chg">Changed ${dmy(i.revDate)}: ${E(i.revNote||'')} Please recheck.</p>`:''}
 ${exps(i).filter(x=>x.v).map(x=>`<p class="${x.bad?'chg':'exd'}">${x.l?x.l+': ':''}${x.m}</p>`).join('')}
-${i.id==='b-aiu'?aiuTell(i):i.id==='aiu'?pkBox(i):''}${i.id==='b-pexp'&&!op?exps(i).filter(x=>!x.v).map(x=>`<p class="adl"><button type="button" class="lnk go" data-go="b-pexp" data-k="${x.k}">Enter the ${x.l?E(x.l.toLowerCase())+'’s ':''}date</button></p>`).join(''):''}${bnLine(i)}${adLine(i,op)}${!op&&note?`<p class="nt">${E(note)}</p>`:''}
+${i.id==='b-aiu'?aiuTell(i):i.id==='aiu'?pkBox(i):/^fpmx-/.test(i.id)?fpBox(i):''}${i.id==='b-pexp'&&!op?exps(i).filter(x=>!x.v).map(x=>`<p class="adl"><button type="button" class="lnk go" data-go="b-pexp" data-k="${x.k}">Enter the ${x.l?E(x.l.toLowerCase())+'’s ':''}date</button></p>`).join(''):''}${bnLine(i)}${adLine(i,op)}${!op&&note?`<p class="nt">${E(note)}</p>`:''}
 ${op?`<div class="det">${i.d?`<p>${i.d}</p>`:''}${i.ver?`<p class="fine">Checked against ${L(E(i.src[1]),E(i.src[0]))} on ${dmy(i.ver)}.</p>`:''}
 ${i.exp?`<div class="dates">${exps(i).map(x=>dateF(x.k,x.v,(i.xl||'Expires')+(x.l?' ('+x.l+')':''))).join('')}</div>`:''}
 ${i.id==='b-aiu'?aiuMore():''}${i.id==='aoe'?maoeF('maoe2'):''}${i.aoe?`<label class="nl aoe">Your US AOE, for its fact sheet link<span><input type="text" id="usaoe" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="US arrival airport" value="${E(val('s.aoe',''))}"></span></label>`:''}
@@ -194,7 +194,7 @@ function dropTrip(t){const keep=structuredClone(doc),was=cur;set('tr.'+t,null);d
 $('newtrip').onclick=()=>{openTrip(cur);const was=cur,pre=cur==='0'?'':'t.'+cur+'.',sp='s.';
   if(!val('s.dep','')&&!val('s.ret','')&&!all().some(i=>!kept(i)&&subs(i).some(s=>chk(i,s[0])))){draw();$('dep').focus();return say('This trip is still blank. Add its dates to use it.')}
   if(trips().length>=30)return say('That’s 30 trips. Delete an old one first.');
-  const setup=Object.keys(doc).filter(k=>k.startsWith(pre+sp)).map(k=>k.slice(pre.length)).filter(k=>!/^s\.(dep|ret|maoe|folder|(lopa|me|own|cbp|pkg|aiu|bn|mail)\..*)$/.test(k)).map(k=>[k,doc[pre+k].v]),t=Date.now().toString(36);
+  const setup=Object.keys(doc).filter(k=>k.startsWith(pre+sp)).map(k=>k.slice(pre.length)).filter(k=>!/^s\.(dep|ret|maoe|folder|(lopa|me|own|cbp|pkg|aiu|bn|mail|fp)\..*)$/.test(k)).map(k=>[k,doc[pre+k].v]),t=Date.now().toString(36);
   set('tr.'+t,Date.now());openTrip(t);setup.forEach(([k,v])=>set(k,v));fold.trip=false;lsSet('cfo.fold',fold);foldFixed();draw();
   say('New trip started. Your other trips are saved under Your trips.',()=>{dropTrip(t);openTrip(was);draw()})};
 $('deltrip').onclick=()=>{const n=tname(cur),t=cur;openTrip(cur);const undo=dropTrip(t);draw();say('Deleted: '+n+'. Your e-Binder is untouched.',undo)};

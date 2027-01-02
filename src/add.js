@@ -62,9 +62,9 @@ function adDone(){const i=adItem(),s=adS,d=adDay(),k=adK(i,s),c=z=>'c.'+i.id+'.'
     if(d.adx){const[x]=adP.splice(+d.adx,1);if(x.u)URL.revokeObjectURL(x.u);adAsk=false;adMake()}if(d.adu){const k=+d.adu;adP.splice(k-1,0,...adP.splice(k,1));adAsk=false;adMake()}})}
 // ---- a PDF from this site, opened on a phone or iPad: shown here, page by page, with a way back. From the Home Screen icon the PDF would fill the window, with no Back button anywhere
 let dcN=0,dcF=null;
-async function dcOpen(u,t){const g=++dcN,D=$('f-doc'),B=$('dc-p'),ok=()=>g===dcN&&D.open;dcF=null;$('dc-h').textContent=t;$('dc-s').hidden=true;B.innerHTML='<p role="status">Opening…</p>';D.showModal();B.parentNode.scrollTop=0;
+async function dcOpen(u,t,own){const g=++dcN,D=$('f-doc');$('dc-b').textContent=own?'‹ Back':'‹ Back to the checklist';const B=$('dc-p'),ok=()=>g===dcN&&D.open;dcF=null;$('dc-h').textContent=t;$('dc-s').hidden=true;B.innerHTML='<p role="status">Opening…</p>';D.showModal();B.parentNode.scrollTop=0;
   try{const r=await fetch(u);if(!r.ok)throw 0;const b=await r.blob(),f=ITEMS.find(i=>i.file&&new URL(i.file[0],document.baseURI).href===u);if(!ok())return;
-    dcF=new File([b],f?f.file[1]:u.split('/').pop(),{type:'application/pdf'});$('dc-s').hidden=!navigator.canShare?.({files:[dcF]});
+    dcF=own||new File([b],f?f.file[1]:u.split('/').pop(),{type:'application/pdf'});$('dc-s').hidden=!navigator.canShare?.({files:[dcF]});
     const P=await import(new URL('pdfjs-4.10.38.min.js',document.baseURI).href);P.GlobalWorkerOptions.workerSrc=new URL('pdfjs-4.10.38.worker.min.js',document.baseURI).href;const d=await P.getDocument({data:new Uint8Array(await b.arrayBuffer()),isEvalSupported:false}).promise;
     for(let n=1;n<=d.numPages;n++){if(!ok())break;const p=await d.getPage(n),v0=p.getViewport({scale:1}),v=p.getViewport({scale:Math.min(1700,B.clientWidth*2.5)/v0.width}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;if(!ok())break;
       const m=new Image();m.alt=`Page ${n} of ${d.numPages}`;m.src=c.toDataURL('image/jpeg',.85);c.width=c.height=0;if(n===1)B.innerHTML='';B.append(m)}d.destroy()}
