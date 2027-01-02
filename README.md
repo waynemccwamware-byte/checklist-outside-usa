@@ -17,6 +17,7 @@ Files are never uploaded. On the computer only: the folder handle (IndexedDB `cf
 Tests: `tools/test_pkg.py`, then `tools/test_bind.py`, then `tools/test.py`; then `tools/test_add.py` and `tools/test_mail.py` (needs a clone of afac-airport-contacts beside this one); each ends with `failures: 0`.
 
 ## Versions
+- v0.102 (02-Jan-2027): the phone does two things: show the checkmarks and add a document. The folder link (`s.folder`) is gone from phones and computers; anything saved stays in the synced data, unused. Building the AIU PDF is pointed to the computer, still possible on a phone. The Computer, phone and iPad pop-up is shorter and says to check who has access. Why: on an iPhone, Google Drive hung at LOADING in the system file window (Files app too), and a reinstall did not fix it, so choosing a folder there is not offered.
 - v0.101 (02-Jan-2027): a passport date that lasts through the trip checks Passport Expiration off by itself (`pexpOn`). Once set, the phone link folds away. The result list tells documents this trip needs from the rest.
 - v0.100 (02-Jan-2027): Safari and Firefox on a computer can look through the documents folder too, one look at a time (`pkLook`, `pkShim` in src/pkg.js). The phone's folder link is optional, comes after the folder, and has Save and Cancel.
 - v0.99 (02-Jan-2027): Your documents asks for a subfolder of the cloud drive, e.g. e-binder-international. Safari and Firefox on a computer point to Chrome or Edge instead of showing the phone wording.

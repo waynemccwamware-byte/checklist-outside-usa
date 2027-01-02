@@ -153,7 +153,7 @@ const pkPeek=()=>{if(pkDocs&&!(pkLs?.st.length>1))pkDocs.queryPermission?.({mode
 const pkFold=o=>{fold.pkls=o;lsSet('cfo.fold',fold)};
 async function pkDocsDo(b){const no=e=>{if(e.name==='NotFoundError'){pkLs=null;draw();say('That folder or file isn’t there any more. Select your folder again.')}else say('Couldn’t open it: '+e.message)};
   if(b.id==='pkd-sel'&&!pkCan){const h=await pkChoose();if(!h)return;pkDocs=h;lsSet('cfo.fl',null);pkSkip.clear();pkFold(false);$('toast').hidden=true;await pkList([h]).catch(no);if($('toast').hidden)say('Folder checked. Nothing new to check off.');return}
-  if(b.id==='pkd-sel'){let h;try{h=await window.showDirectoryPicker({id:'docs',mode:'read'})}catch(e){return e.name==='AbortError'?0:no(e)}await pkKeep(h,'docs');lsSet('cfo.fl',val('s.folder','')?1:null);pkSkip.clear();pkFold(false);return pkList([h]).catch(no)}
+  if(b.id==='pkd-sel'){let h;try{h=await window.showDirectoryPicker({id:'docs',mode:'read'})}catch(e){return e.name==='AbortError'?0:no(e)}await pkKeep(h,'docs');pkSkip.clear();pkFold(false);return pkList([h]).catch(no)}
   if(b.id==='pkd-ls'&&pkLs&&fold.pkls){pkFold(false);return redraw('#pkd-ls')}
   try{if(!await pkAllow(pkDocs,'read'))return say('Chrome needs your OK to look in that folder.');if(b.id==='pkd-ls'){pkFold(true);await pkList([pkDocs]);return document.getElementById('pkd-ls')?.focus({preventScroll:true})}
     if(b.dataset.pkup)return await pkList(pkLs.st.slice(0,-1));const x=pkLs.it[b.dataset.pkf];if(x.kind==='directory')return await pkList([...pkLs.st,x]);pkTab(await x.getFile(),b)}catch(e){no(e)}}
@@ -203,11 +203,13 @@ function pkBox(i){if(!on('mx')||aiuMode()==='have')return'';const s=pkState(),x=
   const inF=(need?need.length?`<p class="am">Not in your folder yet: ${need.map(z=>z[1]).join(', ')}.</p>`:'<p class="pky">✓ Every document it needs is in your folder.</p>':'')+(pm?`<p>Your folder has an AIU permit good through ${dmy(pm[3])}: ${E(pm[0])}. If it’s yours for this trip, ${aiuHave('enter that date in your e-Binder')}.</p>`:'');
   const ran=x&&!sent?`<p class="am">Your AIU ${x<today()?'ran out':'runs out'} ${dmy(x)}${x<today()?'':', before this trip ends'}.</p>`:'';
   const file=s&&s.n?`<p class="hint">Built ${dmy(s.on)}: ${pgs(s.n)}, ${E(s.size)}. ${s.dir&&s.dir!=='*'?`Saved in your <b>${E(s.dir)}</b> folder as`:'Saved as'} <span class="mono">${E(s.name)}</span>.</p>`:'',links=(...l)=>`<p class="pkl">${l.filter(Boolean).join('')}</p>`,open=can?lk('open','Open the PDF'):'',name=s&&s.n?lk('cp','Copy file name'):'';
+  // on a phone it's the computer's job, but nobody is stuck without one
+  const go=w=>!pkCan&&isPhone()?`<p><b>${w} the PDF on your computer.</b> It picks up every file from your folder; this Checklist then shows it here as ready.</p>${links(lk('build','No computer? '+w+' it here'))}`:`<div class="btns">${bt('build',w+' the PDF',' primary')}</div>`;
   let t;
   if(conf)t=s?.old?'<p class="am">A date for one of its documents has changed since you built it. Ask AFAC whether they need the new one.</p>'+links(open,lk('build','Rebuild the PDF')):open?links(open):'';
   else if(sent)t=`<p>${s?.old?'<span class="am">A date for one of its documents has changed since you built it. Ask AFAC whether they need the new one.</span>':'Waiting for AFAC’s confirmation. If you hear nothing, call or WhatsApp the airport’s AFAC office.'}</p>`+links(open,s?.old?lk('build','Rebuild the PDF'):'',`<a class="lnk go" href="${AFAC}${maoe()?'#'+E(maoe()):''}" target="_blank" rel="noopener">${maoe()?'AFAC at '+E(maoe()):'AFAC contacts'}</a>`);
-  else if(!s)t=ran+inF+`<div class="btns">${bt('build','Build the PDF',' primary')}</div><p class="hint">Merges your documents into the one PDF that AFAC wants. Have it already? Check PDF ready.</p>`;
-  else if(s.old)t=ran+'<p class="am">An e-Binder date for one of its documents has changed since you built it. Rebuild it with the new document.</p>'+inF+`<div class="btns">${bt('build','Rebuild the PDF',' primary')}</div>`+file+links(open);
+  else if(!s)t=ran+inF+go('Build')+`<p class="hint">Merges your documents into the one PDF that AFAC wants. Have it already? Check PDF ready.</p>`;
+  else if(s.old)t=ran+'<p class="am">An e-Binder date for one of its documents has changed since you built it. Rebuild it with the new document.</p>'+inF+go('Rebuild')+file+links(open);
   else t=ran+file+`<div class="btns">${send}</div><p class="hint">${s.n?'Look over every page first, then attach it to your email.':'Attach your PDF to the email.'}</p>`+links(open,lk('build',s.n?'Rebuild the PDF':'Build one here'),name);
   return`<div class="pkbox" id="i-pk-aiu">${maoeF('maoe')}${moved}${t}</div>`}
 const aiuHave=t=>`<button type="button" class="lnk go" data-go="b-aiu" data-k="e.b-aiu.x">${t}</button>`;
@@ -215,7 +217,7 @@ const aiuHave=t=>`<button type="button" class="lnk go" data-go="b-aiu" data-k="e
     const fb=e.target.closest('#pkd-sel,#pkd-ls,[data-pkf],[data-pkup]');if(fb)pkDocsDo(fb);
     if(k==='pkb-open')pkShow(e.target.closest('button'));if(k==='pkb-cp')navigator.clipboard.writeText(pkState().name).then(()=>say('File name copied.'),()=>say('Couldn’t copy. Select the name above instead.'));
     // a newer permit: the old one's date, folio and checks go. Undo puts them back
-    if(k==='aiu-go'){fold.two=false;lsSet('cfo.fold',fold);draw();(document.getElementById('i-aiu')||$('p-two')).scrollIntoView({behavior:'smooth',block:'center'})}if(k==='fl-y'){lsSet('cfo.fl',null);redraw('#fedit')}});
+    if(k==='aiu-go'){fold.two=false;lsSet('cfo.fold',fold);draw();(document.getElementById('i-aiu')||$('p-two')).scrollIntoView({behavior:'smooth',block:'center'})}});
   document.addEventListener('change',e=>{if(e.target.id==='aiu-fo')set('s.aiu.folio',e.target.value.trim());})}
 function pkOpen(b){if(pkOut&&pkOut.key!==pkKey())pkOut=null;$('pkg-m').textContent='';pkDraw();$('f-pkg').showModal();$('f-pkg').querySelector('.dsc').hint();pkLoad('pdf-lib-1.17.1.min.js').catch(()=>{});pkSync()}
 const pkTop=()=>{const s=pkState();return(s&&s.n&&!s.old?`<b class="pky">Already built ${dmy(s.on)}.</b> It was saved as <span class="mono">${E(s.name)}</span>, so you only need this to make a new one.<br>`:'')+`<b style="color:var(--text-primary)">Easier on ${isPhone()?'your computer, in Chrome or Edge':'this computer in Chrome or Edge'},</b> which picks up every file for you.<br>`};

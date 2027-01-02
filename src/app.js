@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.101',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.102',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ?new = practice copy: starts as a brand-new user every time, kept in memory only, with sign-in off, so the real checklist here and online is never read or changed
 const FRESH=/[?&]new(=|&|$)/.test(location.search),mem={},LS=FRESH?{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v},removeItem:k=>{delete mem[k]}}:null,store=()=>LS||localStorage;
 const lsGet=(k,d)=>{try{const v=JSON.parse(store().getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?store().removeItem(k):store().setItem(k,JSON.stringify(v))}catch{}};
@@ -81,7 +81,7 @@ const later=f=>{if(!down)return setTimeout(f,0);let ran=0;const go=()=>{if(!ran+
 // a text box that hasn't been typed in doesn't hold up the redraw: it's drawn again and the cursor put back. Not on iPhone and iPad, where that could drop the keyboard
 function calmIn(a){if(iOS||!a.closest('#binder,#phases')||/^(usaoe|maoe2?)$/.test(a.id)||a.value!==a.defaultValue)return false;const d=a.dataset,q=a.id?'#'+a.id:d.n?`[data-n="${CSS.escape(d.n)}"]`:d.date?`[data-date="${CSS.escape(d.date)}"]`:a.closest('.addf')?`.addf[data-p="${a.closest('.addf').dataset.p}"] input`:'';if(!q)return false;const p=[a.selectionStart,a.selectionEnd];draw();const b=document.querySelector(q);b?.focus({preventScroll:true});try{b?.setSelectionRange(...p)}catch{}return true}
 function calm(){const a=document.activeElement;if(a&&/^(TEXTAREA|INPUT)$/.test(a.tagName)&&a.type!=='checkbox'&&calmIn(a))return;if(a&&/^(TEXTAREA|INPUT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.closest('#binder,#phases,#p-trip'))a.addEventListener('blur',()=>later(calm),{once:true});else draw()}
-let folderEdit=false,folderTx=null,ready=false;
+let ready=false;
 // ---- drawing
 // what the Binder's badges mean: only the ones in use on this trip
 // clicking only in cloud, rarely asked for or optional hides those e-Binder lines on this device (fold.hb). It only changes what's shown: counts, PDFs and the AIU don't change,
@@ -130,7 +130,7 @@ function draw(){
   $('tapwhat').innerHTML=isNew()?'<b>First, tap what applies.</b> Your e-Binder and the lists below adjust.':'Tap what applies. The list below adjusts.';
   $('cwarn').hidden=!(on('ca')&&on('bmed'));
   $('dwarn').textContent=D[0]&&D[1]&&D[1]<D[0]?'Your return is before your departure.':'';
-  const F=val('s.folder',''),STD=()=>`<div class="folder">${F&&!folderEdit?`<a class="btn primary" href="${E(F)}" target="_blank" rel="noopener">Open my cloud folder</a><button type="button" class="btn" id="fedit">Change</button>`:`<label class="nl">Your cloud folder’s link (Google Drive, iCloud, Dropbox…)<input type="text" id="folder" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" maxlength="480" placeholder="https://…" value="${E(folderTx??F)}"></label><span class="btns"><button type="button" class="btn primary" id="fsave">Save</button>${folderEdit?'<button type="button" class="btn" id="fcan">Cancel</button>':''}</span><span class="err" id="ferr" role="status"></span>`}</div>`,intro=`${bnNews()}${pkCan||pkLook()?pkFolderUi(STD(),F):`<div class="pkfo"><p class="pkft"><b>Your documents</b></p><p>${pkCloud}</p><p>To add a document from here, tap <b>Add</b> on its line below.${F?'':' Paste your subfolder’s web link here, and a button will open it.'}</p>${STD()}${adList()}<p class="hint"><button type="button" class="lnk go" data-dev="1">What your computer does, and what this device does</button></p></div>`}
+  const intro=`${bnNews()}${pkCan||pkLook()?pkFolderUi():phBox()}
 <p class="hint">Your checkmarks carry over to each new trip, except for anything that runs out before that trip ends.</p>`;
   const html=PHASES.map((p,n)=>{
     let shown;const its=L0.filter(i=>i.p===p.id),a=its.filter(mine),d=a.filter(i=>st(i).done).length;shown=view==='all'?its:view==='todo'?its.filter(i=>mine(i)&&!st(i).done||(mine(i)||aiuRow(i))&&(open.has(i.id)||lapse(i))):its.filter(i=>mine(i)||aiuRow(i));if(view!=='all')shown=shown.filter(i=>!hbHid(i));
@@ -169,11 +169,6 @@ document.addEventListener('pointerdown',e=>{const d=e.target,k=d.dataset?.cal;if
 document.addEventListener('change',e=>{e.target.seed=''},true);
 document.addEventListener('focusout',e=>{const d=e.target,s=d.seed;if(!s)return;d.seed='';if(d.value===s)d.dispatchEvent(new Event('change',{bubbles:true}))});
 // computer, phone and iPad: the whole story from its link; a short one, once, when a phone or iPad first opens the e-Binder
-// the phone's folder link: saved by its button or Enter, whether or not it changed. What's typed survives a redraw until then
-function folderSave(){const x=$('folder'),v=x.value.trim(),was=val('s.folder','');if(v&&!/^https:\/\/[^\s"'<>]+\.[^\s"'<>]+$/i.test(v)){$('ferr').textContent='Paste the whole link, starting with https://';return x.focus()}
-  set('s.folder',v);lsSet('cfo.fl',null);folderEdit=false;folderTx=null;draw();say(v?'Saved ✓':was?'Link removed.':'There’s no link to save yet.')}
-document.addEventListener('input',e=>{if(e.target.id==='folder')folderTx=e.target.value});
-document.addEventListener('keydown',e=>{if(e.target.id==='folder'&&e.key==='Enter'){e.preventDefault();folderSave()}});
 const isPhone=()=>iOS||/Android/i.test(navigator.userAgent);
 function devShow(brief){const D=$('f-dev'),S=D.querySelector('.dsc');D.classList.toggle('brief',brief);$('dev-all').hidden=!brief;$('dev-ok').textContent=brief?'Got it':'Done';$('dev-si').hidden=!isPhone()||sync.inn();if(!D.open)D.showModal();S.scrollTop=0;S.hint?.()}
 const devFirst=()=>{if(isPhone()&&!lsGet('cfo.dev',0)&&!$('f-dev').open)devShow(true)};
@@ -187,7 +182,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.trip&&d.trip!==cur){openTrip(d.trip);redraw(`[data-trip="${d.trip}"]`);say('Trip: '+tname(cur)+'.')}
   if(d.go){fold.bind=false;lsSet('cfo.fold',fold);open.add(d.go);draw();const x=document.getElementById('i-'+d.go);x?.scrollIntoView({behavior:'smooth',block:'center'});(x?.querySelector(`[data-date="${d.k}"]`)||x?.querySelector('[data-date]'))?.focus({preventScroll:true})}
   if(d.form)formOpen(d.form,b);
-  if(b.id==='fedit'){folderEdit=true;folderTx=null;redraw('#folder')}if(b.id==='fcan'){folderEdit=false;folderTx=null;redraw('#fedit')}if(b.id==='fsave')folderSave();
   if(d.t){set('s.'+d.t,on(d.t)?0:1);redraw(`[data-t="${d.t}"]`)}
   if(d.view){view=d.view;lsSet('cfo.view',view);redraw(`[data-view="${view}"]`)}
   if(d.h){const h=hidden({id:d.h})?0:1;set('h.'+d.h,h);open.delete(d.h);draw();say(h?'Hidden. “Everything” shows it again.':'Back on your list.',()=>{set('h.'+d.h,h?0:1);draw()})}
