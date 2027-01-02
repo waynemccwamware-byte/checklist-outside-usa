@@ -17,6 +17,7 @@ Files are never uploaded. On the computer only: the folder handle (IndexedDB `cf
 Tests: `tools/test_pkg.py`, then `tools/test_bind.py`, then `tools/test.py`; each ends with `failures: 0`.
 
 ## Versions
+- v0.94 (01-Jan-2027): Building the AIU PDF on a phone names the file to pick for each document, says "Still to choose" rather than "missing" for what's in the folder, and points to the computer or to a PDF that's already built.
 - v0.93 (01-Jan-2027): One line for the AIU application: PDF ready, Emailed, Confirmation received, with a button for the next step. The separate PDF box and its "I already have the PDF" and "I have a current AIU" buttons are gone.
 - v0.92 (01-Jan-2027): Fixed: the e-Binder's file lists never left the device; the server dropped them (`fileList` in sync.mjs). tools/test_add.py now syncs two devices through the real function.
 - v0.91 (01-Jan-2027): Phones: the file name can be edited before saving; file names show under each line; a file renamed on its way is listed once, under its real name.
