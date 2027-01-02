@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='v0.102',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='v0.103',$=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ?new = practice copy: starts as a brand-new user every time, kept in memory only, with sign-in off, so the real checklist here and online is never read or changed
 const FRESH=/[?&]new(=|&|$)/.test(location.search),mem={},LS=FRESH?{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v},removeItem:k=>{delete mem[k]}}:null,store=()=>LS||localStorage;
 const lsGet=(k,d)=>{try{const v=JSON.parse(store().getItem(k));return v??d}catch{return d}},lsSet=(k,v)=>{try{v==null?store().removeItem(k):store().setItem(k,JSON.stringify(v))}catch{}};
@@ -135,7 +135,7 @@ function draw(){
   const html=PHASES.map((p,n)=>{
     let shown;const its=L0.filter(i=>i.p===p.id),a=its.filter(mine),d=a.filter(i=>st(i).done).length;shown=view==='all'?its:view==='todo'?its.filter(i=>mine(i)&&!st(i).done||(mine(i)||aiuRow(i))&&(open.has(i.id)||lapse(i))):its.filter(i=>mine(i)||aiuRow(i));if(view!=='all')shown=shown.filter(i=>!hbHid(i));
     const d0=due(p),dd=p.days&&d0?add(d0,1):d0,lateD=k=>d0&&a.some(i=>!i.day===!k&&!st(i).done)&&(k?dd:d0)<today(),late=p.days?lateD(0)||lateD(1):dd&&d<a.length&&dd<today(),f=folded(p.id),x=p.keep?a.filter(lapse).length:0;let g='';
-    return `<section class="step${f?' fold':''}" id="p-${p.id}"><button type="button" class="step-head" data-f="${p.id}" aria-expanded="${!f}">${p.keep?'<svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>':`<span class="step-num">${n+1}</span>`}${chev}<h2>${p.t}</h2><span class="step-sub">${dd?`<span class="${late?'am':''}">${p.id==='two'?'by ':''}${dmy(dd)}</span> · `:''}${d===a.length&&a.length?p.keep?'✓ all ready':'✓ all done':`${d} of ${a.length}${p.keep?' ready':''}`}${x?` · ${x} expiring`:''}${p.id==='two'&&on('mx')?aiuSub():''}</span>${p.keep&&f&&d<a.length?`<span class="cta${fold.bind===undefined?' pulse':''}">${d?'Open to continue':'Open to get started'}</span>`:''}</button>${p.keep?`<p class="lead">${isNew()?'<b>Set up your trip below, then start here.</b> ':f&&!d?'<b>Start here.</b> ':''}<b>It’s all about the documents.</b> Collect them in your e-Binder, and everything flows from there: ${on('mx')?'your AIU application, your Enhanced AFAC Flight Plans and ':''}your paper copies. A checkmark means the document is <b>current</b>, and <b>in your folder</b>.</p>`:''}
+    return `<section class="step${f?' fold':''}" id="p-${p.id}"><button type="button" class="step-head" data-f="${p.id}" aria-expanded="${!f}">${p.keep?'<svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>':`<span class="step-num">${n+1}</span>`}${chev}<h2>${p.t}</h2><span class="step-sub">${dd?`<span class="${late?'am':''}">${p.id==='two'?'by ':''}${dmy(dd)}</span> · `:''}${d===a.length&&a.length?p.keep?'✓ all ready':'✓ all done':`${d} of ${a.length}${p.keep?' ready':''}`}${x?` · ${x} expiring`:''}${p.id==='two'&&on('mx')?aiuSub():''}</span>${p.keep&&f&&d<a.length&&!phFirst()?`<span class="cta${fold.bind===undefined?' pulse':''}">${d?'Open to continue':'Open to get started'}</span>`:''}</button>${p.keep&&phFirst()?`<p class="lead"><b>Start on your computer.</b> That’s where you choose your documents folder and set up your e-Binder. Sign in there, then here, with the same email. Your e-Binder’s checkmarks then appear on this device.</p>`:p.keep?`<p class="lead">${isNew()?'<b>Set up your trip below, then start here.</b> ':f&&!d?'<b>Start here.</b> ':''}<b>It’s all about the documents.</b> Collect them in your e-Binder, and everything flows from there: ${on('mx')?'your AIU application, your Enhanced AFAC Flight Plans and ':''}your paper copies. A checkmark means the document is <b>current</b>, and <b>in your folder</b>.</p>`:''}
 <div class="bd">${p.keep?intro+caBox(its)+legend(its.filter(mine)):''}${p.hint?`<p class="hint">${p.hint}</p>`:''}${p.keep?hbBar(a):''}<ul class="items${p.two?' two':''}">${shown.map(i=>{const y=p.days&&dayOf(i,p),G=y?y.t:i.g,h=G&&G!==g?`<li class="grp"><h3>${g=G}${y&&y.d?` <span class="${lateD(i.day)?'am':'gd'}">${dmy(y.d)}</span>`:''}</h3></li>`:'';return h+row(i,p)}).join('')||`<li class="nil">${view==='todo'?'Nothing left to do here.':'Nothing here.'}</li>`}</ul>
 <form class="addf" data-p="${p.id}"><input type="text" maxlength="120" placeholder="Add your own item" aria-label="Add your own item to ${p.t}"><button class="btn sm">Add</button></form>${p.keep?bnClrUi():''}</div></section>`});$('binder').innerHTML=html[0];$('phases').innerHTML=html.slice(1).join('');
   aoeField();maoeFields();
@@ -143,7 +143,7 @@ function draw(){
 }
 // nothing set, dated or checked yet: the wording sends a newcomer to Your trip first, because the binder depends on it
 const isNew=()=>!Object.keys(doc).some(k=>/^(t\.[^.]+\.)?[sceu]\./.test(k)||k.startsWith('tr.'));
-const folded=k=>fold[k]??k!=='trip';   // first visit: only Your trip is open, because the list depends on it
+const folded=k=>fold[k]??(k!=='trip'||phFirst());   // first visit: only Your trip is open, because the list depends on it
 // before v0.49 only the binder started closed: someone who had already opened or closed a section keeps the rest open
 if(Object.keys(fold).length&&!fold.v)['trip','prep','two','eve','ret','bring','acct'].forEach(k=>fold[k]??=false);fold.v=1;
 // the shared airport field (App Conventions §3j); without it (offline), a typed code still works
@@ -226,7 +226,7 @@ const sync=(()=>{
     busy=true;err='';show();let ok=true;
     try{const j=await call('sync',{doc}),before=JSON.stringify(doc);doc=merge(doc,j.doc);lsSet('cfo.doc',doc);cfg.last=Date.now();cfg.dirty=0;if(j.email)cfg.email=j.email;if(JSON.stringify(doc)!==before)calm();flagSoon()}
     catch(e){ok=false;cfg.dirty=1;if(e.status===401){cfg.session='';msg('You were signed out on this device. Sign in again to keep syncing; your checklist is safe here.')}else err=e.status?'server said '+e.status:navigator.onLine===false?'offline':'no connection'}
-    save();busy=false;show();if(again){again=false;run()}return ok}
+    save();busy=false;show();if(gsReady)gsDraw();if(again){again=false;run()}return ok}
   function soon(){if(!cfg.session)return;flagSoon();cfg.dirty=1;save();clearTimeout(timer);timer=setTimeout(run,700)}
   let ft;const flagSoon=()=>{clearTimeout(ft);ft=setTimeout(flagRun,10000)};   // waits until the dates have settled
   async function flagRun(){if(!cfg.session)return;const a=document.activeElement;if(a?.dataset?.date)return flagSoon();const f=flags(),c0=cur;if(!f||!f.list.length||mailed(f))return;
@@ -235,7 +235,7 @@ const sync=(()=>{
   function show(){const inn=!!cfg.session,s=inn?(busy?'Syncing…':err?`Not synced (${err}); saved here`:cfg.last?'Synced '+when(cfg.last):'Signed in'):FRESH?'Practice copy, not saved':'Saved on this device only';
     $('dot').className=$('dot2').className='dot'+(inn?err?' err':' on':' err');$('sst').textContent=s;$('stop').classList.toggle('so',!inn);$('stop').textContent=inn?s:s+' · Sign in to access across devices';
     $('who').textContent=inn?cfg.email:'';$('sin').hidden=inn;$('sout').hidden=!inn;if(inn)$('otpr').hidden=true;if(inn!==was){was=inn;if(ready)calm()}}
-  async function signedIn(j){stop();lsSet(PK,null);cfg.session=j.session;cfg.email=j.email;cfg.dirty=1;err='';save();show();const ok=await run();msg('Signed in as '+cfg.email+(ok?'. Your checklist now follows you to every device you sign in on.':', but the server couldn’t be reached yet. It will retry.'))}
+  async function signedIn(j){stop();lsSet(PK,null);cfg.session=j.session;cfg.email=j.email;cfg.dirty=1;err='';save();show();const ok=await run();msg('Signed in as '+cfg.email+(ok?'. Your checklist now follows you to every device you sign in on.':', but the server couldn’t be reached yet. It will retry.'));if(gsPh()){scrollTo({top:0,behavior:'smooth'});say('Signed in as '+cfg.email+'.')}}
   async function send(){if(FRESH)return msg('Sign-in is off in the practice copy, so your real checklist stays as it is.');const email=$('em').value.trim();if(!email){msg('Enter your email address.');return $('em').focus()}
     $('send').disabled=true;try{const j=await call('signin',{email});$('otpr').hidden=false;$('otp').focus();msg('Sent to '+email+'. Tap the link in the email, or type the code here. This page signs itself in either way.');lsSet(PK,{rid:j.rid,email,exp:Date.now()+(j.minutes||30)*6e4});start()}catch(e){msg(e.status?e.message:'Couldn’t reach the server. Check your connection and try again.')}$('send').disabled=false}
   async function check(){if(adopt())return;const p=pd();if(!p||cfg.session){stop();return}
@@ -246,7 +246,7 @@ const sync=(()=>{
   $('f-em').onsubmit=e=>{e.preventDefault();send()};$('f-otp').onsubmit=e=>{e.preventDefault();verify()};
   $('snow').onclick=run;
   $('sgo').onclick=async()=>{try{await call('signout')}catch{}cfg={email:cfg.email};save();err='';$('em').value=cfg.email||'';show();msg('Signed out on this device. Your checklist stays here.')};
-  $('stop').onclick=()=>{fold.acct=false;lsSet('cfo.fold',fold);foldFixed();$('p-acct').scrollIntoView({behavior:'smooth',block:'start'});if(!cfg.session)$('em').focus({preventScroll:true})};
+  $('stop').onclick=()=>{fold.acct=false;lsSet('cfo.fold',fold);foldFixed();$('p-acct').scrollIntoView({behavior:'smooth',block:'start'});if(!cfg.session)$('em').focus({preventScroll:true});if(FRESH)msg('This is the practice copy, so sign-in is off. In the real Checklist, you’d sign in here.')};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cfg.session&&(cfg.dirty||Date.now()-(cfg.last||0)>15000))run()});
   setInterval(()=>{if(document.visibilityState==='visible'&&cfg.session&&Date.now()-(cfg.last||0)>55000)run()},60000);
   window.addEventListener('online',()=>{if(cfg.dirty)run()});
@@ -258,7 +258,7 @@ const sync=(()=>{
       try{await signedIn(await call('verify',{id:m[1],lt:m[2]}));msg('Signed in here too. If you asked from another browser or device, it signs itself in; you can close this one.')}catch(e){msg(e.message)}$('p-acct').scrollIntoView({block:'start'});return}
     const p=pd();if(p){if(cfg.session||Date.now()>p.exp)lsSet(PK,null);else{$('em').value=p.email;$('otpr').hidden=false;msg('Waiting for you to tap the link in the email sent to '+p.email+' (or type the code here). This page signs itself in.');start();check()}}
     if(cfg.session)run()}
-  return{soon,boot,inn:()=>!!cfg.session}})();
+  return{soon,boot,inn:()=>!!cfg.session,who:()=>cfg.email||'',wait:()=>busy||!!err}})();
 $('fresh').hidden=!FRESH;$('fresh').querySelector('a').href=location.pathname;window.aoeReady=()=>{aoeField();maoeFields()};foldFixed();draw();gsReady=true;gsDraw();ready=true;sync.boot();
 // A page left open (or restored by Safari) never loads again by itself: check for a newer version, keep it as the offline copy, and offer it.
 const OWN=location.hostname==='checklist-outside-usa.netlify.app';let vt=0;

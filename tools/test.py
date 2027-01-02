@@ -194,6 +194,7 @@ try:
     if not ip.locator('[data-dev="1"]').first.is_visible():ip.click('#p-bind .step-head')
     ok('nor after a reload',not D());ip.locator('[data-dev="1"]').first.click();ok('whole help from its link','Who can see your documents?' in ip.inner_text('#f-dev'));ip.click('#dev-si [data-dev]');ip.wait_for_timeout(300);ok('sign in from there',not D() and ip.locator('#em').is_visible());ip.click('#p-bind .step-head')
     ok('computer: never by itself',q.locator('#f-dev').is_visible()==False)
+    ip.locator('#p-trip.fold').count() and ip.click('#p-trip .step-head')
     ip.fill('#dep','08-Mar-2027');ip.press('#dep','Tab');ip.click('h1');ip.dispatch_event(Q,'pointerdown',{'bubbles':True});ok('iPhone: return calendar opens on the departure day',ip.input_value(Q)=='2027-03-08' and ip.input_value('#ret')=='')
     ip.dispatch_event(Q,'focusout',{'bubbles':True});ok('iPhone: check mark takes the day shown',wait(lambda:ip.input_value('#ret')=='08-Mar-2027'))
     ip.dispatch_event(Q,'pointerdown',{'bubbles':True});ip.fill(Q,'2027-03-18');ip.dispatch_event(Q,'focusout',{'bubbles':True});ok('iPhone: another day is kept',wait(lambda:ip.input_value('#ret')=='18-Mar-2027'))
