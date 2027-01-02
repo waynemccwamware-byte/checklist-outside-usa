@@ -39,10 +39,10 @@ $('sh-in').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return
 $('f-share').addEventListener('click',async e=>{const k=e.target.closest('[data-sh]');if(!k)return;let ok=1;try{await navigator.clipboard.writeText(shM[k.dataset.sh])}catch{ok=0}$('sh-m').textContent=ok?k.textContent+' copied.':'Couldn’t copy. Select the text and copy it instead.'});
 $('sh-go').onclick=()=>{if(!shF)return;const f=new File([shF],shF.name,{type:'application/pdf'});navigator.clipboard?.writeText(shM.to).catch(()=>{});
   navigator.share({files:[f],title:shM.s,text:shM.b}).then(()=>{$('f-share').close();say('Once you’ve sent it, check Emailed.')}).catch(x=>{$('sh-m').textContent=x.name==='AbortError'?'Closed without sharing. The addresses are still copied.':'The share menu didn’t open. Tap the button again.'})};
-// ---- a finished Gmail draft, PDF included. GMID is a Google "Personal" app: Google lets only the account that made it approve it, so the button is off unless switched on
+// ---- a finished Gmail draft, PDF included. GMID (public, not a secret) is a Google app in Testing (project checklist-gmail-draft): Google lets only its listed test users approve it, so the button is off unless switched on
 // by opening the app once with ?gmail (s.me.gm, kept with the pilot's details; ?gmail=off switches it off). Computers only.
 // Google's own pop-up asks; the pass it gives lasts about an hour and stays in this page's memory. The PDF goes from this computer straight to Gmail. Only a draft is ever made: nothing here sends
-const GMID='',GMS='https://www.googleapis.com/auth/gmail.compose',gmId=()=>window.GMTEST||GMID,gmOn=()=>!!gmId()&&!isPhone()&&!!val('s.me.gm',0);
+const GMID='615926479692-righlpo7cvs7sauj2cbfn061bv5g5qog.apps.googleusercontent.com',GMS='https://www.googleapis.com/auth/gmail.compose',gmId=()=>window.GMTEST||GMID,gmOn=()=>!!gmId()&&!isPhone()&&!!val('s.me.gm',0);
 let gmTok=null,gmLib=null,gmBusy=false;
 {const g=new URLSearchParams(location.search).get('gmail');if(g!==null)setTimeout(()=>{set('s.me.gm',g==='off'?0:1);say(g==='off'?'Create Gmail draft is off.':'Create Gmail draft is on. It’s in Email AFAC, on computers.')},0)}   // after the rest of the app is up
 const gmLib0=()=>window.google?.accounts?.oauth2,gmLoad=()=>gmLib0()?Promise.resolve():gmLib||(gmLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{gmLib=null;s.remove();no(Error('Couldn’t reach Google. Check your connection and try again.'))};document.head.append(s)}));
