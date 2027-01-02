@@ -49,14 +49,13 @@ try:
     a.reload();ok('kept after reload',box(a,'gps').is_checked() and 'Dramamine' in a.inner_text('#p-bring') and a.locator('#i-o-cook').count()==0)
     a.click('[data-o="b-reg"]');a.fill('[data-date="e.b-reg.x"]','12 jan 2027');a.press('[data-date="e.b-reg.x"]','Tab');a.click('#p-bind .hint >> nth=0')
     ok('expires before return',wait(lambda:'Expires 12-Jan-2027, before you return' in a.inner_text('#i-b-reg') and '1 expiring' in a.inner_text('#cnt')))
-    a.click('#fedit');a.fill('#folder','javascript:alert(1)');a.press('#folder','Enter');ok('bad folder link refused','https://' in a.inner_text('#ferr') and a.locator('.pkfl a').count()==0)
-    a.fill('#folder','https://drive.google.com/drive/folders/abc');a.click('#i-roam input');ok('folder link, and the tap that ended typing counts',wait(lambda:a.get_attribute('.pkfl a','href')=='https://drive.google.com/drive/folders/abc') and box(a,'roam').is_checked())
+    ok('no phone link before there is a folder',a.locator('#fedit,#folder').count()==0 and 'phone' not in a.inner_text('.pkfo'));a.click('#i-roam input');ok('checked',box(a,'roam').is_checked())
     # sign-in: ask, reload while away, two failed checks, link in another browser
     a.fill('#em','w@x.com');a.click('#send');a.wait_for_selector('#otpr:not([hidden])');a.reload();a.wait_for_timeout(300)
     ok('waiting survives reload','Waiting for you' in a.inner_text('#smsg'));t('fail=2')
     c=page();c.goto(link());c.reload() if not c.url.startswith(H) else None
     ok('link browser signed in',wait(lambda:signed(c)));ok('asking page signed in',wait(lambda:signed(a)))
-    c.wait_for_timeout(500);c.click('#snow');ok('second device has the list',wait(lambda:c.locator('#i-gps input').first.is_checked() and 'Dramamine' in c.inner_text('#p-bring') and 'Expires 12-Jan-2027' in c.inner_text('#i-b-reg') and c.locator('.pkfl a').count()==1))
+    c.wait_for_timeout(500);c.click('#snow');ok('second device has the list',wait(lambda:c.locator('#i-gps input').first.is_checked() and 'Dramamine' in c.inner_text('#p-bring') and 'Expires 12-Jan-2027' in c.inner_text('#i-b-reg')))
     box(c,'cards').check();box(a,'maps').check();c.wait_for_timeout(1500);a.click('#snow');c.click('#snow');c.wait_for_timeout(800);a.click('#snow')
     ok('different edits both kept',wait(lambda:all(box(p,i).is_checked() for p in(a,c) for i in('cards','maps'))))
     # same browser, second tab
