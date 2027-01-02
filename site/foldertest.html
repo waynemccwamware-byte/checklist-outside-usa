@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Folder test</title>
+<style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#10141a;color:#e8e6e1;font:17px/1.45 -apple-system,system-ui,sans-serif;padding:max(20px,env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}h1{font-size:22px;margin:0 0 4px}p{margin:8px 0}.m{color:#a7adb5;font-size:15px}.c{border:1px solid #333b46;border-radius:12px;padding:14px;margin:16px 0;background:#1b212a}h2{font-size:17px;margin:0 0 4px}button{font:600 17px/1.2 inherit;font-family:inherit;min-height:48px;padding:12px 18px;border-radius:10px;border:1px solid #8a6420;background:#2b2a26;color:#f5a623;margin:8px 0 0}.r{margin-top:12px;overflow-wrap:anywhere}.g{color:#6fd39b;font-weight:600}.a{color:#f5a623;font-weight:600}ul{margin:6px 0 0;padding-left:20px;font-size:15px}</style></head><body>
+<h1>Folder test</h1><p class="m">For the Checklist for Flying Outside the USA. Your files stay on this phone: nothing is uploaded or saved.</p>
+<div class="c"><h2>Test 1: choose the folder</h2><p class="m">Open your subfolder, then tap Open (or Done). Try it with Google Drive, then with iCloud Drive.</p><button type="button" data-t="d">Look in my subfolder</button><div class="r" id="rd" role="status"></div></div>
+<div class="c"><h2>Test 2: choose the files</h2><p class="m">Only if Test 1 hangs or won’t open the folder. Go into the folder, tap the ⋯ button, then Select, and pick a few files.</p><button type="button" data-t="f">Choose the files</button><div class="r" id="rf" role="status"></div></div>
+<p class="m" id="v"></p>
+<input type="file" id="d" webkitdirectory multiple hidden><input type="file" id="f" multiple hidden>
+<script>
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');let n=0;
+$('v').textContent='Safari '+((/Version\/([\d.]+)/.exec(navigator.userAgent)||[])[1]||'version unknown')+(('webkitdirectory'in $('d'))?' · can choose folders':' · can’t choose folders');
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.t,x=$(k),r=$('r'+k);r.innerHTML='<span class="a">Waiting for your phone…</span>';const t=Date.now();x.value='';
+  x.oncancel=()=>{r.innerHTML='<span class="a">Closed without choosing anything.</span>'};
+  x.onchange=async()=>{const F=[...x.files].filter(f=>!/^\./.test(f.name)),id=++n,s=((Date.now()-t)/1e3).toFixed(0);if(!F.length){r.innerHTML='<span class="a">Your phone handed over nothing.</span>';return}
+    const dir=(F[0].webkitRelativePath||'').split('/')[0];r.innerHTML=`<span class="g">${F.length} file${F.length===1?'':'s'}</span>${dir?' in <b>'+E(dir)+'</b>':''}, after ${s} seconds. <span id="o${id}">Opening one…</span><ul>${F.slice(0,40).map(f=>`<li>${E(f.name)} <span class="m">${(f.size/1e6).toFixed(1)} MB</span></li>`).join('')}</ul>${F.length>40?'<p class="m">and '+(F.length-40)+' more</p>':''}`;
+    const f=F.slice().sort((a,b)=>a.size-b.size).find(f=>f.size>0);let m;try{if(!f)throw Error('every file is empty');const u=new Uint8Array(await Promise.race([f.slice(0,1e5).arrayBuffer(),new Promise((_,j)=>setTimeout(()=>j(Error('no answer in 20 seconds')),2e4))]));m=u.length?'<span class="g">Contents can be read ✓</span>':'<span class="a">Contents came back empty.</span>'}catch(e){m='<span class="a">Names only. Contents can’t be read: '+E(e.message)+'</span>'}
+    const o=$('o'+id);if(o)o.innerHTML=m};x.click()});
+</script></body></html>
